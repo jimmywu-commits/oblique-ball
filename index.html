@@ -72,6 +72,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .chk input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--top);flex:none}
 dl.out{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 16px;margin:0;border-top:1px solid var(--line);padding-top:14px}
 dl.out div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+dl.lens{grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px 16px;padding-top:12px}
+dl.lens div{flex-direction:column;justify-content:flex-start;gap:2px}
+dl.lens dd{font-size:22px;font-variant-numeric:tabular-nums}
 dt{font-size:13px;color:var(--mute);line-height:1.4}
 dd{margin:0;font-size:26px;line-height:1.15;font-weight:600}
 dd.ok{color:var(--ok)}dd.warn{color:var(--warn)}dd.bad{color:var(--bad)}
@@ -257,7 +260,7 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
       <button type="button" id="lsync">從試算表更新</button>
     </div>
     <p class="stat" id="lstat" role="status"></p>
-    <div class="scroll"><table class="stack slist"><thead><tr><th>名稱</th><th>類型</th><th>上球頭</th><th>下球頭</th><th>尺寸</th><th>建立時間</th><th aria-label="刪除"></th></tr></thead><tbody id="lbody"></tbody></table></div>
+    <div class="scroll"><table class="stack slist"><thead><tr><th>名稱</th><th>類型</th><th>上球頭</th><th>下球頭</th><th>尺寸</th><th>總長</th><th>建立時間</th><th aria-label="刪除"></th></tr></thead><tbody id="lbody"></tbody></table></div>
     <p class="empty" id="lempty" hidden>還沒有規格。到<a href="#2">雙球頭</a>或<a href="#3">轉軸球頭</a>調好尺寸，按「儲存規格」就會出現在這裡。</p>
     <div class="spec sheetcfg">
       <details id="gsheet"><summary>試算表設定（第一次用時做一次）</summary>
@@ -317,6 +320,7 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
             <div class="row2"><button type="button" id="drec">其他欄位全部改回建議值</button><label class="mm">解析度 <select id="dN"><option value="96">標準</option><option value="160">細緻</option></select></label></div>
           </div>
         </form>
+        <dl class="out lens" id="dlen" aria-label="長度"></dl>
         <p class="summary" id="dsum"></p>
         <ul class="checks" id="dchk"></ul>
         <div class="dlrow"><button type="button" class="btn-main" id="ddl">下載 3MF</button><span class="hintline" id="dinfo" style="margin:0"></span></div>
@@ -428,6 +432,7 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
             <div class="row2"><button type="button" id="grec">其他欄位全部改回建議值</button><label class="mm">解析度 <select id="gN"><option value="96">標準</option><option value="160">細緻</option></select></label></div>
           </div>
         </form>
+        <dl class="out lens" id="glen" aria-label="長度"></dl>
         <p class="summary" id="gsum"></p>
         <ul class="checks" id="gchk"></ul>
         <div class="dlrow"><button type="button" class="btn-main" id="gdl">下載 3MF</button><span class="hintline" id="ginfo" style="margin:0"></span></div>
@@ -1262,6 +1267,14 @@ function drawSection(p,d){
   $('#scall').innerHTML=items.map((t,i)=>`<li><span class="n">${i+1}</span><span><b>${t[0]}</b>　${t[1]}<small>${t[2]}</small></span></li>`).join('');
 }
 
+/* lengths along the limb: each end ball sits on an arm from the middle ball's centre (R + neck + end radius);
+   straight the arms are opposite, at the largest bend (180° − 2α) they are 2α apart */
+function lens3(p){
+  const R=p.Dm/2,aT=R+p.LnT+p.Dt/2,aB=R+p.LnB+p.Db/2,g=2*p.al*D;
+  return {L:p.Dt+p.LnT+p.Dm+p.LnB+p.Db,C:aT+aB,Cb:Math.sqrt(Math.max(0,aT*aT+aB*aB-2*aT*aB*Math.cos(g))),bend:180-2*p.al};
+}
+const lensHtml=items=>items.map(([v,t])=>`<div><dd>${fx(v)} mm</dd><dt>${t}</dt></div>`).join('');
+
 /* ---- wiring ---- */
 const F={Dm:$('#gDm'),al:$('#gal'),Dt:$('#gDt'),Db:$('#gDb'),dnT:$('#gdnT'),LnT:$('#gLnT'),dnB:$('#gdnB'),LnB:$('#gLnB'),type:$('#gty'),dp:$('#gdp'),cr:$('#gcr'),cf:$('#gcf'),sadj:$('#gsadj'),N:$('#gN'),nz:$('#gnz')};
 /* the nozzle is a property of the viewer's printer: remember it in this browser */
@@ -1295,6 +1308,8 @@ function regen(){
   $('#gchk').innerHTML=c.map(x=>`<li><span class="ic ${x[0]}">${x[0]==='ok'?'✓':x[0]==='warn'?'!':'✕'}</span><span>${x[1]}</span></li>`).join('');
   $('#gsum').textContent=scr?(d.L?`中軸：${d.s.name} × ${d.L} 螺絲，2 個列印零件。`:'中軸：中球太小，放不下螺絲。'):nail?`中軸：Ø${fx(d.s.d)} 金屬釘，剪到總長 ${fx(d.L+d.s.th)} mm（含頭），2 個列印零件。`:`中軸：Ø${fx(d.s.d)} × ${fx(d.L)} mm ${snap?'卡扣':''}軸銷（頭 Ø${fx(d.s.dh)} × ${fx(d.s.th)}${snap&&d.sn.ok?`，倒鉤高 ${fx(d.sn.hb,2)}`:''}），3 個列印零件。`;
   drawSection(p,d);
+  const ln=lens3(p);
+  $('#glen').innerHTML=lensHtml([[ln.L,'總長（伸直，上球頂到下球底）'],[ln.C,'上下端球球心距（伸直）'],[ln.Cb,`彎到最大 ${fx(ln.bend,0)}° 時的球心距`]]);
   cur=null;curP=p;
   const btn=$('#gdl'),info=$('#ginfo');
   /* the preview is cleared whenever there is no valid model, so say why right there */
@@ -1402,12 +1417,12 @@ BJ.pages['3']={
       if(b.neck.aLn)auto[kL]=true;else{auto[kL]=false;F[kL].value=b.neck.Ln;}
     }
     queue();},
-  sum(){flush();const p=curP||read();return {Dt:p.Dt,Dm:p.Dm,Db:p.Db,text:`上 Ø${p.Dt}／中 Ø${p.Dm}／下 Ø${p.Db}`};},
+  sum(){flush();const p=curP||read(),L=+fx(lens3(p).L);return {Dt:p.Dt,Dm:p.Dm,Db:p.Db,L,text:`上 Ø${p.Dt}／中 Ø${p.Dm}／下 Ø${p.Db}，總長 ${L} mm`};},
   bad(){flush();const p=curP||read();return checks(p,dims(p)).filter(x=>x[0]==='bad').length;},
   row(){
     flush();const p=curP||read(),d=dims(p),c=checks(p,d),nb=c.filter(x=>x[0]==='bad').length,nw=c.filter(x=>x[0]==='warn').length;
-    const scr=d.s.kind==='screw',snap=d.s.kind==='snap',man=AK.filter(k=>!auto[k]&&!(scr&&(k==='dp'||k==='cr'||k==='cf'))).map(k=>LBL[k]);
-    return {'上端球Ø':p.Dt,'中球Ø':p.Dm,'下端球Ø':p.Db,'噴嘴':p.nz,
+    const scr=d.s.kind==='screw',snap=d.s.kind==='snap',man=AK.filter(k=>!auto[k]&&!(scr&&(k==='dp'||k==='cr'||k==='cf'))).map(k=>LBL[k]),ln=lens3(p);
+    return {'上端球Ø':p.Dt,'中球Ø':p.Dm,'下端球Ø':p.Db,'噴嘴':p.nz,'總長':+fx(ln.L),'球心距':+fx(ln.C),'最大彎曲時球心距':+fx(ln.Cb),
       '切角α':p.al,'最大彎曲°':180-2*p.al,'中軸':TN[p.type],'軸Ø':scr?d.s.name:p.dp,'轉動端間隙':scr?'':p.cr,'固定端間隙':scr?'':p.cf,
       '卡扣鬆緊':snap?(p.sadj>0?'緊一級':p.sadj<0?'鬆一級':'標準'):'','上頸Ø':p.dnT,'上頸長':p.LnT,'下頸Ø':p.dnB,'下頸長':p.LnB,
       '中軸尺寸':$('#gsum').textContent.replace(/^中軸：/,''),'檢查':nb?`${nb} 個紅色、${nw} 個黃色（不能產生模型）`:nw?`可產生（${nw} 個黃色）`:'全部通過',
@@ -1519,7 +1534,8 @@ function dRegen(){
   $$('#dform .autob[data-k]').forEach(b=>{const k=b.dataset.k,man=!auto[k];b.disabled=!man;b.classList.toggle('man',man);b.textContent=man?`改回建議 ${recTxt(k,rall[k])}`:'自動建議';});
   $('#dprint').textContent=p.nz===.2?'0.2 噴嘴用 0.08–0.1 mm 層高、4 圈外牆。':'0.4 噴嘴用 0.2 mm 層高、4 圈外牆。';
   $('#dchk').innerHTML=c.map(x=>`<li><span class="ic ${x[0]}">${x[0]==='ok'?'✓':x[0]==='warn'?'!':'✕'}</span><span>${x[1]}</span></li>`).join('');
-  $('#dsum').textContent=`雙球連桿：上 Ø${fx(p.Dt)}、下 Ø${fx(p.Db)}，頸 Ø${fx(p.dn)} × ${fx(p.L)} mm，總長 ${fx(d.len)} mm，1 個列印零件。`;
+  $('#dlen').innerHTML=[[d.len,`總長（上球頂到下球底${p.flat>0?`，已扣掉底部削平 ${fx(p.flat)}`:''}）`],[d.C,'兩顆球的球心距']].map(([v,t])=>`<div><dd>${fx(v)} mm</dd><dt>${t}</dt></div>`).join('');
+  $('#dsum').textContent=`雙球連桿：上 Ø${fx(p.Dt)}、下 Ø${fx(p.Db)}，頸 Ø${fx(p.dn)} × ${fx(p.L)} mm，1 個列印零件。`;
   const btn=$('#ddl'),info=$('#dinfo'),blk=$('#dblock');blk.hidden=true;
   if(bad){
     btn.disabled=true;info.textContent='有紅色項目，先修正才能下載。';if(GV)GV.set(null);
@@ -1575,11 +1591,11 @@ window.BJ.pages['2']={
   get(){flush();const vals={};Object.keys(F).forEach(k=>{vals[k]=F[k].value;});return {vals,auto:Object.assign({},auto)};},
   set(s){applyVals(s);queue();},
   setBall(w,b){F[w==='T'?'Dt':'Db'].value=b.D;queue();},
-  sum(){flush();const p=curP||dRead();return {Dt:p.Dt,Db:p.Db,text:`上 Ø${p.Dt}／下 Ø${p.Db}，頸 Ø${p.dn} × ${p.L} mm`};},
+  sum(){flush();const p=curP||dRead(),L=r1(dDims(p).len);return {Dt:p.Dt,Db:p.Db,L,text:`上 Ø${p.Dt}／下 Ø${p.Db}，頸 Ø${p.dn} × ${p.L} mm，總長 ${L} mm`};},
   bad(){flush();const p=curP||dRead();return dChecks(p,dDims(p)).filter(x=>x[0]==='bad').length;},
   row(){
     flush();const p=curP||dRead(),d=dDims(p),c=dChecks(p,d),nb=c.filter(x=>x[0]==='bad').length,nw=c.filter(x=>x[0]==='warn').length;
-    return {'上端球Ø':p.Dt,'下端球Ø':p.Db,'噴嘴':p.nz,'頸Ø':p.dn,'頸長':p.L,'底部削平':p.flat,'總長':r1(d.len),
+    return {'上端球Ø':p.Dt,'下端球Ø':p.Db,'噴嘴':p.nz,'頸Ø':p.dn,'頸長':p.L,'底部削平':p.flat,'總長':r1(d.len),'球心距':r1(d.C),
       '檢查':nb?`${nb} 個紅色、${nw} 個黃色（不能產生模型）`:nw?`可產生（${nw} 個黃色）`:'全部通過','手動欄位':AK.filter(k=>!auto[k]).map(k=>LBL[k]).join('、')||'—'};},
   loaded:()=>Object.assign({},loaded),
   setLoaded(m){loaded=Object.assign({},NOLOAD,m);dSaveDraft();}
@@ -1598,6 +1614,8 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;'
 const pad=n=>String(n).padStart(2,'0');
 const ds=t=>{if(!t)return '—';const d=new Date(t);return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;};
 const nf=v=>{const n=parseFloat(v);return isFinite(n)?String(+n.toFixed(2)):'—';};
+/* total length from the saved numbers (specs saved before the readout existed have no 總長 stored) */
+const lenOf=s=>{const v=k=>parseFloat(s.vals[k]),L=s.kind==='3'?v('Dt')+v('LnT')+v('Dm')+v('LnB')+v('Db'):v('Dt')+v('L')+v('Db')-(v('flat')||0);return isFinite(L)?`${(+L.toFixed(1)).toFixed(1)} mm`:'—';};
 
 /* ---- views: index.html = 所有尺寸, #2 = 雙球頭, #3 = 轉軸球頭 ---- */
 let view='1';
@@ -1705,9 +1723,9 @@ function renderList(){
   $('#lbody').innerHTML=rows.map(s=>{const v=s.vals;return `<tr data-id="${esc(s.ID)}">`
     +`<td data-l="名稱"><button type="button" class="lrow">${esc(s.name||'（未命名）')}</button>${s.synced||!on?'':'<span class="badge">未同步</span>'}</td>`
     +`<td data-l="類型">${KN[s.kind]}</td><td data-l="上球頭">${esc(s.verT||'—')} · Ø${nf(v.Dt)}</td><td data-l="下球頭">${esc(s.verB||'—')} · Ø${nf(v.Db)}</td>`
-    +`<td data-l="尺寸">${s.kind==='3'?`中球 Ø${nf(v.Dm)}`:`頸 Ø${nf(v.dn)} × ${nf(v.L)}`}</td><td data-l="建立時間">${ds(s.t)}</td>`
+    +`<td data-l="尺寸">${s.kind==='3'?`中球 Ø${nf(v.Dm)}`:`頸 Ø${nf(v.dn)} × ${nf(v.L)}`}</td><td data-l="總長">${lenOf(s)}</td><td data-l="建立時間">${ds(s.t)}</td>`
     +`<td class="lact"><button type="button" class="ldel" aria-label="刪除「${esc(s.name||'（未命名）')}」">刪除</button></td></tr>`;}).join('')
-    ||(specs.length?'<tr><td colspan="7" class="stat">沒有符合的規格。</td></tr>':'');
+    ||(specs.length?'<tr><td colspan="8" class="stat">沒有符合的規格。</td></tr>':'');
   $('#lempty').hidden=specs.length>0;
 }
 /* ---- pickers on each design page ---- */
