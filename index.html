@@ -132,6 +132,10 @@ legend{font-weight:700;font-size:15px;padding:0 6px}
 .lrow:hover{text-decoration:underline;text-underline-offset:2px}
 .badge{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:12px;font-weight:500;color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
 .empty{margin:18px 0 0;color:var(--mute)}
+.slist td.lact{text-align:right;padding-block:4px}
+.ldel{min-height:32px;padding:0 10px;font-size:13px;color:var(--bad)}
+.ldel:hover{border-color:var(--bad)}
+.stack td.lact{justify-content:flex-end}.stack td.lact::before{content:none}
 .empty a{color:var(--bot)}
 .sheetcfg{margin-top:28px}
 .btn-save{font-weight:700;min-height:46px;padding:0 20px}
@@ -253,7 +257,7 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
       <button type="button" id="lsync">從試算表更新</button>
     </div>
     <p class="stat" id="lstat" role="status"></p>
-    <div class="scroll"><table class="stack slist"><thead><tr><th>名稱</th><th>類型</th><th>上球頭</th><th>下球頭</th><th>尺寸</th><th>建立時間</th></tr></thead><tbody id="lbody"></tbody></table></div>
+    <div class="scroll"><table class="stack slist"><thead><tr><th>名稱</th><th>類型</th><th>上球頭</th><th>下球頭</th><th>尺寸</th><th>建立時間</th><th aria-label="刪除"></th></tr></thead><tbody id="lbody"></tbody></table></div>
     <p class="empty" id="lempty" hidden>還沒有規格。到<a href="#2">雙球頭</a>或<a href="#3">轉軸球頭</a>調好尺寸，按「儲存規格」就會出現在這裡。</p>
     <div class="spec sheetcfg">
       <details id="gsheet"><summary>試算表設定（第一次用時做一次）</summary>
@@ -263,6 +267,7 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
           <li>右上「部署 → 新增部署作業」，齒輪選「網頁應用程式」；執行身分選「我」，存取權選「只有我自己」（要讓同事也能存，再改成網域內的所有使用者），按部署，照畫面授權。</li>
           <li>把拿到的網頁應用程式網址（結尾是 <code>/exec</code>）貼到下面。</li>
         </ol>
+        <p class="stat">以後這段程式有更新（例如加了刪除）：一樣整段貼上、存檔，再到「部署 → 管理部署作業」按鉛筆，版本選「建立新版本」，按部署。網址不會變，下面不用重貼。</p>
         <pre id="gcode"></pre>
         <div class="rowsm"><button type="button" id="gcopy">複製程式</button><span class="stat" id="gcopyinfo"></span></div>
         <div class="rowsm" style="margin-top:10px"><input id="gurl" type="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="網頁應用程式網址" autocomplete="off" spellcheck="false"></div>
@@ -1616,6 +1621,11 @@ try{const a=JSON.parse(store.get(SK)||'[]');if(Array.isArray(a))specs=a.filter(s
 const persist=()=>store.set(SK,JSON.stringify(specs));
 const newest=(a,b)=>(b.t||0)-(a.t||0);
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+/* deleted IDs still to remove from the sheet (kept until the sheet confirms), and every ID deleted in this
+   session, so a list fetched before the delete can't bring the spec back */
+const XK='oblique-ball-deleted';
+let gone=[];try{const a=JSON.parse(store.get(XK)||'[]');if(Array.isArray(a))gone=a.filter(x=>typeof x==='string');}catch(e){}
+const persistGone=()=>store.set(XK,JSON.stringify(gone)),dropped=new Set(gone);
 /* ball head versions across all specs; the newest spec wins for a name. The neck only carries over from 轉軸球頭 specs. */
 function versions(w){
   const m=new Map();
@@ -1647,17 +1657,27 @@ function rowOf(s){return Object.assign({'時間':'','名稱':s.name,'類型':KN[
 async function pushSpec(s,url){const j=await send(url,'payload='+encodeURIComponent(JSON.stringify({row:rowOf(s)})));s.synced=true;persist();return j;}
 function fromRow(r){try{const q=JSON.parse(r['參數']);if(!q||!P[q.kind]||!q.vals)return null;
   return {ID:String(r.ID),t:+r['時間']||0,name:String(r['名稱']||''),kind:String(q.kind),verT:String(r['上球頭版本']||''),verB:String(r['下球頭版本']||''),vals:q.vals,auto:q.auto||{},sum:q.sum||{},synced:true};}catch(e){return null;}}
+async function delRemote(id,url){
+  const j=await send(url,'del='+encodeURIComponent(id));
+  /* a script deployed before delete existed answers ok without `deleted` */
+  if(typeof j.deleted!=='number')throw Object.assign(new Error('試算表的程式是舊版，還不能刪除：照「試算表設定」貼上新程式，並建立新版本部署'),{app:true});
+  gone=gone.filter(x=>x!==id);persistGone();return j.deleted;
+}
 function sync(){
   const url=sheetUrl();if(!url)return Promise.resolve();
   if(syncing)return syncing;
   syncing=(async()=>{
     syncErr='';renderStat('和試算表同步中…');
     try{
+      /* an old script can't delete: say so, but still list and upload */
+      let dErr=null;
+      for(const id of gone.slice()){try{await delRemote(id,url);}catch(e){if(!e.app)throw e;dErr=e;}}
       const j=await send(url,'action=list');
-      const remote=(j.rows||[]).map(fromRow).filter(Boolean),ids=new Set(remote.map(s=>s.ID));
+      const remote=(j.rows||[]).map(fromRow).filter(s=>s&&!dropped.has(s.ID)),ids=new Set(remote.map(s=>s.ID));
       specs=remote.concat(specs.filter(s=>!s.synced&&!ids.has(s.ID)));persist();
       for(const s of specs.filter(s=>!s.synced))await pushSpec(s,url);
       lastSync=Date.now();
+      if(dErr)syncErr=`${why(dErr)}（${gone.length} 筆刪除還沒同步到試算表）`;
     }catch(e){syncErr=why(e);}
     syncing=null;renderAll();
   })();
@@ -1666,15 +1686,17 @@ function sync(){
 function autoSync(){if(sheetUrl()&&Date.now()-lastSync>30000)sync();}
 
 /* ---- 所有尺寸 ---- */
+let note=null;
 function renderStat(busy){
   const el=$('#lstat'),url=sheetUrl(),n=specs.length,un=specs.filter(s=>!s.synced).length;
-  let h;
-  if(!url)h=`共 ${n} 筆，只存在這個瀏覽器。在下面「試算表設定」貼上網址，就會存到 Google 試算表，換電腦也看得到。`;
+  let h,warn=false;
+  if(note&&!busy){h=note.h;warn=note.warn;note=null;}
+  else if(!url)h=`共 ${n} 筆，只存在這個瀏覽器。在下面「試算表設定」貼上網址，就會存到 Google 試算表，換電腦也看得到。`;
   else if(busy)h=busy;
   else if(syncErr)h=`${esc(syncErr)}。共 ${n} 筆${un?`，其中 ${un} 筆還沒傳到試算表`:''}。`;
   else if(!lastSync)h=`共 ${n} 筆。`;
   else h=`已和試算表同步 · 共 ${n} 筆${un?`，${un} 筆待傳`:''}`+(sheetLink?` · <a href="${esc(sheetLink)}" target="_blank" rel="noopener">打開試算表</a>`:'');
-  el.className='stat'+(syncErr&&!busy?' bad':'');el.innerHTML=h;
+  el.className='stat'+(warn?' warn':syncErr&&!busy?' bad':'');el.innerHTML=h;
   $('#lsync').disabled=!url||!!busy;
 }
 function renderList(){
@@ -1683,8 +1705,9 @@ function renderList(){
   $('#lbody').innerHTML=rows.map(s=>{const v=s.vals;return `<tr data-id="${esc(s.ID)}">`
     +`<td data-l="名稱"><button type="button" class="lrow">${esc(s.name||'（未命名）')}</button>${s.synced||!on?'':'<span class="badge">未同步</span>'}</td>`
     +`<td data-l="類型">${KN[s.kind]}</td><td data-l="上球頭">${esc(s.verT||'—')} · Ø${nf(v.Dt)}</td><td data-l="下球頭">${esc(s.verB||'—')} · Ø${nf(v.Db)}</td>`
-    +`<td data-l="尺寸">${s.kind==='3'?`中球 Ø${nf(v.Dm)}`:`頸 Ø${nf(v.dn)} × ${nf(v.L)}`}</td><td data-l="建立時間">${ds(s.t)}</td></tr>`;}).join('')
-    ||(specs.length?'<tr><td colspan="6" class="stat">沒有符合的規格。</td></tr>':'');
+    +`<td data-l="尺寸">${s.kind==='3'?`中球 Ø${nf(v.Dm)}`:`頸 Ø${nf(v.dn)} × ${nf(v.L)}`}</td><td data-l="建立時間">${ds(s.t)}</td>`
+    +`<td class="lact"><button type="button" class="ldel" aria-label="刪除「${esc(s.name||'（未命名）')}」">刪除</button></td></tr>`;}).join('')
+    ||(specs.length?'<tr><td colspan="7" class="stat">沒有符合的規格。</td></tr>':'');
   $('#lempty').hidden=specs.length>0;
 }
 /* ---- pickers on each design page ---- */
@@ -1711,8 +1734,21 @@ document.addEventListener('change',e=>{
   else{const w=sel.classList.contains('pT')?'T':'B',b=versions(w).find(x=>x.name===v);if(!b)return;pg.setBall(w,b);const L=pg.loaded();L[w==='T'?'verT':'verB']=b.name;pg.setLoaded(L);}
   renderPickers();
 });
+/* delete: gone from this browser at once; the sheet row goes now, or on the next sync if the sheet can't be reached */
+async function delSpec(s){
+  const url=sheetUrl(),nm=esc(s.name||'（未命名）');
+  if(!confirm(`刪除「${s.name||'（未命名）'}」？${url||s.synced?'試算表裡那一列也會刪掉，':''}刪了不能復原。`))return;
+  specs=specs.filter(x=>x.ID!==s.ID);persist();dropped.add(s.ID);
+  if(url||s.synced){gone.push(s.ID);persistGone();}
+  if(!url){note={h:`已刪除「${nm}」。`};renderAll();return;}
+  renderAll();renderStat(`已從這個瀏覽器刪除「${nm}」，正在刪試算表那一列…`);
+  try{const n=await delRemote(s.ID,url);note={h:`已刪除「${nm}」${n?'，試算表那一列也刪掉了':'（試算表裡本來就沒有這一筆）'}。`};}
+  catch(e){note={h:`已從這個瀏覽器刪除「${nm}」，但${esc(why(e))}。下次同步會再刪試算表那一列。`,warn:true};}
+  renderAll();
+}
 $('#lbody').addEventListener('click',e=>{
   const tr=e.target.closest('tr[data-id]');if(!tr)return;const s=specs.find(x=>x.ID===tr.dataset.id);if(!s)return;
+  if(e.target.closest('.ldel')){delSpec(s);return;}
   P[s.kind].set(s);P[s.kind].setLoaded({name:s.name,verT:s.verT,verB:s.verB});renderPickers();location.hash='#'+s.kind;
 });
 $('#lq').addEventListener('input',renderList);$('#lk').addEventListener('change',renderList);
@@ -1782,6 +1818,7 @@ const SHEET_CODE=[
 "  const p = (e && e.parameter) || {};",
 "  let out;",
 "  if (p.action === 'list') out = list();",
+"  else if (p.del) out = del(p.del);",
 "  else if (p.payload) out = save(p.payload);",
 "  else out = { ok: true, app: 'oblique-ball' };",
 "  if (!/^[\\w.]{1,60}$/.test(p.callback || '')) return reply(out);",
@@ -1834,6 +1871,32 @@ const SHEET_CODE=[
 "    row['時間'] = new Date();",
 "    sh.appendRow(head.map(function (h) { return h in row ? row[h] : ''; }));",
 "    return { ok: true, row: sh.getLastRow(), url: url };",
+"  } catch (err) {",
+"    return { ok: false, error: String(err) };",
+"  } finally {",
+"    lock.releaseLock();",
+"  }",
+"}",
+"",
+"// 網頁「所有尺寸」按刪除：刪掉 ID 相同的那一列",
+"function del(id) {",
+"  const lock = LockService.getScriptLock();",
+"  try {",
+"    lock.waitLock(20000);",
+"    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET);",
+"    if (!sh || sh.getLastRow() < 2) return { ok: true, deleted: 0 };",
+"    const col = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].indexOf('ID') + 1;",
+"    if (!col) return { ok: true, deleted: 0 };",
+"    const ids = sh.getRange(2, col, sh.getLastRow() - 1, 1).getValues();",
+"    let n = 0;",
+"    for (let i = ids.length - 1; i >= 0; i--) {",
+"      if (String(ids[i][0]) !== String(id)) continue;",
+"      // 試算表至少要留一列沒凍結的列：只剩最後一列時改成清空",
+"      if (sh.getMaxRows() - sh.getFrozenRows() <= 1) sh.getRange(i + 2, 1, 1, sh.getLastColumn()).clearContent();",
+"      else sh.deleteRow(i + 2);",
+"      n++;",
+"    }",
+"    return { ok: true, deleted: n };",
 "  } catch (err) {",
 "    return { ok: false, error: String(err) };",
 "  } finally {",
