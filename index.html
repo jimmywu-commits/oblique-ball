@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>斜切球關節評估</title>
+<title>球關節規格</title>
+<script>/* pick the view before first paint: index.html = 所有尺寸, #2 = 雙球頭, #3 = 轉軸球頭 */document.documentElement.dataset.v=location.hash==='#2'?'2':location.hash==='#3'?'3':'1';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -105,8 +106,42 @@ legend{font-weight:700;font-size:15px;padding:0 6px}
 .specrow{display:flex;gap:8px;flex-wrap:wrap}
 .specrow input{font:inherit;font-size:16px;flex:1 1 12em;min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .specrow button{min-height:46px;padding:0 18px;font-weight:700}
-.spec .stat{font-size:13px;margin:0;line-height:1.55;color:var(--mute)}
-.spec .stat.ok{color:var(--ok)}.spec .stat.bad{color:var(--bad)}
+.stat{font-size:13px;margin:0;line-height:1.55;color:var(--mute)}
+.stat.ok{color:var(--ok)}.stat.bad{color:var(--bad)}.stat.warn{color:var(--warn)}
+/* app shell: three views on one page */
+.view{display:none}
+[data-v="1"] #v1,[data-v="2"] #v2,[data-v="3"] #v3{display:block}
+.appbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:8px max(5vw,16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bg)}
+.appbar .brand{font-weight:900;font-size:16px;margin-right:auto}
+.appbar nav{display:flex;gap:4px;flex-wrap:wrap}
+.appbar a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:6px;font-size:15px;font-weight:500;color:var(--ink);text-decoration:none}
+.appbar a:hover{background:var(--panel)}
+.appbar a[aria-current]{background:var(--ink);color:var(--bg)}
+.pick legend{font-size:14px}
+.pick select:disabled{opacity:.55}
+.pinfo:empty{display:none}
+.ltools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.ltools input,.ltools select{font:inherit;font-size:16px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.ltools input{flex:1 1 14em}
+#lstat{margin-bottom:10px}
+#lstat a,.saveinfo a{color:var(--bot)}
+.slist td{font-variant-numeric:tabular-nums;white-space:nowrap}
+.slist tbody tr{cursor:pointer}
+.slist tbody tr:hover td{background:var(--panel)}
+.lrow{min-height:0;padding:0;border:0;background:none;font-size:inherit;font-weight:700;color:var(--ink);text-align:left}
+.lrow:hover{text-decoration:underline;text-underline-offset:2px}
+.badge{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:12px;font-weight:500;color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.empty{margin:18px 0 0;color:var(--mute)}
+.empty a{color:var(--bot)}
+.sheetcfg{margin-top:28px}
+.btn-save{font-weight:700;min-height:46px;padding:0 20px}
+#sdlg{width:min(420px,calc(100vw - 32px));padding:20px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#sdlg::backdrop{background:rgb(0 0 0/.45)}
+#sform{display:grid;gap:10px}
+#sform h3{font-size:18px;margin:0}
+.fl{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.fl input{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.dbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
 .spec details{font-size:14px;line-height:1.6}
 .spec summary{cursor:pointer;color:var(--mute);font-size:13px}
 .spec details[open] summary{margin-bottom:8px}
@@ -201,6 +236,100 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
 </head>
 <body>
 
+<header class="appbar">
+  <span class="brand">球關節規格</span>
+  <nav aria-label="頁面"><a href="./" data-v="1">所有尺寸</a><a href="#2" data-v="2">雙球頭</a><a href="#3" data-v="3">轉軸球頭</a></nav>
+</header>
+
+<!-- 所有尺寸 (index.html) -->
+<main id="v1" class="view">
+<section class="band">
+  <div class="wrap">
+    <h1>所有尺寸</h1>
+    <p class="sub">存過的規格都在這裡：存在你的 Google 試算表，這個瀏覽器也留一份。點一筆會打開對應的頁面，帶入所有數字。</p>
+    <div class="ltools">
+      <input id="lq" type="search" placeholder="搜尋名稱或球頭版本" aria-label="搜尋規格" autocomplete="off">
+      <select id="lk" aria-label="類型"><option value="">全部類型</option><option value="2">雙球頭</option><option value="3">轉軸球頭</option></select>
+      <button type="button" id="lsync">從試算表更新</button>
+    </div>
+    <p class="stat" id="lstat" role="status"></p>
+    <div class="scroll"><table class="stack slist"><thead><tr><th>名稱</th><th>類型</th><th>上球頭</th><th>下球頭</th><th>尺寸</th><th>建立時間</th></tr></thead><tbody id="lbody"></tbody></table></div>
+    <p class="empty" id="lempty" hidden>還沒有規格。到<a href="#2">雙球頭</a>或<a href="#3">轉軸球頭</a>調好尺寸，按「儲存規格」就會出現在這裡。</p>
+    <div class="spec sheetcfg">
+      <details id="gsheet"><summary>試算表設定（第一次用時做一次）</summary>
+        <ol>
+          <li>打開要存規格的 Google 試算表，選單「擴充功能 → Apps Script」。</li>
+          <li>刪掉編輯器裡原本的內容，貼上下面的程式，按存檔。</li>
+          <li>右上「部署 → 新增部署作業」，齒輪選「網頁應用程式」；執行身分選「我」，存取權選「只有我自己」（要讓同事也能存，再改成網域內的所有使用者），按部署，照畫面授權。</li>
+          <li>把拿到的網頁應用程式網址（結尾是 <code>/exec</code>）貼到下面。</li>
+        </ol>
+        <pre id="gcode"></pre>
+        <div class="rowsm"><button type="button" id="gcopy">複製程式</button><span class="stat" id="gcopyinfo"></span></div>
+        <div class="rowsm" style="margin-top:10px"><input id="gurl" type="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="網頁應用程式網址" autocomplete="off" spellcheck="false"></div>
+        <p class="stat" id="gurlinfo">網址只存在這個瀏覽器，不會放進網頁原始碼。規格寫進試算表裡的「球關節規格」分頁（沒有會自動建立），一個規格一列。這個瀏覽器要登入部署用的同一個 Google 帳號。</p>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- 雙球頭 (#2) -->
+<main id="v2" class="view">
+<header class="band head">
+  <div class="wrap">
+    <h1>雙球頭：兩顆球一段頸</h1>
+    <p class="lede">上下兩顆球用一段頸連起來（狗骨頭），兩端各塞進別的零件的球窩。填兩顆球的直徑就好，頸和列印用的削平會自動建議，也可以從已存的規格帶入。</p>
+  </div>
+</header>
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="gen">
+      <div class="gview">
+        <div class="gfig" id="dfig"><p class="nogl" id="dnogl" hidden>這個瀏覽器無法顯示 3D 預覽，仍然可以下載 3MF。</p><div class="gblock" id="dblock" role="status" hidden></div></div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--top)"></i>雙球連桿（1 個零件）</span>
+          <div class="gmodes" role="group" aria-label="預覽方式"><button data-g="asm" class="on">模型</button><button data-g="print">列印擺放</button></div>
+        </div>
+      </div>
+      <div class="gside">
+        <form id="dform" autocomplete="off" onsubmit="return false">
+          <div style="display:grid;gap:14px">
+            <fieldset class="pick" data-kind="2"><legend>從已存規格帶入</legend><div class="fgrid">
+              <div class="f wide"><label for="d_ps">整組規格</label><select id="d_ps" class="ps"></select></div>
+              <div class="f"><label for="d_pt">上球頭版本</label><select id="d_pt" class="pT"></select></div>
+              <div class="f"><label for="d_pb">下球頭版本</label><select id="d_pb" class="pB"></select></div>
+            </div><p class="hintline pinfo"></p></fieldset>
+            <fieldset><legend>兩顆球</legend><div class="fgrid">
+              <div class="f"><label for="dDt">上球直徑</label><div class="u" data-u="mm"><input id="dDt" type="number" step="0.5" min="3" max="60" value="11" inputmode="decimal"></div></div>
+              <div class="f"><label for="dDb">下球直徑</label><div class="u" data-u="mm"><input id="dDb" type="number" step="0.5" min="3" max="60" value="11" inputmode="decimal"></div></div>
+              <div class="f wide"><label for="dnz">印表機噴嘴</label><select id="dnz"><option value="0.4" selected>0.4 mm（一般）</option><option value="0.2">0.2 mm（細節，頸可以更細）</option></select></div>
+            </div></fieldset>
+            <fieldset><legend>頸與列印</legend><div class="fgrid">
+              <div class="f"><div class="lab"><label for="ddn">頸直徑</label><button type="button" class="autob" data-k="dn" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="ddn" type="number" step="0.1" min="1" max="40" value="6" inputmode="decimal"></div></div>
+              <div class="f"><div class="lab"><label for="dL">頸長</label><button type="button" class="autob" data-k="L" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="dL" type="number" step="0.5" min="0" max="60" value="4.5" inputmode="decimal"></div></div>
+              <div class="f wide"><div class="lab"><label for="dflat">下球底部削平（貼列印床）</label><button type="button" class="autob" data-k="flat" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="dflat" type="number" step="0.1" min="0" max="10" value="0.5" inputmode="decimal"></div></div>
+            </div><p class="hintline">頸長從上球表面量到下球表面。頸和球的接縫有小圓角，比較不會從根部斷。</p></fieldset>
+            <div class="row2"><button type="button" id="drec">其他欄位全部改回建議值</button><label class="mm">解析度 <select id="dN"><option value="96">標準</option><option value="160">細緻</option></select></label></div>
+          </div>
+        </form>
+        <p class="summary" id="dsum"></p>
+        <ul class="checks" id="dchk"></ul>
+        <div class="dlrow"><button type="button" class="btn-main" id="ddl">下載 3MF</button><span class="hintline" id="dinfo" style="margin:0"></span></div>
+        <p class="hintline" style="margin:0">列印建議：PETG 最適合，頸比較不會斷。<span id="dprint">0.4 噴嘴用 0.2 mm 層高。</span>檔案已直立擺好，下球削平的那面貼床，下半球開樹狀支撐；頸 100% 填充。</p>
+        <div class="spec">
+          <h3>規格</h3>
+          <div class="specrow"><button type="button" class="btn-save" data-kind="2">儲存規格</button></div>
+          <p class="stat saveinfo" role="status" hidden></p>
+          <p class="stat" id="ddraft">修改會自動暫存在這個瀏覽器，重新整理也不會不見。<button type="button" class="autob man" id="dclear">清空，回到預設</button></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- 轉軸球頭 (#3) -->
+<div id="v3" class="view">
 <header class="band head">
   <div class="wrap">
     <h1>斜切 30°：接點變完整，中球最大彎曲從 180° 降到 120°</h1>
@@ -265,7 +394,12 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
       <div class="gside">
         <form id="gform" autocomplete="off" onsubmit="return false">
           <div style="display:grid;gap:14px">
-            <p class="hintline" style="margin:0">填三顆球的直徑、選噴嘴就好。標著「自動建議」的欄位會跟著球的尺寸重算；你手動改過的欄位會保留你的數字，按「改回建議」恢復自動。</p>
+            <p class="hintline" style="margin:0">填三顆球的直徑、選噴嘴就好，或從已存的規格帶入。標著「自動建議」的欄位會跟著球的尺寸重算；你手動改過的欄位會保留你的數字，按「改回建議」恢復自動。</p>
+            <fieldset class="pick" data-kind="3"><legend>從已存規格帶入</legend><div class="fgrid">
+              <div class="f wide"><label for="g_ps">整組規格</label><select id="g_ps" class="ps"></select></div>
+              <div class="f"><label for="g_pt">上球頭版本</label><select id="g_pt" class="pT"></select></div>
+              <div class="f"><label for="g_pb">下球頭版本</label><select id="g_pb" class="pB"></select></div>
+            </div><p class="hintline pinfo"></p></fieldset>
             <fieldset><legend>三顆球</legend><div class="fgrid">
               <div class="f"><label for="gDm">中球直徑</label><div class="u" data-u="mm"><input id="gDm" type="number" step="0.5" min="6" max="80" value="20" inputmode="decimal"></div></div>
               <div class="f"><div class="lab"><label for="gal">斜切角 α</label><button type="button" class="autob" data-k="al" disabled>自動建議</button></div><div class="u" data-u="°"><input id="gal" type="number" step="1" min="10" max="50" value="30" inputmode="decimal"></div></div>
@@ -293,23 +427,11 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
         <ul class="checks" id="gchk"></ul>
         <div class="dlrow"><button type="button" class="btn-main" id="gdl">下載 3MF</button><span class="hintline" id="ginfo" style="margin:0"></span></div>
         <p class="hintline" style="margin:0">列印建議：PETG 最適合（有韌性，卡扣臂不容易斷），PLA 也能印但卡扣較脆。<span id="gprint">0.4 噴嘴用 0.2 mm 層高、4 圈外牆。</span>兩半切面朝下（檔案已擺好），端球下方開樹狀支撐。卡扣軸銷平躺、削平的那面貼底（檔案已擺好），卡扣臂在水平面彎曲，不會沿層線斷，100% 填充；緊配軸銷頭朝下直立。</p>
-        <div class="spec" id="gspec">
+        <div class="spec">
           <h3>規格</h3>
+          <div class="specrow"><button type="button" class="btn-save" data-kind="3">儲存規格</button></div>
+          <p class="stat saveinfo" role="status" hidden></p>
           <p class="stat" id="gdraft">修改會自動暫存在這個瀏覽器，重新整理也不會不見。<button type="button" class="autob man" id="gclear">清空，回到預設</button></p>
-          <div class="specrow"><input id="gname" type="text" maxlength="60" placeholder="規格名稱（選填，例如：手肘 v2）" aria-label="規格名稱" autocomplete="off"><button type="button" id="gsave">建立規格</button></div>
-          <p class="stat" id="gsaveinfo" role="status" hidden></p>
-          <details id="gsheet"><summary>試算表設定（第一次用時做一次）</summary>
-            <ol>
-              <li>打開要存規格的 Google 試算表，選單「擴充功能 → Apps Script」。</li>
-              <li>刪掉編輯器裡原本的內容，貼上下面的程式，按存檔。</li>
-              <li>右上「部署 → 新增部署作業」，齒輪選「網頁應用程式」；執行身分選「我」，存取權選「所有人」（公司帳號沒有這個選項就選「網域內的所有人」），按部署，照畫面授權。</li>
-              <li>把拿到的網頁應用程式網址（結尾是 <code>/exec</code>）貼到下面。</li>
-            </ol>
-            <pre id="gcode"></pre>
-            <div class="rowsm"><button type="button" id="gcopy">複製程式</button><span class="stat" id="gcopyinfo"></span></div>
-            <div class="rowsm" style="margin-top:10px"><input id="gurl" type="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="網頁應用程式網址" autocomplete="off" spellcheck="false"></div>
-            <p class="stat" id="gurlinfo">網址只存在這個瀏覽器，不會放進網頁原始碼。規格寫進試算表裡的「球關節規格」分頁（沒有會自動建立），一個規格一列。知道這個網址的人都能新增列，別貼到公開的地方。</p>
-          </details>
         </div>
       </div>
     </div>
@@ -461,6 +583,23 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
 </section>
 
 <footer class="band foot"><div class="wrap">所有角度都是幾何理論值，沒有計入零件干涉、間隙，以及上下球頭本身的活動範圍。3D 預覽需要網路載入 three.js；3MF 產生與下載不需要。</div></footer>
+</div><!-- /#v3 -->
+
+<dialog id="sdlg" aria-labelledby="sdlgh">
+  <form method="dialog" id="sform">
+    <h3 id="sdlgh">儲存規格</h3>
+    <p class="stat" id="sdesc"></p>
+    <label class="fl">規格名稱<input id="sname" required maxlength="60" placeholder="例如：手肘 v2" autocomplete="off"></label>
+    <p class="stat" id="swN" hidden></p>
+    <label class="fl">上球頭版本<input id="sverT" maxlength="40" list="dlT" placeholder="例如：上 A1" autocomplete="off"></label>
+    <p class="stat" id="swT" hidden></p>
+    <label class="fl">下球頭版本<input id="sverB" maxlength="40" list="dlB" placeholder="例如：下 B1" autocomplete="off"></label>
+    <p class="stat" id="swB" hidden></p>
+    <datalist id="dlT"></datalist><datalist id="dlB"></datalist>
+    <p class="stat" id="sbad" hidden></p>
+    <div class="dbtns"><button type="submit" value="cancel" formnovalidate>取消</button><button type="submit" class="btn-main" value="ok">儲存</button></div>
+  </form>
+</dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1019,9 +1158,9 @@ function make3mf(parts,title){
 }
 
 /* ---- preview ---- */
-function initGV(){
+function initGV(el){
   const T=window.THREE;if(!T)return null;
-  const el=$('#gfig');let R3;
+  el=el||$('#gfig');let R3;
   try{R3=new T.WebGLRenderer({antialias:true,alpha:true});}catch(e){return null;}
   R3.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R3.setClearColor(0,0);R3.outputEncoding=T.sRGBEncoding;
   const cv=R3.domElement;el.appendChild(cv);
@@ -1141,7 +1280,7 @@ function regen(){
   [F.dp,F.cr,F.cf].forEach(el=>{el.disabled=scr;});
   $('#gsadjBox').hidden=!snap;
   /* a manual field shows what the recommendation would be if it were handed back */
-  $$('.autob[data-k]').forEach(b=>{const k=b.dataset.k,man=!auto[k];b.hidden=F[k].disabled;b.disabled=!man;b.classList.toggle('man',man);
+  $$('#gform .autob[data-k]').forEach(b=>{const k=b.dataset.k,man=!auto[k];b.hidden=F[k].disabled;b.disabled=!man;b.classList.toggle('man',man);
     b.textContent=man?`改回建議 ${recTxt(k,recommend(p,Object.assign({},auto,{[k]:true}))[k])}`:'自動建議';});
   $('#ghint').textContent=scr?`螺絲版本孔徑固定：下半過孔 Ø${fx(2*d.s.rB)}、上半鎖入孔 Ø${fx(2*d.s.rA)}（直接自攻進塑膠），沉頭孔 Ø${fx(2*d.s.rcb)}。`
     :snap?'間隙加在孔的直徑上。卡扣版本固定端用 +0.1 mm 滑配，靠倒鉤卡住，不用膠。太鬆或太緊先調「卡扣鬆緊」，只要重印上半。'
@@ -1187,13 +1326,13 @@ function regen(){
 const queue=()=>{if(!raf)raf=requestAnimationFrame(regen);};
 Object.values(F).forEach(el=>{el.addEventListener('input',queue);el.addEventListener('change',queue);});
 AK.forEach(k=>{const man=()=>{auto[k]=false;};F[k].addEventListener('input',man);F[k].addEventListener('change',man);});
-$$('.autob[data-k]').forEach(b=>{b.onclick=()=>{auto[b.dataset.k]=true;queue();};});
+$$('#gform .autob[data-k]').forEach(b=>{b.onclick=()=>{auto[b.dataset.k]=true;queue();};});
 $('#grec').onclick=()=>{AK.forEach(k=>{auto[k]=true;});queue();};
 $('#gblock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.dm){F.Dm.value=b.dataset.dm;queue();}
   else if(b.dataset.nail){F.Dm.value=b.dataset.nail;F.type.value='nail';auto.type=false;queue();}
   else if('reset' in b.dataset){AK.forEach(k=>{if(!(k==='type'&&b.dataset.reset==='keep'))auto[k]=true;});queue();}});
-$$('.gmodes button').forEach(b=>{b.onclick=()=>{$$('.gmodes button').forEach(x=>x.classList.toggle('on',x===b));if(GV)GV.mode(b.dataset.g);};});
+$$('#gen .gmodes button').forEach(b=>{b.onclick=()=>{$$('#gen .gmodes button').forEach(x=>x.classList.toggle('on',x===b));if(GV)GV.mode(b.dataset.g);};});
 $('#gdl').onclick=()=>{
   if(!cur)return;
   const p=curP,name=`ball-joint_D${p.Dm}_a${p.al}_${p.type}.3mf`;
@@ -1217,40 +1356,468 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',repaint);
 new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
 /* ---- draft: every change is kept in this browser, so a refresh brings the form back as it was ---- */
-const DK='oblique-ball-draft',UK='oblique-ball-sheet-url';
+const DK='oblique-ball-draft';
 const store={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);return true;}catch(e){return false;}}};
 const DEF={};Object.keys(F).forEach(k=>{DEF[k]=F[k].value;});
-let draftOn=false;
+const NOLOAD={name:'',verT:'',verB:''};
+let draftOn=false,loaded=Object.assign({},NOLOAD);
 function saveDraft(){
   if(!draftOn)return;
   const vals={};Object.keys(F).forEach(k=>{vals[k]=F[k].value;});
-  if(!store.set(DK,JSON.stringify({v:1,vals,auto:Object.assign({},auto),name:$('#gname').value,t:Date.now()})))
+  if(!store.set(DK,JSON.stringify({v:1,vals,auto:Object.assign({},auto),loaded,t:Date.now()})))
     $('#gdraft').firstChild.textContent='這個瀏覽器不允許暫存（例如無痕模式），重新整理會回到預設值。';
 }
+function applyVals(s){
+  Object.keys(F).forEach(k=>{const v=s.vals&&s.vals[k];if(typeof v!=='string'||v==='')return;
+    if(F[k].tagName==='SELECT'&&![...F[k].options].some(o=>o.value===v))return;F[k].value=v;});
+  AK.forEach(k=>{if(s.auto&&typeof s.auto[k]==='boolean')auto[k]=s.auto[k];});
+}
 try{const s=JSON.parse(store.get(DK)||'null');
-  if(s&&s.v===1&&s.vals){
-    Object.keys(F).forEach(k=>{const v=s.vals[k];if(typeof v!=='string'||v==='')return;
-      if(F[k].tagName==='SELECT'&&![...F[k].options].some(o=>o.value===v))return;F[k].value=v;});
-    AK.forEach(k=>{if(s.auto&&typeof s.auto[k]==='boolean')auto[k]=s.auto[k];});
-    if(typeof s.name==='string')$('#gname').value=s.name;
-  }}catch(e){}
+  if(s&&s.v===1&&s.vals){applyVals(s);if(s.loaded)loaded=Object.assign({},NOLOAD,s.loaded);}}catch(e){}
 draftOn=true;
-$('#gname').addEventListener('input',saveDraft);
 $('#gclear').onclick=()=>{
   if(!confirm('清空目前的規格，回到預設值？（噴嘴設定會保留）'))return;
-  Object.keys(F).forEach(k=>{if(k!=='nz')F[k].value=DEF[k];});AK.forEach(k=>{auto[k]=true;});$('#gname').value='';$('#gsaveinfo').hidden=true;queue();};
+  Object.keys(F).forEach(k=>{if(k!=='nz')F[k].value=DEF[k];});AK.forEach(k=>{auto[k]=true;});loaded=Object.assign({},NOLOAD);
+  if(window.BJ.refresh)window.BJ.refresh();queue();};
 
-/* ---- 建立規格: one row per spec in the user's Google Sheet, through their own Apps Script web app.
-   The web app URL lives only in this browser (never in the page source). ---- */
+/* ---- page API for the app shell (save dialog, pickers, 所有尺寸) ---- */
+const LBL={al:'切角',type:'中軸形式',dp:'軸Ø',cr:'轉動端間隙',cf:'固定端間隙',sadj:'卡扣鬆緊',dnT:'上頸Ø',LnT:'上頸長',dnB:'下頸Ø',LnB:'下頸長'};
+const BJ=window.BJ=window.BJ||{pages:{}};
+/* an edit waiting for the next frame is applied first, so a save never reads stale numbers */
+const flush=()=>{if(raf){cancelAnimationFrame(raf);regen();}};
+BJ.pages['3']={
+  get(){flush();const vals={};Object.keys(F).forEach(k=>{vals[k]=F[k].value;});return {vals,auto:Object.assign({},auto)};},
+  set(s){applyVals(s);queue();},
+  /* a ball head from any saved spec: its diameter, plus its neck when it came from a 轉軸球頭 spec */
+  setBall(w,b){
+    const kD=w==='T'?'Dt':'Db',kd=w==='T'?'dnT':'dnB',kL=w==='T'?'LnT':'LnB';
+    F[kD].value=b.D;
+    if(b.neck){
+      if(b.neck.aDn)auto[kd]=true;else{auto[kd]=false;F[kd].value=b.neck.dn;}
+      if(b.neck.aLn)auto[kL]=true;else{auto[kL]=false;F[kL].value=b.neck.Ln;}
+    }
+    queue();},
+  sum(){flush();const p=curP||read();return {Dt:p.Dt,Dm:p.Dm,Db:p.Db,text:`上 Ø${p.Dt}／中 Ø${p.Dm}／下 Ø${p.Db}`};},
+  bad(){flush();const p=curP||read();return checks(p,dims(p)).filter(x=>x[0]==='bad').length;},
+  row(){
+    flush();const p=curP||read(),d=dims(p),c=checks(p,d),nb=c.filter(x=>x[0]==='bad').length,nw=c.filter(x=>x[0]==='warn').length;
+    const scr=d.s.kind==='screw',snap=d.s.kind==='snap',man=AK.filter(k=>!auto[k]&&!(scr&&(k==='dp'||k==='cr'||k==='cf'))).map(k=>LBL[k]);
+    return {'上端球Ø':p.Dt,'中球Ø':p.Dm,'下端球Ø':p.Db,'噴嘴':p.nz,
+      '切角α':p.al,'最大彎曲°':180-2*p.al,'中軸':TN[p.type],'軸Ø':scr?d.s.name:p.dp,'轉動端間隙':scr?'':p.cr,'固定端間隙':scr?'':p.cf,
+      '卡扣鬆緊':snap?(p.sadj>0?'緊一級':p.sadj<0?'鬆一級':'標準'):'','上頸Ø':p.dnT,'上頸長':p.LnT,'下頸Ø':p.dnB,'下頸長':p.LnB,
+      '中軸尺寸':$('#gsum').textContent.replace(/^中軸：/,''),'檢查':nb?`${nb} 個紅色、${nw} 個黃色（不能產生模型）`:nw?`可產生（${nw} 個黃色）`:'全部通過',
+      '手動欄位':man.join('、')||'—'};},
+  loaded:()=>Object.assign({},loaded),
+  setLoaded(m){loaded=Object.assign({},NOLOAD,m);saveDraft();}
+};
+/* shared with the 雙球頭 page */
+window.BJX={NZ,fx,r05,store};
+
+regen();
+}
+</script>
+
+<script>
+/* ---------- 雙球頭 (#2): two balls joined by a neck, one printed part ---------- */
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const {NZ,fx,r05,store}=window.BJX;
+const AK=['dn','L','flat'],ALL={dn:true,L:true,flat:true};
+const F={Dt:$('#dDt'),Db:$('#dDb'),nz:$('#dnz'),dn:$('#ddn'),L:$('#dL'),flat:$('#dflat'),N:$('#dN')};
+const num=(el,def)=>{const v=parseFloat(el.value);return isFinite(v)?v:def;};
+const r1=v=>Math.round(v*10)/10;
+function dRead(){return {Dt:num(F.Dt,11),Db:num(F.Db,11),nz:+F.nz.value===.2?.2:.4,dn:num(F.dn,6),L:num(F.L,4.5),flat:num(F.flat,.5),N:+F.N.value||96};}
+/* neck ≈ 0.55 × the smaller ball, raised to the nozzle's strong-neck size when the balls allow it;
+   neck length 0.4 × the mean ball; a small flat under the lower ball so it stands on the bed */
+function dRecommend(p,auto){
+  const z=NZ(p),dmin=Math.min(p.Dt,p.Db),q=Object.assign({},p);
+  if(auto.dn)q.dn=Math.max(1,r05(Math.max(.55*dmin,Math.min(z.thin,.7*dmin))));
+  if(auto.L)q.L=Math.max(1.5,r05(.4*(p.Dt+p.Db)/2));
+  if(auto.flat)q.flat=Math.max(.2,Math.min(.5,r1(.05*p.Db)));
+  return q;
+}
+/* lower ball centred at the origin, axis +Y; small fillets where the neck meets each ball.
+   sw*: swing each way in a socket whose opening is 0.85 × the ball diameter */
+function dDims(p){
+  const rt=p.Dt/2,rb=p.Db/2,rn=p.dn/2,C=rb+p.L+rt;
+  const jb=f=>f?Math.sqrt((rb+f)**2-(rn+f)**2):Math.sqrt(Math.max(0,rb*rb-rn*rn));
+  const jt=f=>C-(f?Math.sqrt((rt+f)**2-(rn+f)**2):Math.sqrt(Math.max(0,rt*rt-rn*rn)));
+  let rf=Math.min(.8,.3*rn);
+  while(rf>.05&&jt(rf)-jb(rf)<.2)rf/=2;
+  if(rf<=.05)rf=0;
+  const sw=r=>rn<r?Math.max(0,(Math.asin(.85)-Math.asin(rn/r))*180/Math.PI):0;
+  return {rt,rb,rn,C,rf,yb:jb(rf),yt:jt(rf),len:p.Db+p.L+p.Dt-p.flat,swT:sw(rt),swB:sw(rb)};
+}
+function dChecks(p,d){
+  const c=[],put=(l,t)=>c.push([l,t]),z=NZ(p),dmin=Math.min(p.Dt,p.Db);
+  if(!(p.Dt>=3&&p.Db>=3&&p.Dt<=60&&p.Db<=60))put('bad','兩顆球的直徑要在 Ø3–Ø60 mm 之間');
+  if(!(p.dn>=1&&p.dn<dmin*.9))put('bad',`頸直徑要在 Ø1 到 Ø${fx(dmin*.9)} 之間（要比兩顆球都細）`);
+  else{
+    put(p.dn>=z.thin?'ok':p.dn>=z.thin*.75?'warn':'bad',p.dn>=z.thin?`頸 Ø${fx(p.dn)}，${p.nz} 噴嘴印得出夠強的頸`
+      :p.dn>=z.thin*.75?`頸 Ø${fx(p.dn)} 偏細，${p.nz} 噴嘴印出來容易斷：用 PETG、100% 填充`:`頸 Ø${fx(p.dn)} 太細，${p.nz} 噴嘴印不牢，至少要 Ø${fx(z.thin*.75)}`);
+    [['上球',p.Dt,d.swT],['下球',p.Db,d.swB]].forEach(([nm,D,sw])=>{const q=p.dn/D;
+      put(q<=.65?'ok':q<=.75?'warn':'bad',`${nm} Ø${fx(D)}：頸是球徑的 ${Math.round(q*100)}%`
+        +(q<=.65?`，配開口 0.85 倍球徑的球窩，約可擺 ±${Math.round(sw)}°`:q<=.75?`，擺動只剩約 ±${Math.round(sw)}°，球窩開口要做大`:'，球窩開口比頸還大時就夾不住這顆球'));});
+  }
+  if(!(p.L>=0))put('bad','頸長不能是負的');
+  else put(p.L>=.15*dmin?'ok':'warn',p.L>=.15*dmin?`頸長 ${fx(p.L)} mm，兩邊球窩擺動時邊緣不容易互撞`:`頸長 ${fx(p.L)} mm 偏短，兩邊球窩擺動時邊緣會互撞`);
+  if(!(p.flat>=0&&p.flat<=p.Db*.4))put('bad',`下球削平要在 0 到 ${fx(p.Db*.4)} mm 之間`);
+  else if(p.flat===0)put('warn','下球沒有削平：直立列印時只靠支撐撐住，建議削 0.3–0.5 mm');
+  else{const cw=2*Math.sqrt(2*d.rb*p.flat-p.flat*p.flat);
+    put(p.flat<=.1*p.Db?'ok':'warn',p.flat<=.1*p.Db?`下球底部削平 ${fx(p.flat)} mm（貼床面 Ø${fx(cw)}），在球窩裡幾乎感覺不到`:`下球削平 ${fx(p.flat)} mm 偏多，球轉到那一面時會鬆`);}
+  return c;
+}
+function dogMesh(p,d){
+  const N=p.N,{rt,rb,rn,C,rf,yb,yt}=d,pr=[],seg=a=>Math.max(4,Math.ceil(a/Math.PI*N/2)),NF=6;
+  const tb=rf?Math.atan2(rn+rf,yb):Math.asin(rn/rb),nb=seg(Math.PI-tb);
+  for(let i=0;i<=nb;i++){const t=Math.PI-(Math.PI-tb)*i/nb;pr.push({r:rb*Math.sin(t),y:rb*Math.cos(t)});}
+  if(rf){
+    const cx=rn+rf,a0=Math.atan2(-yb,-cx);
+    for(let i=1;i<=NF;i++){const a=a0+(-Math.PI-a0)*i/NF;pr.push({r:cx+rf*Math.cos(a),y:yb+rf*Math.sin(a)});}
+    const a2=Math.atan2(C-yt,-cx);
+    for(let i=0;i<=NF;i++){const a=Math.PI+(a2-Math.PI)*i/NF;pr.push({r:cx+rf*Math.cos(a),y:yt+rf*Math.sin(a)});}
+  }
+  const t0=rf?Math.atan2(rn+rf,yt-C):Math.PI-Math.asin(rn/rt),nt=seg(t0);
+  for(let i=rf?1:0;i<=nt;i++){const t=t0*(1-i/nt);pr.push({r:rt*Math.sin(t),y:C+rt*Math.cos(t)});}
+  pr.forEach(q=>{q.tag='D';if(q.r<1e-9)q.r=0;});
+  let M=revolve(pr,N);
+  if(p.flat>0){
+    const cr=clip(M,[0,1,0],-rb+p.flat,1);
+    if(cr.loops.length!==1)throw new Error('削平輪廓數量不對');
+    const L=cr.loops[0],ci=cr.P.push([0,-rb+p.flat,0])-1;
+    for(let j=0;j<L.length;j++)cr.T.push(orient(cr.P,[ci,L[j],L[(j+1)%L.length]],[0,-1,0]));
+    M=cr;
+  }
+  return {P:M.P,T:M.T};
+}
+function dBuild(p,d){
+  const M=dogMesh(p,d),pm=fin(M,[[1,0,0],[0,0,-1],[0,1,0]],[0,0,0]),b=bbox(pm.P);
+  const off=[90-(b[0][0]+b[1][0])/2,90-(b[0][1]+b[1][1])/2,-b[0][2]];
+  pm.P=pm.P.map(q=>[q[0]+off[0],q[1]+off[1],q[2]+off[2]]);
+  return {asm:[{k:'A',m:fin(M,[[1,0,0],[0,1,0],[0,0,1]],[0,0,0])}],print:[{k:'A',name:'double_ball',m:pm}],check:[meshCheck(pm)]};
+}
+
+let GV=null;try{GV=initGV($('#dfig'));}catch(e){GV=null;}
+if(!GV)$('#dnogl').hidden=false;
+else{const rp=()=>GV.paint();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',rp);
+  new MutationObserver(rp).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}
+try{const v=store.get('oblique-ball-nozzle');if(v==='0.2'||v==='0.4')F.nz.value=v;}catch(e){}
+F.nz.addEventListener('change',()=>store.set('oblique-ball-nozzle',F.nz.value));
+const auto={dn:true,L:true,flat:true};
+let cur=null,curP=null,raf=0;
+const recTxt=(k,v)=>k==='dn'?`Ø${fx(v)}`:fx(v);
+function dRegen(){
+  raf=0;const p=dRead(),r=dRecommend(p,auto);
+  AK.forEach(k=>{if(auto[k]){p[k]=r[k];F[k].value=r[k];}});
+  dSaveDraft();
+  const d=dDims(p),c=dChecks(p,d),bad=c.some(x=>x[0]==='bad'),rall=dRecommend(p,ALL);curP=p;cur=null;
+  $$('#dform .autob[data-k]').forEach(b=>{const k=b.dataset.k,man=!auto[k];b.disabled=!man;b.classList.toggle('man',man);b.textContent=man?`改回建議 ${recTxt(k,rall[k])}`:'自動建議';});
+  $('#dprint').textContent=p.nz===.2?'0.2 噴嘴用 0.08–0.1 mm 層高、4 圈外牆。':'0.4 噴嘴用 0.2 mm 層高、4 圈外牆。';
+  $('#dchk').innerHTML=c.map(x=>`<li><span class="ic ${x[0]}">${x[0]==='ok'?'✓':x[0]==='warn'?'!':'✕'}</span><span>${x[1]}</span></li>`).join('');
+  $('#dsum').textContent=`雙球連桿：上 Ø${fx(p.Dt)}、下 Ø${fx(p.Db)}，頸 Ø${fx(p.dn)} × ${fx(p.L)} mm，總長 ${fx(d.len)} mm，1 個列印零件。`;
+  const btn=$('#ddl'),info=$('#dinfo'),blk=$('#dblock');blk.hidden=true;
+  if(bad){
+    btn.disabled=true;info.textContent='有紅色項目，先修正才能下載。';if(GV)GV.set(null);
+    const reds=c.filter(x=>x[0]==='bad').map(x=>x[1]),man=AK.some(k=>!auto[k]);
+    blk.innerHTML=`<b>這組尺寸還不能產生模型</b><ul>${reds.map(t=>`<li>${t}</li>`).join('')}</ul><p>改好表單裡的數字，預覽會自動更新，不用按按鈕。</p>`
+      +(man?'<div class="gbtns"><button type="button" class="btn-main" data-reset>頸和削平改回建議值</button></div>':'');
+    blk.hidden=false;return;
+  }
+  try{cur=dBuild(p,d);}catch(e){btn.disabled=true;info.textContent='產生模型失敗：'+e.message;if(GV)GV.set(null);return;}
+  const ok=cur.check.every(x=>x.ok),vol=cur.check.reduce((s,x)=>s+x.vol,0)/1000,tri=cur.print.reduce((s,o)=>s+o.m.T.length,0);
+  btn.disabled=!ok;
+  info.textContent=ok?`網格水密 ✓ · ${tri.toLocaleString()} 個三角形 · 約 ${fx(vol,2)} cm³`:`網格檢查沒過（${cur.check.map(x=>x.bad).join('/')} 條邊），換個解析度或微調尺寸再試。`;
+  if(GV)GV.set(cur);
+}
+const queue=()=>{if(!raf)raf=requestAnimationFrame(dRegen);};
+Object.values(F).forEach(el=>{el.addEventListener('input',queue);el.addEventListener('change',queue);});
+AK.forEach(k=>{const man=()=>{auto[k]=false;};F[k].addEventListener('input',man);F[k].addEventListener('change',man);});
+$$('#dform .autob[data-k]').forEach(b=>{b.onclick=()=>{auto[b.dataset.k]=true;queue();};});
+$('#drec').onclick=()=>{AK.forEach(k=>{auto[k]=true;});queue();};
+$('#dblock').addEventListener('click',e=>{if(e.target.closest('[data-reset]')){AK.forEach(k=>{auto[k]=true;});queue();}});
+$$('#v2 .gmodes button').forEach(b=>{b.onclick=()=>{$$('#v2 .gmodes button').forEach(x=>x.classList.toggle('on',x===b));if(GV)GV.mode(b.dataset.g);};});
+$('#ddl').onclick=()=>{
+  if(!cur)return;
+  const p=curP,name=`double-ball_T${p.Dt}_B${p.Db}_n${p.dn}.3mf`,blob=make3mf(cur.print,`Double ball T${p.Dt} B${p.Db}`);
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+  $('#dinfo').textContent=`已產生 ${name}（${fx(blob.size/1048576,1)} MB）。`;
+};
+
+/* draft + page API, same shape as 轉軸球頭 */
+const DK='oblique-ball-draft-2',DEF={},NOLOAD={name:'',verT:'',verB:''};Object.keys(F).forEach(k=>{DEF[k]=F[k].value;});
+let draftOn=false,loaded=Object.assign({},NOLOAD);
+function dSaveDraft(){
+  if(!draftOn)return;
+  const vals={};Object.keys(F).forEach(k=>{vals[k]=F[k].value;});
+  if(!store.set(DK,JSON.stringify({v:1,vals,auto:Object.assign({},auto),loaded,t:Date.now()})))
+    $('#ddraft').firstChild.textContent='這個瀏覽器不允許暫存（例如無痕模式），重新整理會回到預設值。';
+}
+function applyVals(s){
+  Object.keys(F).forEach(k=>{const v=s.vals&&s.vals[k];if(typeof v!=='string'||v==='')return;
+    if(F[k].tagName==='SELECT'&&![...F[k].options].some(o=>o.value===v))return;F[k].value=v;});
+  AK.forEach(k=>{if(s.auto&&typeof s.auto[k]==='boolean')auto[k]=s.auto[k];});
+}
+try{const s=JSON.parse(store.get(DK)||'null');if(s&&s.v===1&&s.vals){applyVals(s);if(s.loaded)loaded=Object.assign({},NOLOAD,s.loaded);}}catch(e){}
+draftOn=true;
+$('#dclear').onclick=()=>{
+  if(!confirm('清空目前的規格，回到預設值？（噴嘴設定會保留）'))return;
+  Object.keys(F).forEach(k=>{if(k!=='nz')F[k].value=DEF[k];});AK.forEach(k=>{auto[k]=true;});loaded=Object.assign({},NOLOAD);
+  if(window.BJ.refresh)window.BJ.refresh();queue();};
+const LBL={dn:'頸Ø',L:'頸長',flat:'削平'};
+const flush=()=>{if(raf){cancelAnimationFrame(raf);dRegen();}};
+window.BJ.pages['2']={
+  get(){flush();const vals={};Object.keys(F).forEach(k=>{vals[k]=F[k].value;});return {vals,auto:Object.assign({},auto)};},
+  set(s){applyVals(s);queue();},
+  setBall(w,b){F[w==='T'?'Dt':'Db'].value=b.D;queue();},
+  sum(){flush();const p=curP||dRead();return {Dt:p.Dt,Db:p.Db,text:`上 Ø${p.Dt}／下 Ø${p.Db}，頸 Ø${p.dn} × ${p.L} mm`};},
+  bad(){flush();const p=curP||dRead();return dChecks(p,dDims(p)).filter(x=>x[0]==='bad').length;},
+  row(){
+    flush();const p=curP||dRead(),d=dDims(p),c=dChecks(p,d),nb=c.filter(x=>x[0]==='bad').length,nw=c.filter(x=>x[0]==='warn').length;
+    return {'上端球Ø':p.Dt,'下端球Ø':p.Db,'噴嘴':p.nz,'頸Ø':p.dn,'頸長':p.L,'底部削平':p.flat,'總長':r1(d.len),
+      '檢查':nb?`${nb} 個紅色、${nw} 個黃色（不能產生模型）`:nw?`可產生（${nw} 個黃色）`:'全部通過','手動欄位':AK.filter(k=>!auto[k]).map(k=>LBL[k]).join('、')||'—'};},
+  loaded:()=>Object.assign({},loaded),
+  setLoaded(m){loaded=Object.assign({},NOLOAD,m);dSaveDraft();}
+};
+dRegen();
+}
+</script>
+
+<script>
+/* ---------- app shell: views, saved specs (browser + Google Sheet), save dialog, pickers, 所有尺寸 ---------- */
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const BJ=window.BJ,P=BJ.pages,{store}=window.BJX;
+const KN={'2':'雙球頭','3':'轉軸球頭'},TITLE={'1':'所有尺寸 · 球關節規格','2':'雙球頭 · 球關節規格','3':'轉軸球頭 · 球關節規格'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const pad=n=>String(n).padStart(2,'0');
+const ds=t=>{if(!t)return '—';const d=new Date(t);return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;};
+const nf=v=>{const n=parseFloat(v);return isFinite(n)?String(+n.toFixed(2)):'—';};
+
+/* ---- views: index.html = 所有尺寸, #2 = 雙球頭, #3 = 轉軸球頭 ---- */
+let view='1';
+function bjRoute(){
+  const h=location.hash;view=h==='#2'?'2':h==='#3'?'3':'1';
+  document.documentElement.dataset.v=view;document.title=TITLE[view];
+  $$('.appbar a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  if(view==='1')autoSync();
+}
+addEventListener('hashchange',()=>{bjRoute();scrollTo(0,0);});
+addEventListener('popstate',bjRoute);
+const home=$('.appbar a[data-v="1"]');
+home.addEventListener('click',e=>{e.preventDefault();if(view==='1')return;history.pushState(null,'',location.pathname+location.search);bjRoute();scrollTo(0,0);});
+/* section links inside 轉軸球頭 scroll instead of changing the hash (the hash picks the view) */
+$$('#v3 .nav a').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth'});});});
+
+/* ---- saved specs: this browser keeps a copy; the sheet is the shared record ---- */
+const SK='oblique-ball-specs',UK='oblique-ball-sheet-url';
+let specs=[];
+try{const a=JSON.parse(store.get(SK)||'[]');if(Array.isArray(a))specs=a.filter(s=>s&&s.ID&&P[s.kind]&&s.vals);}catch(e){}
+const persist=()=>store.set(SK,JSON.stringify(specs));
+const newest=(a,b)=>(b.t||0)-(a.t||0);
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+/* ball head versions across all specs; the newest spec wins for a name. The neck only carries over from 轉軸球頭 specs. */
+function versions(w){
+  const m=new Map();
+  specs.slice().sort(newest).forEach(s=>{
+    const v=(w==='T'?s.verT:s.verB)||'';if(!v||m.has(v))return;
+    const D=parseFloat(s.vals[w==='T'?'Dt':'Db']);if(!isFinite(D))return;
+    const k=w==='T'?['dnT','LnT']:['dnB','LnB'],a=s.auto||{};
+    m.set(v,{name:v,D,neck:s.kind==='3'?{dn:s.vals[k[0]],Ln:s.vals[k[1]],aDn:a[k[0]]!==false,aLn:a[k[1]]!==false}:null});
+  });
+  return [...m.values()];
+}
+
+/* ---- Google Sheet through the user's own Apps Script web app (JSONP: carries the Google login) ---- */
+const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/.test(u);
+const sheetUrl=()=>{const u=(store.get(UK)||'').trim();return okUrl(u)?u:'';};
+let sheetLink='',syncing=null,lastSync=0,syncErr='',pending=null;
+function jsonp(url,ms){return new Promise((res,rej)=>{
+  const cb='__obs'+Date.now().toString(36)+Math.floor(Math.random()*1e6),s=document.createElement('script');let done=false,t=0;
+  const end=(f,v)=>{if(done)return;done=true;clearTimeout(t);window[cb]=()=>{};s.remove();f(v);};
+  window[cb]=j=>end(res,j);
+  s.onerror=()=>end(rej,new Error('load'));
+  s.onload=()=>setTimeout(()=>end(rej,new Error('nocb')),100);
+  t=setTimeout(()=>end(rej,Object.assign(new Error('timeout'),{name:'AbortError'})),ms);
+  s.src=url+'&callback='+cb;document.head.appendChild(s);});}
+const send=(url,q)=>jsonp(url+'?'+q,30000).then(j=>{if(!j||!j.ok)throw Object.assign(new Error((j&&j.error)||'試算表程式回傳錯誤'),{app:true});if(j.url)sheetLink=j.url;return j;});
+const why=e=>e.app?'試算表程式出錯：'+e.message:e.name==='AbortError'?'試算表 30 秒沒有回應':'連不上試算表（這個瀏覽器要登入部署用的 Google 帳號，也不能擋第三方 Cookie）';
+function rowOf(s){return Object.assign({'時間':'','名稱':s.name,'類型':KN[s.kind],'上球頭版本':s.verT,'下球頭版本':s.verB},s.row||{},
+  {'參數':JSON.stringify({kind:s.kind,vals:s.vals,auto:s.auto,sum:s.sum}),'ID':s.ID});}
+async function pushSpec(s,url){const j=await send(url,'payload='+encodeURIComponent(JSON.stringify({row:rowOf(s)})));s.synced=true;persist();return j;}
+function fromRow(r){try{const q=JSON.parse(r['參數']);if(!q||!P[q.kind]||!q.vals)return null;
+  return {ID:String(r.ID),t:+r['時間']||0,name:String(r['名稱']||''),kind:String(q.kind),verT:String(r['上球頭版本']||''),verB:String(r['下球頭版本']||''),vals:q.vals,auto:q.auto||{},sum:q.sum||{},synced:true};}catch(e){return null;}}
+function sync(){
+  const url=sheetUrl();if(!url)return Promise.resolve();
+  if(syncing)return syncing;
+  syncing=(async()=>{
+    syncErr='';renderStat('和試算表同步中…');
+    try{
+      const j=await send(url,'action=list');
+      const remote=(j.rows||[]).map(fromRow).filter(Boolean),ids=new Set(remote.map(s=>s.ID));
+      specs=remote.concat(specs.filter(s=>!s.synced&&!ids.has(s.ID)));persist();
+      for(const s of specs.filter(s=>!s.synced))await pushSpec(s,url);
+      lastSync=Date.now();
+    }catch(e){syncErr=why(e);}
+    syncing=null;renderAll();
+  })();
+  return syncing;
+}
+function autoSync(){if(sheetUrl()&&Date.now()-lastSync>30000)sync();}
+
+/* ---- 所有尺寸 ---- */
+function renderStat(busy){
+  const el=$('#lstat'),url=sheetUrl(),n=specs.length,un=specs.filter(s=>!s.synced).length;
+  let h;
+  if(!url)h=`共 ${n} 筆，只存在這個瀏覽器。在下面「試算表設定」貼上網址，就會存到 Google 試算表，換電腦也看得到。`;
+  else if(busy)h=busy;
+  else if(syncErr)h=`${esc(syncErr)}。共 ${n} 筆${un?`，其中 ${un} 筆還沒傳到試算表`:''}。`;
+  else if(!lastSync)h=`共 ${n} 筆。`;
+  else h=`已和試算表同步 · 共 ${n} 筆${un?`，${un} 筆待傳`:''}`+(sheetLink?` · <a href="${esc(sheetLink)}" target="_blank" rel="noopener">打開試算表</a>`:'');
+  el.className='stat'+(syncErr&&!busy?' bad':'');el.innerHTML=h;
+  $('#lsync').disabled=!url||!!busy;
+}
+function renderList(){
+  const q=$('#lq').value.trim().toLowerCase(),k=$('#lk').value,on=!!sheetUrl();
+  const rows=specs.slice().sort(newest).filter(s=>(!k||s.kind===k)&&(!q||[s.name,s.verT,s.verB].join(' ').toLowerCase().includes(q)));
+  $('#lbody').innerHTML=rows.map(s=>{const v=s.vals;return `<tr data-id="${esc(s.ID)}">`
+    +`<td data-l="名稱"><button type="button" class="lrow">${esc(s.name||'（未命名）')}</button>${s.synced||!on?'':'<span class="badge">未同步</span>'}</td>`
+    +`<td data-l="類型">${KN[s.kind]}</td><td data-l="上球頭">${esc(s.verT||'—')} · Ø${nf(v.Dt)}</td><td data-l="下球頭">${esc(s.verB||'—')} · Ø${nf(v.Db)}</td>`
+    +`<td data-l="尺寸">${s.kind==='3'?`中球 Ø${nf(v.Dm)}`:`頸 Ø${nf(v.dn)} × ${nf(v.L)}`}</td><td data-l="建立時間">${ds(s.t)}</td></tr>`;}).join('')
+    ||(specs.length?'<tr><td colspan="6" class="stat">沒有符合的規格。</td></tr>':'');
+  $('#lempty').hidden=specs.length>0;
+}
+/* ---- pickers on each design page ---- */
+function renderPickers(){
+  const vt=versions('T'),vb=versions('B');
+  const opt=(list,ph)=>list.length?`<option value="">${ph}（${list.length} 個）</option>`+list.map(b=>`<option value="${esc(b.name)}">${esc(b.name)} · Ø${nf(b.D)}</option>`).join(''):'<option value="">還沒有存過的版本</option>';
+  $$('.pick').forEach(fs=>{
+    const kind=fs.dataset.kind,pg=P[kind];if(!pg)return;
+    const mine=specs.filter(s=>s.kind===kind).sort(newest),ps=fs.querySelector('.ps'),pt=fs.querySelector('.pT'),pb=fs.querySelector('.pB');
+    ps.innerHTML=mine.length?`<option value="">選擇已存的${KN[kind]}規格（${mine.length} 筆）</option>`
+      +mine.map(s=>`<option value="${esc(s.ID)}">${esc(s.name||'（未命名）')} · ${esc(s.verT||'—')}／${esc(s.verB||'—')} · ${ds(s.t).slice(0,10)}</option>`).join('')
+      :`<option value="">還沒有存過的${KN[kind]}規格</option>`;
+    ps.disabled=!mine.length;
+    pt.innerHTML=opt(vt,'選擇上球頭');pb.innerHTML=opt(vb,'選擇下球頭');pt.disabled=!vt.length;pb.disabled=!vb.length;
+    const L=pg.loaded();fs.querySelector('.pinfo').textContent=L.name||L.verT||L.verB?`目前：${L.name||'（新規格）'}，上球頭 ${L.verT||'—'}、下球頭 ${L.verB||'—'}`:'';
+  });
+}
+function renderAll(){renderStat();renderList();renderPickers();}
+BJ.refresh=renderPickers;
+document.addEventListener('change',e=>{
+  const sel=e.target.closest('.pick select');if(!sel||!sel.value)return;
+  const pg=P[sel.closest('.pick').dataset.kind],v=sel.value;
+  if(sel.classList.contains('ps')){const s=specs.find(x=>x.ID===v);if(!s)return;pg.set(s);pg.setLoaded({name:s.name,verT:s.verT,verB:s.verB});}
+  else{const w=sel.classList.contains('pT')?'T':'B',b=versions(w).find(x=>x.name===v);if(!b)return;pg.setBall(w,b);const L=pg.loaded();L[w==='T'?'verT':'verB']=b.name;pg.setLoaded(L);}
+  renderPickers();
+});
+$('#lbody').addEventListener('click',e=>{
+  const tr=e.target.closest('tr[data-id]');if(!tr)return;const s=specs.find(x=>x.ID===tr.dataset.id);if(!s)return;
+  P[s.kind].set(s);P[s.kind].setLoaded({name:s.name,verT:s.verT,verB:s.verB});renderPickers();location.hash='#'+s.kind;
+});
+$('#lq').addEventListener('input',renderList);$('#lk').addEventListener('change',renderList);
+$('#lsync').onclick=()=>{lastSync=0;sync();};
+
+/* ---- save dialog ---- */
+const dlg=$('#sdlg');let saveKind='3';
+function verWarn(w){
+  const v=$(w==='T'?'#sverT':'#sverB').value.trim(),out=$(w==='T'?'#swT':'#swB');
+  const cur=parseFloat(P[saveKind].get().vals[w==='T'?'Dt':'Db']),old=versions(w).find(b=>b.name===v);
+  if(v&&old&&Math.abs(old.D-cur)>1e-9){out.textContent=`同名的版本目前是 Ø${nf(old.D)}，存了以後「${v}」會改成這次的 Ø${nf(cur)}。`;out.className='stat warn';out.hidden=false;}
+  else if(v&&old){out.textContent='沿用已有的版本。';out.className='stat';out.hidden=false;}
+  else out.hidden=true;
+}
+function nameWarn(){
+  const v=$('#sname').value.trim(),out=$('#swN'),n=specs.filter(s=>s.kind===saveKind&&s.name===v).length;
+  out.hidden=!(v&&n);out.className='stat';out.textContent=n?`已經有 ${n} 筆叫「${v}」的${KN[saveKind]}規格；存了會另外多一筆，舊的都保留。`:'';
+}
+$('#sname').addEventListener('input',nameWarn);
+$('#sverT').addEventListener('input',()=>verWarn('T'));$('#sverB').addEventListener('input',()=>verWarn('B'));
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.btn-save');if(!b)return;
+  saveKind=b.dataset.kind;const pg=P[saveKind],L=pg.loaded(),nb=pg.bad();
+  $('#sdesc').textContent=`${KN[saveKind]} · ${pg.sum().text}`;
+  $('#sname').value=L.name||'';$('#sverT').value=L.verT||'';$('#sverB').value=L.verB||'';
+  $('#dlT').innerHTML=versions('T').map(v=>`<option value="${esc(v.name)}">Ø${nf(v.D)}</option>`).join('');
+  $('#dlB').innerHTML=versions('B').map(v=>`<option value="${esc(v.name)}">Ø${nf(v.D)}</option>`).join('');
+  nameWarn();verWarn('T');verWarn('B');
+  const sb=$('#sbad');sb.hidden=!nb;sb.className='stat warn';sb.textContent=nb?`這組尺寸還有 ${nb} 個紅色項目（不能產生模型），仍然可以先存起來。`:'';
+  dlg.showModal();$('#sname').select();
+});
+$('#sform').addEventListener('submit',e=>{
+  if(!e.submitter||e.submitter.value!=='ok')return;
+  const name=$('#sname').value.trim();if(!name){e.preventDefault();$('#sname').focus();return;}
+  const pg=P[saveKind],st=pg.get();
+  const s={ID:uid(),t:Date.now(),name,kind:saveKind,verT:$('#sverT').value.trim(),verB:$('#sverB').value.trim(),vals:st.vals,auto:st.auto,sum:pg.sum(),row:pg.row(),synced:false};
+  specs.unshift(s);persist();pg.setLoaded({name:s.name,verT:s.verT,verB:s.verB});renderAll();
+  saveToSheet(s);
+});
+function sayAt(k,cls,html){const el=document.querySelector(`.btn-save[data-kind="${k}"]`).closest('.spec').querySelector('.saveinfo');el.className='stat saveinfo '+cls;el.innerHTML=html;el.hidden=false;}
+async function saveToSheet(s){
+  const k=s.kind,url=sheetUrl(),nm=esc(s.name);
+  if(!url){sayAt(k,'ok',`已把「${nm}」存在這個瀏覽器。到<a href="./" data-home>所有尺寸</a>設定試算表，就會一起存到 Google 試算表。`);return;}
+  sayAt(k,'',`已把「${nm}」存在這個瀏覽器，傳送到試算表…`);
+  try{const j=await pushSpec(s,url);renderAll();
+    sayAt(k,'ok',`已存「${nm}」${j.dup?'（試算表裡已經有了）':`到試算表第 ${j.row} 列`}`+(sheetLink?` · <a href="${esc(sheetLink)}" target="_blank" rel="noopener">打開試算表</a>`:''));}
+  catch(e){pending={url,body:JSON.stringify({row:rowOf(s)})};
+    sayAt(k,'bad',`已把「${nm}」存在這個瀏覽器，但${esc(why(e))}。下次打開「所有尺寸」會自動補傳。 <button type="button" class="autob man" data-retry>改用新分頁送出</button>`);}
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-home]')){e.preventDefault();home.click();return;}
+  const r=e.target.closest('[data-retry]');if(!r||!pending)return;
+  /* a top-level form post in a new tab always carries the Google login; same row ID, so no duplicate */
+  const f=document.createElement('form');f.method='POST';f.action=pending.url;f.target='_blank';
+  const i=document.createElement('input');i.type='hidden';i.name='payload';i.value=pending.body;f.appendChild(i);
+  document.body.appendChild(f);f.submit();f.remove();
+  r.closest('.saveinfo').textContent='已在新分頁送出：那一頁顯示「已存到試算表」就好了。之後打開「所有尺寸」會自動對上。';
+});
+
+/* ---- 試算表設定 ---- */
 const SHEET_CODE=[
-"// 斜切球關節：把網頁「建立規格」送來的規格寫進這個試算表",
+"// 球關節規格：網頁「儲存規格」把規格寫進這個試算表，「所有尺寸」從這裡讀回來",
 "const SHEET = '球關節規格';   // 分頁名稱，沒有會自動建立",
 "",
+"// 網頁走這裡（JSONP）；直接打開網址會看到 ok，代表部署成功",
+"function doGet(e) {",
+"  const p = (e && e.parameter) || {};",
+"  let out;",
+"  if (p.action === 'list') out = list();",
+"  else if (p.payload) out = save(p.payload);",
+"  else out = { ok: true, app: 'oblique-ball' };",
+"  if (!/^[\\w.]{1,60}$/.test(p.callback || '')) return reply(out);",
+"  return ContentService.createTextOutput(p.callback + '(' + JSON.stringify(out) + ');')",
+"    .setMimeType(ContentService.MimeType.JAVASCRIPT);",
+"}",
+"",
+"// 備用：網頁改用新分頁送出時走這裡",
 "function doPost(e) {",
+"  const p = (e && e.parameter) || {};",
+"  const out = save(p.payload || e.postData.contents);",
+"  if (!p.payload) return reply(out);",
+"  const msg = out.ok ? (out.dup ? '這筆規格已經存過了。' : '已存到試算表第 ' + out.row + ' 列。') : '出錯了：' + String(out.error).replace(/</g, '&lt;');",
+"  return HtmlService.createHtmlOutput('<p style=\"font:16px sans-serif;margin:24px\">' + msg + '這個分頁可以關掉。'",
+"    + (out.url ? ' <a target=\"_top\" href=\"' + out.url + '\">打開試算表</a>' : '') + '</p>').setTitle('儲存規格');",
+"}",
+"",
+"function list() {",
+"  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+"  const sh = ss.getSheetByName(SHEET);",
+"  if (!sh || sh.getLastRow() < 2) return { ok: true, rows: [], url: ss.getUrl() };",
+"  const v = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues();",
+"  const want = ['ID', '時間', '名稱', '類型', '上球頭版本', '下球頭版本', '參數'];",
+"  const idx = want.map(function (k) { return v[0].indexOf(k); });",
+"  const rows = v.slice(1).map(function (r) {",
+"    const o = {};",
+"    want.forEach(function (k, i) { if (idx[i] >= 0) o[k] = r[idx[i]] instanceof Date ? r[idx[i]].getTime() : r[idx[i]]; });",
+"    return o;",
+"  }).filter(function (o) { return o.ID; });",
+"  return { ok: true, rows: rows, url: ss.getUrl() + '#gid=' + sh.getSheetId() };",
+"}",
+"",
+"function save(raw) {",
 "  const lock = LockService.getScriptLock();",
-"  lock.waitLock(20000);",
 "  try {",
-"    const raw = (e.parameter && e.parameter.payload) || e.postData.contents;",
+"    lock.waitLock(20000);",
 "    const row = JSON.parse(raw).row;",
 "    const ss = SpreadsheetApp.getActiveSpreadsheet();",
 "    const sh = ss.getSheetByName(SHEET) || ss.insertSheet(SHEET);",
@@ -1262,20 +1829,17 @@ const SHEET_CODE=[
 "    const idCol = head.indexOf('ID') + 1;",
 "    if (idCol && sh.getLastRow() > 1) {",
 "      const ids = sh.getRange(2, idCol, sh.getLastRow() - 1, 1).getValues().map(function (r) { return r[0]; });",
-"      if (ids.indexOf(row.ID) >= 0) return reply({ ok: true, dup: true, url: url });",
+"      if (ids.indexOf(row.ID) >= 0) return { ok: true, dup: true, url: url };",
 "    }",
 "    row['時間'] = new Date();",
 "    sh.appendRow(head.map(function (h) { return h in row ? row[h] : ''; }));",
-"    return reply({ ok: true, row: sh.getLastRow(), url: url });",
+"    return { ok: true, row: sh.getLastRow(), url: url };",
 "  } catch (err) {",
-"    return reply({ ok: false, error: String(err) });",
+"    return { ok: false, error: String(err) };",
 "  } finally {",
 "    lock.releaseLock();",
 "  }",
 "}",
-"",
-"// 在瀏覽器打開網址會看到 ok，代表部署成功",
-"function doGet() { return reply({ ok: true, app: 'oblique-ball' }); }",
 "",
 "function reply(o) {",
 "  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);",
@@ -1285,58 +1849,13 @@ $('#gcopy').onclick=async()=>{
   try{await navigator.clipboard.writeText(SHEET_CODE);$('#gcopyinfo').textContent='已複製。';}
   catch(e){const r=document.createRange();r.selectNodeContents($('#gcode'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#gcopyinfo').textContent='已選取，按 Ctrl+C 複製。';}
 };
-const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/.test(u);
 const URLHINT=$('#gurlinfo').textContent;
 const urlState=()=>{const u=$('#gurl').value.trim();$('#gurlinfo').textContent=!u?URLHINT:okUrl(u)?'網址已存在這個瀏覽器。'+URLHINT.slice(URLHINT.indexOf('規格寫進')):'這不像網頁應用程式網址：要是 https://script.google.com/…/exec。';};
 $('#gurl').value=store.get(UK)||'';urlState();
-$('#gurl').addEventListener('input',()=>{store.set(UK,$('#gurl').value.trim());urlState();});
-const LBL={al:'切角',type:'中軸形式',dp:'軸Ø',cr:'轉動端間隙',cf:'固定端間隙',sadj:'卡扣鬆緊',dnT:'上頸Ø',LnT:'上頸長',dnB:'下頸Ø',LnB:'下頸長'};
-function specRow(){
-  const p=curP||read(),d=dims(p),c=checks(p,d),nb=c.filter(x=>x[0]==='bad').length,nw=c.filter(x=>x[0]==='warn').length;
-  const scr=d.s.kind==='screw',snap=d.s.kind==='snap',man=AK.filter(k=>!auto[k]&&!(scr&&(k==='dp'||k==='cr'||k==='cf'))).map(k=>LBL[k]);
-  const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
-  return {'時間':'','名稱':$('#gname').value.trim()||`Ø${p.Dm}／Ø${p.Dt}／Ø${p.Db}`,'中球Ø':p.Dm,'上端球Ø':p.Dt,'下端球Ø':p.Db,'噴嘴':p.nz,
-    '切角α':p.al,'最大彎曲°':180-2*p.al,'中軸':TN[p.type],'軸Ø':scr?d.s.name:p.dp,'轉動端間隙':scr?'':p.cr,'固定端間隙':scr?'':p.cf,
-    '卡扣鬆緊':snap?(p.sadj>0?'緊一級':p.sadj<0?'鬆一級':'標準'):'','上頸Ø':p.dnT,'上頸長':p.LnT,'下頸Ø':p.dnB,'下頸長':p.LnB,
-    '中軸尺寸':$('#gsum').textContent.replace(/^中軸：/,''),'檢查':nb?`${nb} 個紅色、${nw} 個黃色（不能產生模型）`:nw?`可產生（${nw} 個黃色）`:'全部通過',
-    '手動欄位':man.join('、')||'—','參數':JSON.stringify(p),'ID':id};
-}
-const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
-let pending=null;
-function say(cls,text,link,retry){
-  const el=$('#gsaveinfo');el.className='stat '+cls;el.hidden=false;
-  el.innerHTML=esc(text)+(link&&/^https:\/\/docs\.google\.com\//.test(link)?` <a href="${esc(link)}" target="_blank" rel="noopener">打開試算表</a>`:'')
-    +(retry?' <button type="button" class="autob man" id="gretry">改用新分頁送出</button>':'');
-}
-$('#gsave').onclick=async()=>{
-  const url=$('#gurl').value.trim(),btn=$('#gsave');
-  if(!okUrl(url)){$('#gsheet').open=true;say('bad','先完成下面的「試算表設定」，貼上網頁應用程式網址（結尾是 /exec）。');$('#gurl').focus();return;}
-  pending={url,body:JSON.stringify({row:specRow()})};
-  btn.disabled=true;say('','傳送到試算表…');
-  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
-  try{
-    const r=await fetch(url,{method:'POST',body:pending.body,signal:ac.signal});
-    const j=await r.json();
-    if(!j.ok)throw Object.assign(new Error(j.error||'試算表程式回傳錯誤'),{app:true});
-    say('ok',j.dup?'這筆規格已經存過了。':`已存到試算表第 ${j.row} 列。`,j.url);
-  }catch(e){
-    if(e.name==='AbortError')say('bad','試算表 30 秒沒有回應，等一下再試。');
-    else if(e.app)say('bad','試算表程式出錯：'+e.message);
-    else if(e instanceof SyntaxError)say('bad','回應不是試算表程式的格式：確認貼的是「網頁應用程式」的 /exec 網址，而且部署後有按授權。');
-    else say('bad','瀏覽器讀不到試算表的回應（部署選「網域內的所有人」時常見）。可以改用新分頁送出，看到 "ok":true 就是存好了。',null,true);
-  }finally{clearTimeout(tm);btn.disabled=false;}
-};
-/* fallback for web apps restricted to a Workspace domain: a top-level form post carries the user's Google login.
-   The row ID is the same as the failed attempt, so the script won't add it twice. */
-$('#gsaveinfo').addEventListener('click',e=>{
-  if(!e.target.closest('#gretry')||!pending)return;
-  const f=document.createElement('form');f.method='POST';f.action=pending.url;f.target='_blank';
-  const i=document.createElement('input');i.type='hidden';i.name='payload';i.value=pending.body;f.appendChild(i);
-  document.body.appendChild(f);f.submit();f.remove();
-  say('','已在新分頁送出：那一頁顯示 "ok":true 就是存好了，可以關掉。');
-});
+$('#gurl').addEventListener('input',()=>{store.set(UK,$('#gurl').value.trim());urlState();lastSync=0;syncErr='';if(sheetUrl())sync();else renderStat();});
+if(!sheetUrl())$('#gsheet').open=true;
 
-regen();
+bjRoute();renderAll();autoSync();
 }
 </script>
 </body>
