@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>斜切球關節評估</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineering evaluation + generator for a model maker
+   IDEA a kit instruction / technical drawing sheet: white paper, ink line art, two part colours
+   PICTURE live 3D of the joint; live 3D of the printable parts; live section along the pivot axis
+   COLOUR white ground, near-black ink, orange = upper half, cobalt = lower half, green/amber/red for checks
+   TYPE Noto Sans TC 900/400 + Barlow Condensed for figures
+   LAYOUT laptop: title row, then picture (60%) | controls; phone: title, picture, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16181b,#eceef1);--mute:light-dark(#5b626b,#9ba3ad);--line:light-dark(#dcdfe3,#30353c);--panel:light-dark(#f5f6f7,#191c21);--grid:light-dark(#e8eaed,#22262c);--top:light-dark(#e2560b,#ff8040);--bot:light-dark(#2554c7,#7299ff);--ok:light-dark(#1d8048,#4ad283);--warn:light-dark(#a86f00,#f2b630);--bad:light-dark(#cc1f2b,#ff7373)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.4vw,46px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.head{padding-bottom:6px}
+h1{font-size:clamp(27px,3.4vw,42px);line-height:1.22;font-weight:900;letter-spacing:-.01em;margin:0 0 12px;max-width:21em}
+.lede{margin:0;max-width:50em}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.nav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.nav a:hover{border-color:var(--ink)}
+h2{font-size:clamp(22px,2.4vw,28px);line-height:1.3;font-weight:900;margin:0 0 6px}
+h3{font-size:17px;line-height:1.4;margin:0 0 4px;font-weight:700}
+.sub{margin:0 0 22px;color:var(--mute);max-width:50em}
+.num,output,dd,.hud b{font-family:"Barlow Condensed","Noto Sans TC",sans-serif}
+.lab{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:26px;align-items:stretch}
+.viewer{display:flex;flex-direction:column;gap:10px}
+.fig3d{position:relative;flex:1;min-height:520px;border:1px solid var(--line);border-radius:6px;background-color:var(--panel);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;overflow:hidden}
+.fig3d canvas,.gfig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.hud{position:absolute;left:12px;top:12px;z-index:1;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 12px 6px;pointer-events:none}
+.hud b{display:block;font-size:42px;line-height:1;font-weight:600;color:var(--top)}
+.hud span{font-size:13px;color:var(--mute)}
+.nogl{position:absolute;inset:auto 16px 16px;margin:0;font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:13px;color:var(--mute)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px}
+.ln{display:inline-block;width:20px;border-top:2px dashed var(--ink);vertical-align:middle;margin-right:6px}
+.ln.dt{border-top:2px dotted var(--top)}
+.rg{display:inline-block;width:12px;height:12px;border-radius:50%;border:3px solid var(--ok);vertical-align:-1px;margin-right:6px}
+.views,.gmodes{display:flex;gap:6px;margin-left:auto}
+button{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--bot);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{display:flex;flex-direction:column;gap:16px;border:1px solid var(--line);border-radius:6px;padding:18px}
+.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.presets button{padding:0 4px}
+.ctl{display:block}
+.ctl>span{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:500}
+output{font-size:20px;font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--top);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--top);margin-top:-9px}
+input[type=range]::-moz-range-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--top);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--top)}
+.row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.play{display:inline-flex;align-items:center;gap:8px}
+.play svg{width:12px;height:12px;fill:currentColor}
+.mm{display:inline-flex;align-items:center;gap:6px;font-size:14px;margin-left:auto}
+.mm input,.mm select{font:inherit;font-size:16px;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.mm input{width:5.5em}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;cursor:pointer}
+.chk input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--top);flex:none}
+dl.out{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 16px;margin:0;border-top:1px solid var(--line);padding-top:14px}
+dl.out div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+dt{font-size:13px;color:var(--mute);line-height:1.4}
+dd{margin:0;font-size:26px;line-height:1.15;font-weight:600}
+dd.ok{color:var(--ok)}dd.warn{color:var(--warn)}dd.bad{color:var(--bad)}
+.msg{margin:0;font-size:14px;line-height:1.6;padding:10px 12px;border-radius:6px;border-left:4px solid}
+.msg.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,transparent)}
+.msg.warn{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 11%,transparent)}
+.msg.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,transparent)}
+.gen{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:26px;align-items:start}
+.gview{position:sticky;top:12px;display:flex;flex-direction:column;gap:10px}
+.gfig{position:relative;height:clamp(340px,56vh,560px);border:1px solid var(--line);border-radius:6px;background:var(--panel);overflow:hidden}
+.gblock{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;gap:10px;padding:24px;overflow:auto;background:var(--panel);font-size:14px;line-height:1.6}
+.gblock>:first-child{margin-top:auto}.gblock>:last-child{margin-bottom:auto}
+.gblock[hidden]{display:none}
+.gblock b{font-size:16px}
+.gblock ul{margin:0;padding-left:1.2em;color:var(--bad)}
+.gblock p{margin:0;color:var(--mute)}
+.gblock p.why{color:var(--ink)}
+.gbtns{display:flex;flex-wrap:wrap;gap:8px}
+.gblock details summary{cursor:pointer;color:var(--mute);font-size:13px}
+.gblock details ul{margin-top:6px}
+.gside{display:flex;flex-direction:column;gap:16px}
+fieldset{border:1px solid var(--line);border-radius:6px;padding:10px 14px 14px;margin:0}
+legend{font-weight:700;font-size:15px;padding:0 6px}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.f label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px;line-height:1.35}
+.f input,.f select{font:inherit;font-size:16px;width:100%;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.f input:disabled{opacity:.5}
+.lab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 6px;margin-bottom:3px}
+.lab label{margin-bottom:0}
+.autob{min-height:0;padding:2px 4px;margin:-2px -4px;border:0;background:none;font-size:12px;line-height:1.35;color:var(--mute);white-space:nowrap}
+.autob:disabled{cursor:default}
+.autob.man{color:var(--bot);text-decoration:underline;text-underline-offset:2px}
+.autob.man:hover{color:var(--ink)}
+.u{position:relative}
+.u input{padding-right:38px}
+.u::after{content:attr(data-u);position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--mute);pointer-events:none}
+.hintline{font-size:13px;color:var(--mute);margin:8px 0 0;line-height:1.55}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px;line-height:1.5}
+.checks li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start}
+.ic{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;margin-top:2px}
+.ic.ok{background:var(--ok)}.ic.warn{background:var(--warn)}.ic.bad{background:var(--bad)}
+.dlrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn-main{background:var(--top);border-color:var(--top);color:#fff;font-weight:700;min-height:46px;padding:0 22px;font-size:15px}
+.btn-main:hover{border-color:var(--ink)}
+.btn-main:disabled{opacity:.45;cursor:not-allowed}
+.summary{font-size:15px;margin:0}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:-10px 0 18px}
+.shaft{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:26px;align-items:center}
+.sfig{position:relative;height:340px}
+.sfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.callouts{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.callouts li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:15px;line-height:1.5}
+.callouts .n{width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:600 14px "Barlow Condensed",sans-serif;margin-top:1px}
+.callouts small{display:block;color:var(--mute);font-size:13px}
+.loc *{vector-effect:non-scaling-stroke}
+.hole{fill:var(--bg);stroke:var(--ink);stroke-width:1.2}
+.pinf{fill:color-mix(in srgb,var(--mute) 55%,var(--bg));stroke:var(--ink);stroke-width:1.2}
+.slot{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3}
+.f.wide{grid-column:1/-1}
+.dim{stroke:var(--ink);stroke-width:1;fill:none}
+.d .mk text{stroke:none;fill:var(--bg);font:600 13px "Barlow Condensed",sans-serif;text-anchor:middle;dominant-baseline:central}
+.mk circle{fill:var(--ink)}
+.cuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.cut{border-top:2px solid var(--ink);padding-top:12px}
+.cut svg{display:block;width:100%;max-width:320px;height:auto;margin:6px auto 4px}
+.cut p{margin:0;font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:4px;margin-left:8px;vertical-align:2px;color:var(--bg)}
+.tag.ok{background:var(--ok)}.tag.bad{background:var(--bad)}
+.d text{font:500 14px "Noto Sans TC",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.d .bad{fill:var(--bad)}
+.d .sm{font-size:13px}
+.ft{fill:color-mix(in srgb,var(--top) 42%,var(--bg));stroke:var(--ink);stroke-width:1.6}
+.fb{fill:color-mix(in srgb,var(--bot) 36%,var(--bg));stroke:var(--ink);stroke-width:1.6}
+.ht{fill:url(#hatch);stroke:var(--bad);stroke-width:1.6}
+.cutl{stroke:var(--ink);stroke-width:2.6}
+.axl{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:7 5;fill:none}
+.ref{stroke:var(--mute);stroke-width:1.2;stroke-dasharray:3 4;fill:none}
+.arc{stroke:var(--ink);stroke-width:1.4;fill:none}
+.ah{fill:var(--ink)}
+.chartrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+.ylab{font-size:14px;color:var(--mute);margin:0 0 4px}
+.fig{position:relative;height:360px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#chart text{font:500 14px "Barlow Condensed","Noto Sans TC",sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+#chart .gl{stroke:var(--line)}
+#chart .rc{fill:none;stroke:var(--mute);stroke-width:1.5;opacity:.75}
+#chart .cc{fill:none;stroke:var(--top);stroke-width:3.5}
+#chart .dot{fill:var(--top);stroke:var(--bg);stroke-width:3}
+#chart .drop{stroke:var(--top);stroke-dasharray:3 4}
+#chart .lbl{fill:var(--ink);font-size:16px;font-weight:600}
+#chart .cl{fill:var(--top);font-weight:600}
+.fx{background:var(--panel);border-radius:6px;padding:18px 20px}
+.fx dl{margin:0;display:grid;gap:12px}
+.fx dt{font-size:13px}
+.fx dd{font:500 17px/1.5 "Noto Sans TC",sans-serif}
+.fx .eg{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:8px 10px;border-bottom:1.5px solid var(--ink);vertical-align:bottom}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+#tbl td,#stbl td{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
+.tblcap{font-size:14px;color:var(--mute);margin:26px 0 6px}
+.opt td:first-child{font-weight:700;white-space:nowrap}
+.recs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 36px}
+.rec{border-top:1px solid var(--line);padding-top:12px}
+.rec p{margin:0}
+.foot{color:var(--mute);font-size:13px;padding-top:0}
+@media(max-width:1000px){.cuts{grid-template-columns:1fr}.cut{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:4px 20px;align-items:center}.cut h3{grid-column:1/-1}.cut svg{margin:0}.gen{grid-template-columns:1fr}.gview{position:static}.shaft{grid-template-columns:1fr}}
+@media(max-width:860px){.lab{grid-template-columns:1fr}.viewer{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--bg);padding-block:6px}.fig3d{flex:none;min-height:0;height:min(44vh,330px)}.chartrow{grid-template-columns:1fr}.hud b{font-size:34px}}
+@media(max-width:600px){.cut{display:block}.recs{grid-template-columns:1fr}.legend .hint{display:none}.views,.gmodes{margin-left:0}.fgrid{grid-template-columns:1fr 1fr}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right;white-space:normal}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.fig{height:300px}.sfig{height:260px}}
+</style>
+</head>
+<body>
+
+<header class="band head">
+  <div class="wrap">
+    <h1>斜切 30°：接點變完整，中球最大彎曲從 180° 降到 120°</h1>
+    <p class="lede">中球的轉軸永遠垂直於切面。垂直對切時轉軸是水平的，上下連接件剛好騎在切線上，各只剩一半有支撐。改成 30° 斜切，轉軸跟著傾斜 30°，和肢體軸線夾 60°，連接件整個落在自己那一半。代價是上球頭改走一個圓錐：轉 90° 彎 75.5°，轉到 180° 才彎到 120°，途中帶一點側擺和自轉，要靠上下球頭自轉吸收。</p>
+    <nav class="nav" aria-label="頁面段落"><a href="#lab">互動評估</a><a href="#gen">3MF 產生器</a><a href="#shaft">中軸粗細與長度</a><a href="#why">原理與比較</a></nav>
+  </div>
+</header>
+
+<section class="band" id="lab" aria-label="互動 3D 模型">
+  <div class="wrap lab">
+    <div class="viewer">
+      <div class="fig3d" id="fig">
+        <div class="hud"><b id="hb">75.5°</b><span id="hs">彎曲角</span></div>
+      </div>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--top)"></i>上半＋上連接件</span>
+        <span><i class="sw" style="background:var(--bot)"></i>下半＋下連接件</span>
+        <span><i class="ln"></i>轉軸</span>
+        <span><i class="ln dt"></i>上球頭軌跡</span>
+        <span><i class="rg"></i>接點支撐</span>
+        <span class="hint">拖曳可旋轉</span>
+        <div class="views" role="group" aria-label="視角"><button data-v="front">正面</button><button data-v="side">側面</button><button data-v="iso" class="on">斜視</button></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="presets" role="group" aria-label="預設切角"><button data-a="0">垂直對切</button><button data-a="20">20°</button><button data-a="30" class="on">30°</button><button data-a="45">45°</button></div>
+      <label class="ctl"><span>斜切角 α（偏離垂直）<output id="ao">30°</output></span><input id="a" type="range" min="0" max="60" step="1" value="30"></label>
+      <label class="ctl"><span>中球轉動 θ <output id="to">90°</output></span><input id="t" type="range" min="0" max="180" step="1" value="90"></label>
+      <label class="ctl"><span>連接件直徑 ÷ 中球直徑 <output id="ko">0.40</output></span><input id="k" type="range" min="0.2" max="0.6" step="0.01" value="0.4"></label>
+      <div class="row2">
+        <button id="play" class="play" type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg><span>播放 0°→180°→0°</span></button>
+        <label class="mm">中球直徑 <input id="dmm" type="number" min="4" max="200" step="1" value="20" inputmode="decimal"> mm</label>
+      </div>
+      <label class="chk"><input id="align" type="checkbox">用上下球頭自轉，把彎曲方向轉回正前後</label>
+      <dl class="out">
+        <div><dd id="o1">60°</dd><dt>轉軸與肢體軸線夾角</dt></div>
+        <div><dd id="o2">120°</dd><dt>理論最大彎曲（轉 180°）</dt></div>
+        <div><dd id="o3">26.6°</dd><dt id="o3n">彎曲方向偏離前後</dt></div>
+        <div><dd id="o4">53.1°</dd><dt>自轉（由上下球頭吸收）</dt></div>
+        <div><dd id="o5" class="ok">100%</dd><dt>連接件支撐比例</dt></div>
+        <div><dd id="o6">≈ 1.1 mm</dd><dt id="o6n">連接件 Ø8.0 mm 到切面的最薄處</dt></div>
+      </dl>
+      <p id="msg" class="msg ok">連接件整個落在自己那一半。</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="gen">
+  <div class="wrap">
+    <h2>設定尺寸，匯出 3MF</h2>
+    <p class="sub">只要填三顆球的直徑，斜切角、連接頸和中軸會自動算好，每一項也都能自己改。下載的 3MF 有上半、下半和軸銷三個零件，已經擺成切面朝下的列印方向，直接丟進切片軟體就能印。</p>
+    <div class="gen">
+      <div class="gview">
+        <div class="gfig" id="gfig"><p class="nogl" id="gnogl" hidden>這個瀏覽器無法顯示 3D 預覽，仍然可以下載 3MF。</p><div class="gblock" id="gblock" role="status" hidden></div></div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--top)"></i>上半（固定端）</span>
+          <span><i class="sw" style="background:var(--bot)"></i>下半（有頭端）</span>
+          <span><i class="sw" style="background:var(--mute)"></i>軸銷</span>
+          <div class="gmodes" role="group" aria-label="預覽方式"><button data-g="asm" class="on">組裝分解</button><button data-g="print">列印擺放</button></div>
+        </div>
+      </div>
+      <div class="gside">
+        <form id="gform" autocomplete="off" onsubmit="return false">
+          <div style="display:grid;gap:14px">
+            <p class="hintline" style="margin:0">填三顆球的直徑就好。標著「自動建議」的欄位會跟著球的尺寸重算；你手動改過的欄位會保留你的數字，按「改回建議」恢復自動。</p>
+            <fieldset><legend>三顆球</legend><div class="fgrid">
+              <div class="f"><label for="gDm">中球直徑</label><div class="u" data-u="mm"><input id="gDm" type="number" step="0.5" min="7" max="80" value="20" inputmode="decimal"></div></div>
+              <div class="f"><div class="lab"><label for="gal">斜切角 α</label><button type="button" class="autob" data-k="al" disabled>自動建議</button></div><div class="u" data-u="°"><input id="gal" type="number" step="1" min="10" max="50" value="30" inputmode="decimal"></div></div>
+              <div class="f"><label for="gDt">上端球直徑</label><div class="u" data-u="mm"><input id="gDt" type="number" step="0.5" min="3" max="60" value="11" inputmode="decimal"></div></div>
+              <div class="f"><label for="gDb">下端球直徑</label><div class="u" data-u="mm"><input id="gDb" type="number" step="0.5" min="3" max="60" value="11" inputmode="decimal"></div></div>
+            </div></fieldset>
+            <fieldset><legend>連接頸</legend><div class="fgrid">
+              <div class="f"><div class="lab"><label for="gdnT">上頸直徑</label><button type="button" class="autob" data-k="dnT" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="gdnT" type="number" step="0.1" min="1" max="40" value="7.1" inputmode="decimal"></div></div>
+              <div class="f"><div class="lab"><label for="gLnT">上頸長</label><button type="button" class="autob" data-k="LnT" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="gLnT" type="number" step="0.5" min="0" max="40" value="3" inputmode="decimal"></div></div>
+              <div class="f"><div class="lab"><label for="gdnB">下頸直徑</label><button type="button" class="autob" data-k="dnB" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="gdnB" type="number" step="0.1" min="1" max="40" value="7.1" inputmode="decimal"></div></div>
+              <div class="f"><div class="lab"><label for="gLnB">下頸長</label><button type="button" class="autob" data-k="LnB" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="gLnB" type="number" step="0.5" min="0" max="40" value="3" inputmode="decimal"></div></div>
+            </div><p class="hintline">頸長從中球表面量到端球表面；上頸接上半（固定端），下頸接下半（有頭端）。建議的頸在不影響端球擺動的範圍內盡量粗，並避開切面和沉頭孔。</p></fieldset>
+            <fieldset><legend>中軸</legend><div class="fgrid">
+              <div class="f"><div class="lab"><label for="gty">形式</label><button type="button" class="autob" data-k="type" disabled>自動建議</button></div><select id="gty"><option value="snap" selected>列印軸銷（卡扣）</option><option value="pin">列印軸銷（緊配＋膠）</option><option value="m2">M2 內六角螺絲</option><option value="m3">M3 內六角螺絲</option><option value="nail">金屬釘（Ø1–1.2 小鐵釘）</option></select></div>
+              <div class="f"><div class="lab"><label for="gdp">軸直徑</label><button type="button" class="autob" data-k="dp" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="gdp" type="number" step="0.1" min="0.8" max="20" value="5" inputmode="decimal"></div></div>
+              <div class="f"><div class="lab"><label for="gcr">轉動端孔間隙</label><button type="button" class="autob" data-k="cr" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="gcr" type="number" step="0.05" min="0" max="1" value="0.25" inputmode="decimal"></div></div>
+              <div class="f"><div class="lab"><label for="gcf">固定端孔間隙</label><button type="button" class="autob" data-k="cf" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="gcf" type="number" step="0.05" min="-0.2" max="1" value="0.1" inputmode="decimal"></div></div>
+              <div class="f wide" id="gsadjBox"><div class="lab"><label for="gsadj">卡扣鬆緊（只改上半的凹槽位置）</label><button type="button" class="autob" data-k="sadj" disabled>自動建議</button></div><select id="gsadj"><option value="-0.1">鬆一級（−0.1 mm）</option><option value="0" selected>標準</option><option value="0.1">緊一級（+0.1 mm）</option></select></div>
+            </div><p class="hintline" id="ghint">間隙加在孔的直徑上。FDM 的孔通常會印小 0.1–0.2 mm，建議先印一組試配再微調。</p></fieldset>
+            <div class="row2"><button type="button" id="grec">其他欄位全部改回建議值</button><label class="mm">解析度 <select id="gN"><option value="96">標準</option><option value="160">細緻</option></select></label></div>
+          </div>
+        </form>
+        <p class="summary" id="gsum"></p>
+        <ul class="checks" id="gchk"></ul>
+        <div class="dlrow"><button type="button" class="btn-main" id="gdl">下載 3MF</button><span class="hintline" id="ginfo" style="margin:0"></span></div>
+        <p class="hintline" style="margin:0">列印建議：PETG 最適合（有韌性，卡扣臂不容易斷），PLA 也能印但卡扣較脆。0.2 mm 層高、4 圈外牆。兩半切面朝下（檔案已擺好），端球下方開樹狀支撐。卡扣軸銷平躺、削平的那面貼底（檔案已擺好），卡扣臂在水平面彎曲，不會沿層線斷，100% 填充；緊配軸銷頭朝下直立。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="shaft">
+  <div class="wrap">
+    <h2>中軸粗細與長度</h2>
+    <p class="sub">中軸沿轉軸穿過球心，所以每一半能用的長度最多只有中球半徑。下圖是沿轉軸剖開的樣子，數字跟著上面的設定即時更新。</p>
+    <div class="shaft">
+      <div class="sfig" id="sfig"><svg class="d" aria-label="沿轉軸剖面圖"></svg></div>
+      <ol class="callouts" id="scall"></ol>
+    </div>
+    <div class="recs" style="margin-top:30px">
+      <div class="rec"><h3>粗細：中球直徑的 1/4</h3><p>中軸 Ø ≈ 中球 Ø × 0.25，範圍 0.2–0.3 倍，Ø20 中球用 Ø5。超過 0.4 倍時，切面剩下的環形接觸面太窄、球殼變薄；列印軸小於 Ø3 容易剪斷，改用 M2 螺絲或 Ø2 金屬棒。</p></div>
+      <div class="rec"><h3>長度：兩段都要夠</h3><p>有頭端的承載長度至少 1 倍軸徑，固定端插入至少 1.5 倍軸徑，孔底保留 1.2 mm 以上的外殼，不要穿出球面。Ø20 中球配 Ø5 軸，軸身約 15 mm（承載 7.3 加插入 7.9）。</p></div>
+      <div class="rec"><h3>頭與沉頭孔</h3><p>頭 Ø ≈ 軸徑 + 3 mm，厚 ≈ 0.3 倍軸徑，至少 1.2 mm。沉頭孔比頭大 0.4 mm，再往下多挖 0.3 mm，頭就不會凸出球面，轉動時也不會刮到。</p></div>
+      <div class="rec"><h3>間隙與鬆緊</h3><p>轉動端孔 = 軸徑 + 0.2–0.3 mm。固定端：卡扣軸銷用 + 0.1 mm 滑配，靠倒鉤卡住；緊配軸銷用 + 0–0.05 mm，鬆了就點一滴瞬間膠。要能隨時調阻力，選螺絲版本：鎖多緊，關節就多緊。</p></div>
+      <div class="rec"><h3>卡扣軸銷：斜面卡住，不用墊圈</h3><p>軸尾開一道槽分成兩支卡扣臂，倒鉤前端 30° 導角、背面 45° 斜面；上半的孔在對應深度做 45° 斜面凹槽。裝好後卡扣臂仍壓縮約一半，彈力壓在斜面上會把軸往裡拉，頭就把兩半夾緊，大約 ±0.2 mm 的列印誤差都吃得掉。擺姿勢時不會掉，用力拔還拆得下來。</p></div>
+      <div class="rec"><h3>卡扣怎麼印、怎麼裝</h3><p>軸銷平躺印、削平的那面貼底，開槽是直立的，卡扣臂在水平面彎曲，不會沿層線斷。從下半的沉頭孔插入，推到「喀」一聲、頭貼平。太鬆或太緊就改「卡扣鬆緊」，只要重印上半。軸徑至少 Ø4，建議 PETG。</p></div>
+    </div>
+    <p class="tblcap">不同中球大小的參考值（其他尺寸用建議值，α = 30°）</p>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>中球 Ø</th><th>列印軸 Ø × 軸身長</th><th>頭 Ø × 厚</th><th>承載／插入</th><th>螺絲替代</th></tr></thead>
+        <tbody id="stbl"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="why">
+  <div class="wrap">
+    <h2>為什麼對切只剩一半，斜切就完整</h2>
+    <p class="sub">正面看中球。切面是那條粗線，轉軸一定垂直於切面。連接件中心若剛好在切線上，就會被分成兩半；把切線斜過去，讓連接件整個落在同一側。</p>
+    <div class="key"><span><i class="sw" style="background:color-mix(in srgb,var(--top) 42%,var(--bg));outline:1px solid var(--ink)"></i>帶上連接件的那一半</span><span><i class="sw" style="background:color-mix(in srgb,var(--bot) 36%,var(--bg));outline:1px solid var(--ink)"></i>帶下連接件的那一半</span><span><i class="sw" style="background:var(--bad)"></i>沒有支撐的部分</span></div>
+    <div class="cuts">
+      <div class="cut">
+        <h3>A　垂直對切<span class="tag bad">各 50%</span></h3>
+        <svg class="d" viewBox="0 0 300 360" role="img" aria-label="垂直對切正視圖：上下連接件各有一半懸空">
+          <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="var(--bg)"/><line x1="0" y1="0" x2="0" y2="7" stroke="var(--bad)" stroke-width="2.6"/></pattern></defs>
+          <rect x="122" y="40" width="56" height="85" class="ft"/><rect x="122" y="235" width="56" height="85" class="fb"/>
+          <rect x="150" y="60" width="28" height="56" class="ht"/><rect x="122" y="244" width="28" height="56" class="ht"/>
+          <path d="M150 110A70 70 0 0 0 150 250Z" class="ft"/><path d="M150 110A70 70 0 0 1 150 250Z" class="fb"/>
+          <circle cx="150" cy="43.5" r="38.5" class="ft"/><circle cx="150" cy="316.5" r="38.5" class="fb"/>
+          <line x1="150" y1="110" x2="150" y2="250" class="cutl"/>
+          <line x1="52" y1="180" x2="246" y2="180" class="axl"/><path d="M256 180l-12-6v12z" class="ah"/>
+          <text x="262" y="185">轉軸</text>
+          <text x="157" y="152" class="sm">切面</text>
+          <text x="186" y="100" class="bad">懸空</text><text x="114" y="270" class="bad" text-anchor="end">懸空</text>
+        </svg>
+        <p>轉軸水平、跟肢體垂直。中球是純前後彎的鉸鏈，可轉 180°，但連接件各有一半坐在對面那一半上，受力時只靠一半的截面。</p>
+      </div>
+      <div class="cut">
+        <h3>B　30° 斜切<span class="tag ok">100%</span></h3>
+        <svg class="d" viewBox="0 0 300 360" role="img" aria-label="30 度斜切正視圖：連接件完整，轉軸傾斜 30 度">
+          <rect x="122" y="40" width="56" height="85" class="ft"/><rect x="122" y="235" width="56" height="85" class="fb"/>
+          <path d="M185 119.38A70 70 0 0 0 115 240.62Z" class="ft"/><path d="M185 119.38A70 70 0 0 1 115 240.62Z" class="fb"/>
+          <circle cx="150" cy="43.5" r="38.5" class="ft"/><circle cx="150" cy="316.5" r="38.5" class="fb"/>
+          <line x1="150" y1="180" x2="150" y2="122" class="ref"/><line x1="150" y1="180" x2="232" y2="180" class="ref"/>
+          <path d="M150 130A50 50 0 0 1 175 136.7" class="arc"/><path d="M208 180A58 58 0 0 1 200.2 209" class="arc"/>
+          <line x1="185" y1="119.38" x2="115" y2="240.62" class="cutl"/>
+          <line x1="53" y1="124" x2="243.5" y2="234" class="axl"/><path d="M253.9 240L240.5 239.2 246.5 228.8z" class="ah"/>
+          <text x="158" y="127" class="sm">30°</text><text x="213" y="203" class="sm">30°</text>
+          <text x="226" y="266">轉軸</text>
+          <text x="175" y="158" class="sm">切面</text>
+        </svg>
+        <p>轉軸垂直於切面：比水平上翹 30°，和肢體軸線夾 60°。連接件整個落在自己那一半，連接件 Ø 是中球 0.4 倍時，邊緣離切面還有約 6°（Ø20 中球約 1.1 mm）。</p>
+      </div>
+      <div class="cut">
+        <h3>C　夾心三片（U 型夾）<span class="tag ok">100%</span></h3>
+        <svg class="d" viewBox="0 0 300 360" role="img" aria-label="夾心三片正視圖：中板帶上連接件，兩側殼由底橋帶下連接件">
+          <rect x="122" y="40" width="56" height="85" class="ft"/><rect x="122" y="235" width="56" height="85" class="fb"/>
+          <circle cx="150" cy="180" r="70" class="fb"/>
+          <path d="M116 228V118.8A70 70 0 0 1 184 118.8V228Z" class="ft"/>
+          <circle cx="150" cy="43.5" r="38.5" class="ft"/><circle cx="150" cy="316.5" r="38.5" class="fb"/>
+          <line x1="52" y1="180" x2="246" y2="180" class="axl"/><path d="M256 180l-12-6v12z" class="ah"/>
+          <text x="262" y="185">轉軸</text>
+          <text x="150" y="160" text-anchor="middle" class="sm">中板</text>
+          <text x="99" y="210" text-anchor="middle" class="sm">側殼</text>
+          <text x="150" y="245" text-anchor="middle" class="sm">底橋</text>
+        </svg>
+        <p>中板帶上連接件，兩側殼在底部用橋連起來帶下連接件。上下都完整、仍是純前後彎；但中板底部要開缺口讓橋通過，轉動範圍被缺口限制，零件也多一件。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>轉多少、彎多少</h2>
+    <p class="sub">切角越大，接點越安全，但同樣的轉動換到的彎曲越少。最大彎曲固定是 180° − 2α。橘線是互動評估裡設定的切角。</p>
+    <div class="chartrow">
+      <div>
+        <p class="ylab">彎曲 β</p>
+        <div class="fig" id="chart"><svg aria-label="中球轉動與彎曲角的關係"></svg></div>
+      </div>
+      <div class="fx">
+        <dl>
+          <div><dt>轉軸方向</dt><dd>轉軸 ⊥ 切面，與肢體軸線夾 90° − α</dd></div>
+          <div><dt>彎曲角</dt><dd>cos β = sin²α + cos²α · cos θ</dd></div>
+          <div><dt>最大彎曲（θ = 180°）</dt><dd>β = 180° − 2α</dd></div>
+          <div><dt>接點完整的條件</dt><dd>d ÷ D &lt; sin α<br><span style="font-size:14px;color:var(--mute)">d 連接件直徑，D 中球直徑</span></dd></div>
+          <div><dt>最薄肉厚</dt><dd>t = (D/2) · sin(α − δ)，δ = asin(d/D)</dd></div>
+        </dl>
+        <p class="eg">α = 30°：轉 30° → 彎 25.9°；60° → 51.3°；90° → 75.5°；120° → 97.2°；180° → 120°。</p>
+      </div>
+    </div>
+    <p class="tblcap">常用切角對照（連接件尺寸以中球直徑為 1；建議值保留約 6° 肉厚，Ø20 中球約 1 mm）</p>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>斜切角 α</th><th>轉軸與肢體軸線</th><th>轉 90° 時彎曲</th><th>最大彎曲</th><th>連接件上限</th><th>建議上限</th></tr></thead>
+        <tbody id="tbl"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>三種做法比較</h2>
+    <p class="sub">想要接點完整，只有兩條路：讓轉軸斜過去，或改成夾心結構。</p>
+    <div class="scroll">
+      <table class="stack opt">
+        <thead><tr><th>做法</th><th>接點支撐</th><th>中球怎麼動</th><th>中球最大彎曲</th><th>零件與難度</th><th>適合</th></tr></thead>
+        <tbody>
+          <tr><td data-l="做法">垂直對切</td><td data-l="接點支撐">各 50%</td><td data-l="中球怎麼動">純前後彎</td><td data-l="最大彎曲">180°（實際受干涉限制）</td><td data-l="零件與難度">2 件，簡單</td><td data-l="適合">輕負重、小比例</td></tr>
+          <tr><td data-l="做法">30° 斜切</td><td data-l="接點支撐">100%</td><td data-l="中球怎麼動">圓錐擺：彎＋側擺＋自轉</td><td data-l="最大彎曲">120°</td><td data-l="零件與難度">2 件，簡單</td><td data-l="適合">膝、肘雙關節，上下是圓球窩</td></tr>
+          <tr><td data-l="做法">夾心三片</td><td data-l="接點支撐">100%</td><td data-l="中球怎麼動">純前後彎</td><td data-l="最大彎曲">受中板缺口限制</td><td data-l="零件與難度">3 件＋軸，較複雜</td><td data-l="適合">要純前後彎又要強度</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>建議</h2>
+    <div class="recs">
+      <div class="rec"><h3>30° 可以直接用</h3><p>轉軸垂直切面，比水平上翹 30°，跟肢體軸線 60°。中球轉 θ 時，上球頭繞著這根軸走半角 60° 的圓錐，不再是單純前後彎。</p></div>
+      <div class="rec"><h3>先檢查連接件尺寸</h3><p>連接件直徑 ≤ 0.40 × 中球直徑（Ø20 中球 → 連接件 ≤ Ø8 mm）。如果中球上做的是球窩而不是凸出的連接件，窩比較深，改用「窩心到球心距離 × sinα ≥ 小球半徑 + 壁厚」檢查：Ø20 中球、窩心距球心 9 mm、壁厚 1.2 mm，小球最大約 Ø6.6 mm。</p></div>
+      <div class="rec"><h3>彎曲不夠時</h3><p>中球給 120°，若上下球窩各還有 20°–30° 的擺動，合計可到 160°–180°。只靠中球要更深，就改 25°（最大 130°），連接件縮到 ≤ 0.33 × 中球直徑。</p></div>
+      <div class="rec"><h3>切面方向這樣擺</h3><p>讓正面看時切線是斜的（轉軸大致左右向、上翹 30°）。小到中角度主要是前後彎，轉到 90° 時偏側約 27°；深彎時把整顆中球在球窩裡轉一下對正。上下一定要是能自轉的圓球窩，不能有定位鍵或卡榫。</p></div>
+      <div class="rec"><h3>轉軸結構</h3><p>沿轉軸方向從球心穿一根銷，或在切面做環形卡扣。斜切後切面仍是通過球心的大圓，摩擦面積跟對切一樣大，夾持力不會變差。想要段落感，可以在切面做放射狀細齒，每 15° 一格。</p></div>
+      <div class="rec"><h3>3D 列印</h3><p>兩半切面朝下印，軸孔是垂直的，最圓也最準；端球那側需要樹狀支撐。一體列印的間隙大約 FDM 0.3–0.5 mm、光固化 0.1–0.2 mm，依機器微調；分件印再用軸銷組裝比較好控制鬆緊。</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band foot"><div class="wrap">所有角度都是幾何理論值，沒有計入零件干涉、間隙，以及上下球頭本身的活動範圍。3D 預覽需要網路載入 three.js；3MF 產生與下載不需要。</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const D=Math.PI/180,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const st={a:30,t:90,k:.4,mm:20,align:false};
+const I={a:$('#a'),t:$('#t'),k:$('#k'),mm:$('#dmm'),al:$('#align')};
+
+function kin(a,t){
+  const sa=Math.sin(a*D),ca=Math.cos(a*D),c=Math.cos(t*D),s=Math.sin(t*D);
+  const u=[-sa*ca*(1-c),sa*sa+ca*ca*c,ca*s];
+  const beta=Math.acos(clamp(u[1],-1,1))/D,h2=u[0]*u[0]+u[2]*u[2];
+  const az=h2>1e-12?Math.atan2(u[0],u[2])/D:0;
+  let psi=0,psiOk=true;
+  if(h2>1e-10){
+    const cb=u[1],Rx=[c+ca*ca*(1-c),-sa*ca*(1-c),sa*s];
+    const Sx=[cb+u[2]*u[2]/h2*(1-cb),-u[0],-u[0]*u[2]/h2*(1-cb)];
+    const cr=[Sx[1]*Rx[2]-Sx[2]*Rx[1],Sx[2]*Rx[0]-Sx[0]*Rx[2],Sx[0]*Rx[1]-Sx[1]*Rx[0]];
+    psi=Math.atan2(u[0]*cr[0]+u[1]*cr[1]+u[2]*cr[2],Sx[0]*Rx[0]+Sx[1]*Rx[1]+Sx[2]*Rx[2])/D;
+  }else if(u[1]<0)psiOk=false;
+  return {beta,az,psi,psiOk};
+}
+function sup(a,k){
+  const dl=Math.asin(k)/D,m=a-dl;let f=1;
+  if(m<0){if(a<=0)f=.5;else{const q=Math.tan(a*D)/Math.tan(dl*D);f=1-(Math.acos(q)-q*Math.sqrt(1-q*q))/Math.PI;}}
+  return {dl,m,f};
+}
+const bend=(a,t)=>Math.acos(clamp(Math.sin(a*D)**2+Math.cos(a*D)**2*Math.cos(t*D),-1,1))/D;
+
+$('#tbl').innerHTML=[0,15,20,25,30,35,45].map(a=>{const s=Math.sin(a*D),kr=a>6?Math.sin((a-6)*D):0;return `<tr data-a="${a}"><td data-l="斜切角 α">${a?a+'°':'0°（對切）'}</td><td data-l="轉軸與肢體軸線">${90-a}°</td><td data-l="轉 90° 時彎曲">${bend(a,90).toFixed(1)}°</td><td data-l="最大彎曲">${180-2*a}°</td><td data-l="連接件上限">${a?s.toFixed(2)+' ×':'必被切半'}</td><td data-l="建議上限">${kr?kr.toFixed(2)+' ×':'—'}</td></tr>`;}).join('');
+
+const probe=document.createElement('i');probe.hidden=true;document.body.appendChild(probe);
+const css=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color;};
+
+function init3D(){
+  const T=window.THREE;if(!T)return null;
+  const fig=$('#fig');let R3;
+  try{R3=new T.WebGLRenderer({antialias:true,alpha:true});}catch(e){return null;}
+  R3.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R3.setClearColor(0x000000,0);
+  R3.localClippingEnabled=true;R3.outputEncoding=T.sRGBEncoding;
+  const cv=R3.domElement;fig.appendChild(cv);
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,100);
+  scene.add(new T.HemisphereLight(0xffffff,0x707680,.8));
+  const L1=new T.DirectionalLight(0xffffff,.8);L1.position.set(4,6,5);scene.add(L1);
+  const L2=new T.DirectionalLight(0xffffff,.3);L2.position.set(-5,-3,-2);scene.add(L2);
+  const Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1);
+  const asm=new T.Group(),top=new T.Group(),bot=new T.Group();asm.add(top,bot);scene.add(asm);
+  const GAP=.025,BC=1.95,n=new T.Vector3(1,0,0);
+  const pT=new T.Plane(new T.Vector3(-1,0,0),0),pB=new T.Plane(new T.Vector3(1,0,0),0);
+  const std=o=>new T.MeshStandardMaterial(Object.assign({roughness:.5,metalness:.05},o));
+  const M={top:std({clippingPlanes:[pT]}),bot:std({clippingPlanes:[pB]}),topS:std({}),botS:std({}),capT:std({side:T.DoubleSide}),capB:std({side:T.DoubleSide}),ring:std({roughness:.4}),ghost:std({transparent:true,opacity:.13,depthWrite:false,side:T.DoubleSide}),ink:new T.MeshBasicMaterial(),wire:new T.MeshBasicMaterial({wireframe:true,transparent:true,opacity:.3}),axis:new T.LineDashedMaterial({dashSize:.14,gapSize:.09}),path:new T.LineDashedMaterial({dashSize:.07,gapSize:.06})};
+  const sph=new T.SphereGeometry(1,80,56);
+  top.add(new T.Mesh(sph,M.top));bot.add(new T.Mesh(sph,M.bot));
+  const capG=new T.CircleGeometry(.999,120),capT=new T.Mesh(capG,M.capT),capB=new T.Mesh(capG,M.capB);top.add(capT);bot.add(capB);
+  const rim=new T.Mesh(new T.TorusGeometry(1.003,.011,8,180),M.ink);asm.add(rim);
+  const ticks=new T.Group();bot.add(ticks);
+  const tS=new T.SphereGeometry(.017,8,6),tL=new T.SphereGeometry(.032,10,8);
+  const pointer=new T.Mesh(new T.ConeGeometry(.045,.13,16),M.ink);top.add(pointer);
+  const axis=new T.Line(new T.BufferGeometry(),M.axis),path=new T.Line(new T.BufferGeometry(),M.path);asm.add(axis,path);
+  const arrow=new T.Mesh(new T.ConeGeometry(.07,.2,16),M.ink);asm.add(arrow);
+  const ghost=new T.Mesh(new T.SphereGeometry(.55,18,12),M.wire);ghost.position.y=BC;asm.add(ghost);
+  let parts=[],lastA=null,lastK=null,cls='ok';
+  const setLine=(ln,pts)=>{ln.geometry.dispose();ln.geometry=new T.BufferGeometry().setFromPoints(pts);ln.computeLineDistances();};
+  function buildA(a){
+    n.set(Math.cos(a*D),-Math.sin(a*D),0);
+    const nn=n.clone().negate();
+    capT.quaternion.setFromUnitVectors(Z,n);capT.position.copy(n).multiplyScalar(-GAP/2);
+    capB.quaternion.setFromUnitVectors(Z,nn);capB.position.copy(n).multiplyScalar(GAP/2);
+    rim.quaternion.setFromUnitVectors(Z,n);
+    const e1=Z.clone(),e2=new T.Vector3().crossVectors(n,e1);
+    ticks.clear();
+    for(let i=0;i<24;i++){const t=i*15*D,m=new T.Mesh(i%6?tS:tL,M.ink);m.position.copy(e1.clone().multiplyScalar(Math.cos(t)).add(e2.clone().multiplyScalar(Math.sin(t))).multiplyScalar(Math.cos(.07)).add(n.clone().multiplyScalar(Math.sin(.07))));ticks.add(m);}
+    pointer.position.copy(e1.clone().multiplyScalar(Math.cos(.1)*1.02).add(n.clone().multiplyScalar(-Math.sin(.1)*1.02)));
+    pointer.quaternion.setFromUnitVectors(Y,n);
+    setLine(axis,[n.clone().multiplyScalar(-2.5),n.clone().multiplyScalar(2.45)]);
+    arrow.position.copy(n).multiplyScalar(2.5);arrow.quaternion.setFromUnitVectors(Y,n);
+    const pts=[];for(let i=0;i<=128;i++)pts.push(new T.Vector3(0,BC,0).applyAxisAngle(n,i/128*Math.PI*2));
+    setLine(path,pts);
+  }
+  function buildK(k){
+    parts.forEach(m=>{m.parent.remove(m);m.geometry.dispose();});parts=[];
+    const rn=k,rb=Math.max(.55,rn+.08),ys=Math.sqrt(1-rn*rn);
+    [[top,1,M.topS],[bot,-1,M.botS]].forEach(([g,sg,mt])=>{
+      const neck=new T.Mesh(new T.CylinderGeometry(rn,rn,BC-.5,40),mt);neck.position.y=sg*(BC+.5)/2;
+      const ball=new T.Mesh(new T.SphereGeometry(rb,40,28),mt);ball.position.y=sg*BC;
+      const ring=new T.Mesh(new T.TorusGeometry(rn+.012,.03,10,64),M.ring);ring.rotation.x=Math.PI/2;ring.position.y=sg*ys;
+      const limb=new T.Mesh(new T.CylinderGeometry(rb+.17,rb+.17,.95,40,1,true),M.ghost);limb.position.y=sg*(BC+.38);
+      [neck,ball,ring,limb].forEach(m=>{g.add(m);parts.push(m);});
+    });
+    ghost.geometry.dispose();ghost.geometry=new T.SphereGeometry(rb,18,12);
+  }
+  let yaw=32*D,pitch=14*D,dist=12;
+  const place=()=>{cam.position.set(dist*Math.cos(pitch)*Math.sin(yaw),dist*Math.sin(pitch),dist*Math.cos(pitch)*Math.cos(yaw));cam.lookAt(0,0,0);};
+  const draw=()=>R3.render(scene,cam);
+  function fit(){const w=fig.clientWidth,h=fig.clientHeight;if(!w||!h)return;R3.setSize(w,h,false);cam.aspect=w/h;const tf=Math.tan(15*D);dist=Math.max(3.3/tf,3.0/(tf*cam.aspect));cam.updateProjectionMatrix();place();draw();}
+  const ro3=new ResizeObserver(fit);ro3.observe(fig);
+  let drag=null;
+  cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw-(e.clientX-drag.x)*.009;pitch=clamp(drag.pitch+(e.clientY-drag.y)*.009,-1.3,1.3);place();draw();});
+  const end=()=>{drag=null;cv.style.cursor='';};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  const paintRing=()=>{M.ring.color.set(css('--'+cls)).convertSRGBToLinear();};
+  function paint(){
+    const set=(m,v,f)=>{m.color.set(css(v)).convertSRGBToLinear();if(f)m.color.multiplyScalar(f);};
+    set(M.top,'--top');set(M.topS,'--top');set(M.capT,'--top',.62);
+    set(M.bot,'--bot');set(M.botS,'--bot');set(M.capB,'--bot',.62);
+    set(M.ink,'--ink');set(M.axis,'--ink');set(M.path,'--top');set(M.wire,'--mute');set(M.ghost,'--mute');
+    paintRing();draw();
+  }
+  function pose(s,c,spin){
+    if(s.a!==lastA){buildA(s.a);lastA=s.a;}
+    if(s.k!==lastK){buildK(s.k);lastK=s.k;}
+    cls=c;paintRing();
+    top.quaternion.setFromAxisAngle(n,s.t*D);
+    asm.rotation.y=s.align?spin*D:0;
+    const nw=n.clone().applyAxisAngle(Y,asm.rotation.y);
+    pT.set(nw.clone().negate(),-GAP/2);pB.set(nw.clone(),-GAP/2);
+    ghost.visible=s.t>.5;
+    draw();
+  }
+  function view(v){const p={front:[0,0],side:[90*D,0],iso:[32*D,14*D]}[v];yaw=p[0];pitch=p[1];place();draw();}
+  paint();
+  return {pose,view,paint};
+}
+
+let G3=null;
+try{G3=init3D();}catch(e){G3=null;}
+if(!G3)$('#fig').insertAdjacentHTML('beforeend','<p class="nogl">這個瀏覽器無法顯示 3D（或沒有網路載入 three.js）；右側數值與下方 2D 圖仍可使用。</p>');
+
+const cf=$('#chart'),csv=cf.querySelector('svg');
+function drawChart(){
+  const W=cf.clientWidth,H=cf.clientHeight;if(!W||!H)return;
+  const m={l:46,r:46,t:16,b:44},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const x=t=>m.l+t/180*iw,y=b=>m.t+ih-b/180*ih;
+  const crv=a=>{let d='';for(let t=0;t<=180;t+=2)d+=(t?'L':'M')+x(t).toFixed(1)+','+y(bend(a,t)).toFixed(1);return d;};
+  let g='';
+  for(let v=0;v<=180;v+=30)g+=`<line class="gl" x1="${m.l}" x2="${m.l+iw}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l-8}" y="${y(v)+5}" text-anchor="end">${v}°</text>`;
+  (W<480?[0,90,180]:[0,45,90,135,180]).forEach(v=>{g+=`<text x="${x(v)}" y="${m.t+ih+22}" text-anchor="middle">${v}°</text>`;});
+  g+=`<text x="${m.l+iw}" y="${H-2}" text-anchor="end">中球轉動 θ →</text>`;
+  [0,15,30,45].filter(a=>Math.abs(a-st.a)>=5).forEach(a=>{g+=`<path class="rc" d="${crv(a)}"/><text x="${x(180)+6}" y="${y(180-2*a)+5}">${a}°</text>`;});
+  const b=bend(st.a,st.t),px=x(st.t),py=y(b),right=px<m.l+iw*.6,ty=py<44?py+28:py-14;
+  g+=`<path class="cc" d="${crv(st.a)}"/><text class="cl" x="${x(180)+6}" y="${y(180-2*st.a)+5}">${st.a}°</text>`;
+  g+=`<line class="drop" x1="${px}" x2="${px}" y1="${y(0)}" y2="${py}"/><circle class="dot" cx="${px}" cy="${py}" r="6"/>`;
+  g+=`<text class="lbl" x="${px+(right?12:-12)}" y="${ty}" text-anchor="${right?'start':'end'}">轉 ${st.t}° → 彎 ${b.toFixed(1)}°</text>`;
+  csv.innerHTML=g;
+}
+const roC=new ResizeObserver(drawChart);roC.observe(cf);
+
+function update(){
+  st.a=+I.a.value;st.t=+I.t.value;st.k=+I.k.value;st.mm=clamp(+I.mm.value||20,4,200);st.align=I.al.checked;
+  const K=kin(st.a,st.t),S=sup(st.a,st.k);
+  $('#ao').textContent=st.a+'°';$('#to').textContent=st.t+'°';$('#ko').textContent=st.k.toFixed(2);
+  $('#hb').textContent=K.beta.toFixed(1)+'°';
+  $('#hs').textContent=`彎曲角 · 切角 ${st.a}° · 中球轉 ${st.t}°`;
+  $('#o1').textContent=(90-st.a)+'°';
+  $('#o2').textContent=(180-2*st.a)+'°';
+  const dev=K.beta<.05?0:Math.min(Math.abs(K.az),180-Math.abs(K.az));
+  let spin=-K.az;if(Math.abs(K.az)>90)spin=-(K.az-Math.sign(K.az)*180);
+  $('#o3').textContent=dev.toFixed(1)+'°';
+  $('#o3n').textContent=st.align?'已對正：中球在球窩內自轉了':'彎曲方向偏離前後';
+  $('#o4').textContent=K.psiOk?Math.abs(K.psi).toFixed(1)+'°':'—';
+  const cls=S.m>=6?'ok':S.m>=0?'warn':'bad';
+  const o5=$('#o5');o5.textContent=Math.round(S.f*100)+'%';o5.className=cls;
+  const dmm=(st.k*st.mm).toFixed(1),wall=S.m>0?(st.mm/2*Math.sin(S.m*D)).toFixed(1):null;
+  $('#o6').textContent=wall?`≈ ${wall} mm`:'被切到';
+  $('#o6n').textContent=`連接件 Ø${dmm} mm 到切面的最薄處`;
+  const kmax=Math.sin(st.a*D),krec=st.a>6?Math.sin((st.a-6)*D):0;
+  let msg;
+  if(cls==='ok')msg=`連接件整個落在自己那一半，邊緣離切面約 ${wall} mm。`;
+  else if(cls==='warn')msg=`支撐完整但肉很薄（約 ${wall} mm）。建議連接件縮到 ${krec?krec.toFixed(2)+' ×':'更小的'}中球直徑以下，或把切角加大到 ${Math.ceil(S.dl+6)}° 以上。`;
+  else if(st.a===0)msg='垂直對切時，連接件中心剛好在切線上，不論多細都只有一半有支撐。';
+  else msg=`連接件被切面切到，只有約 ${Math.round(S.f*100)}% 坐在自己那一半。要完整：切角至少 ${Math.ceil(S.dl)}°，或連接件小於 ${kmax.toFixed(2)} × 中球直徑。`;
+  const me=$('#msg');me.textContent=msg;me.className='msg '+cls;
+  $$('.presets button').forEach(b=>b.classList.toggle('on',+b.dataset.a===st.a));
+  $$('#tbl tr').forEach(r=>r.classList.toggle('hi',+r.dataset.a===st.a));
+  if(G3)G3.pose(st,cls,spin);
+  drawChart();
+}
+
+['a','t','k','mm'].forEach(k=>I[k].addEventListener('input',update));
+I.al.addEventListener('change',update);
+$$('.presets button').forEach(b=>{b.onclick=()=>{I.a.value=b.dataset.a;update();};});
+$$('.views button').forEach(b=>{b.onclick=()=>{if(G3)G3.view(b.dataset.v);$$('.views button').forEach(x=>x.classList.toggle('on',x===b));};});
+
+let anim=0;
+const pb=$('#play'),pbl=pb.querySelector('span'),idle='播放 0°→180°→0°';
+pb.onclick=()=>{
+  if(anim){cancelAnimationFrame(anim);anim=0;pbl.textContent=idle;return;}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){I.t.value=180;update();return;}
+  const keep=+I.t.value,t0=performance.now(),dur=5000;pbl.textContent='停止';
+  const step=now=>{const p=Math.min(1,(now-t0)/dur);I.t.value=Math.round(90*(1-Math.cos(p*2*Math.PI)));update();if(p<1)anim=requestAnimationFrame(step);else{anim=0;I.t.value=keep;update();pbl.textContent=idle;}};
+  anim=requestAnimationFrame(step);
+};
+
+const repaint=()=>{if(G3)G3.paint();};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',repaint);
+new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+update();
+}
+</script>
+
+<script>
+/* ---------- 3MF generator: mesh engine, checks, preview, section drawing ---------- */
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const D=Math.PI/180;
+const probe=document.createElement('i');probe.hidden=true;document.body.appendChild(probe);
+const css=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color;};
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const unit=a=>mul(a,1/Math.hypot(a[0],a[1],a[2]));
+const fx=(v,n=1)=>(+v).toFixed(n);
+const SCREW={m2:{d:2,pilot:1.7,clr:2.4,dh:3.8,th:2,name:'M2'},m3:{d:3,pilot:2.6,clr:3.4,dh:5.5,th:3,name:'M3'}};
+const STD=[4,5,6,8,10,12,16,20,25,30];
+const r05=v=>Math.round(v*2)/2;
+/* smallest middle ball any shaft fits (with a metal pin and a steeper cut) */
+const DMIN=7;
+
+/* every field except the three ball diameters can be left on 自動 */
+const AK=['al','type','dp','cr','cf','sadj','dnT','LnT','dnB','LnB'],NK=['dnT','LnT','dnB','LnB'];
+/* cut angle: 30° (120° of bend) unless the middle ball is so small that the 1.4 mm wall between neck and
+   cut would squeeze the necks well below what the end balls allow (capped at the Ø3 strength floor);
+   then step up 5° at a time, trading bend range for neck strength */
+function alRec(p){
+  const R=p.Dm/2,want=.85*Math.max(Math.min(.65*p.Dt,3),Math.min(.65*p.Db,3));
+  for(const al of [30,35,40,45])if(2*R*Math.sin(al*D-Math.asin(Math.min(1,1.4/R)))>=want)return al;
+  return 45;
+}
+/* fill the fields still on 自動 (auto[k] true) around the ones the user set: cut angle from alRec, standard
+   clearances, then try shafts in order of preference (small balls: metal M2 first; otherwise the snap pin;
+   a metal pin last), size the necks for each, and keep the first with the fewest red, then yellow, checks */
+function recommend(p,auto){
+  const Dm=p.Dm,dp0=Math.min(8,Math.max(3,r05(.25*Dm))),al=auto.al?alRec(p):p.al;
+  const snap=dp=>({type:'snap',dp}),pin=dp=>({type:'pin',dp}),scr=type=>({type,dp:dp0}),nail=dp=>({type:'nail',dp});
+  const order=Dm<14?[scr('m2'),pin(dp0),pin(3),pin(3.5),pin(2.5),scr('m3'),snap(4),nail(1.2),nail(1)]
+    :[snap(Math.max(4,dp0)),snap(4),pin(dp0),pin(3.5),pin(3),scr('m2'),scr('m3'),nail(1.2)];
+  let best=null;
+  for(const o of order){
+    const q=Object.assign({},p),set=(k,v)=>{if(auto[k])q[k]=v;};
+    set('al',al);set('type',o.type);set('dp',o.dp);set('cr',.25);set('sadj',0);set('cf',q.type==='snap'?.1:0);
+    const nr=neckRec(q);NK.forEach(k=>set(k,nr[k]));
+    const c=checks(q,dims(q)),nb=c.filter(x=>x[0]==='bad').length,nw=c.filter(x=>x[0]==='warn').length;
+    if(!best||nb<best.nb||(nb===best.nb&&nw<best.nw))best={q,nb,nw};
+  }
+  return best.q;
+}
+const ALL={};AK.forEach(k=>{ALL[k]=true;});
+/* reference set for a middle ball alone (end balls 0.55 × middle), used by the table */
+function rec(Dm){const Dt=r05(.55*Dm);return recommend({Dm,Dt,Db:Dt,N:96},ALL);}
+/* when even the full recommendation fails, the middle ball itself is too small: find, for these end balls,
+   the smallest middle ball with no red check (min) and the smallest whose remaining yellow checks all come
+   from the end balls (good). 0 = not found up to Ø80. */
+const fitCache=new Map();
+function ballFit(p){
+  const key=p.Dt+'/'+p.Db;if(fitCache.has(key))return fitCache.get(key);
+  let min=0,good=0;
+  for(let Dm=DMIN;Dm<=80&&!good;Dm+=.5){
+    const q=recommend(Object.assign({},p,{Dm}),ALL),c=checks(q,dims(q));
+    if(c.some(x=>x[0]==='bad'))continue;
+    if(!min)min=Dm;
+    if(!c.some(x=>x[0]==='warn'&&x[2]!=='end'))good=Dm;
+  }
+  const r={min,good:good||min};fitCache.set(key,r);return r;
+}
+
+/* recommended necks from the ball sizes: as thick as the end ball allows without cutting its swing
+   (≤ 65 % of the end ball, floored to 0.1 mm), ≥ 1.4 mm from the cut plane, and for the lower neck
+   ≥ 6° clear of the counterbore. Length scales with the end ball so the socket rim clears the middle ball. */
+function neckRec(p){
+  const R=p.Dm/2,a=p.al*D,rcb=dims(Object.assign({},p,{dnT:1,dnB:1,LnT:1,LnB:1})).s.rcb;
+  const wallCap=2*R*Math.sin(a-Math.asin(Math.min(1,1.4/R)));
+  const sepCap=2*R*Math.sin(((90-p.al)-6)*D-Math.asin(Math.min(1,rcb/R)));
+  const dn=(Db,cap)=>Math.max(1,Math.floor(Math.min(.65*Db,cap)*10+1e-6)/10);
+  const ln=Db=>Math.max(1.5,r05(Math.min(.3*Db,.15*p.Dm)));
+  return {dnT:dn(p.Dt,wallCap),dnB:dn(p.Db,Math.min(wallCap,sepCap)),LnT:ln(p.Dt),LnB:ln(p.Db)};
+}
+
+/* snap pin: two prongs split by a slot that is vertical when the pin lies flat, so they flex in the layer plane.
+   barb = 30° lead-in, short land, 45° back face. The fixed-end hole has a 45° ramp groove placed so the prongs
+   stay compressed by `del`: the spring pulls the pin inward, preloads the halves and soaks up axial tolerance. */
+function dims(p){
+  const R=p.Dm/2,rnT=p.dnT/2,rnB=p.dnB/2,a=p.al*D,n=[Math.cos(a),-Math.sin(a),0];
+  let s,sn=null;
+  if(p.type==='pin'||p.type==='snap')s={kind:p.type,d:p.dp,rA:(p.dp+p.cf)/2,rB:(p.dp+p.cr)/2,dh:p.dp+3,th:Math.max(1.2,Math.round(p.dp*3)/10)};
+  /* metal pin: a small flat-head nail (head about 2 × shank, half a shank thick), glued in the fixed end, cut to length */
+  else if(p.type==='nail')s={kind:'nail',d:p.dp,rA:(p.dp+p.cf)/2,rB:(p.dp+p.cr)/2,dh:Math.max(2,2*p.dp),th:Math.max(.4,Math.round(5*p.dp)/10)};
+  else{const S=SCREW[p.type];s={kind:'screw',d:S.d,rA:S.pilot/2,rB:S.clr/2,dh:S.dh,th:S.th,name:S.name};}
+  s.rcb=(s.dh+.4)/2;
+  if(s.kind==='snap'){
+    const rp=s.d/2,hb=Math.min(.6,Math.max(.3,.09*s.d)),play=s.rA-rp,dc=hb-play;
+    sn={rp,hb,play,dc,tc:Math.min(.25,.05*s.d),flat:Math.max(.3,.1*s.d),land:.4,w:Math.max(.8,2*dc+.3),rg:s.rA+hb+.15};
+    sn.d0=rp-sn.flat;sn.lead=(hb+sn.tc)/Math.tan(30*D);
+  }
+  const skin=Math.max(1.2,.08*R);
+  const LA=Math.sqrt(Math.max(0,(R-skin)**2-(sn?sn.rg:s.rA)**2));
+  const hc=Math.sqrt(Math.max(0,R*R-s.rcb**2));
+  const f=hc-s.th-.3;
+  const dlT=Math.asin(Math.min(1,rnT/R)),dlB=Math.asin(Math.min(1,rnB/R));
+  const wallT=R*Math.sin(a-dlT),wallB=R*Math.sin(a-dlB),neckWall=Math.min(wallT,wallB);
+  let L=f+LA-.5,eng=LA-.5;
+  if(s.kind==='screw'){const ok=STD.filter(x=>x<=f+LA-.5);L=ok.length?ok[ok.length-1]:0;eng=L-f;}
+  if(sn){
+    const uTip=LA-.4;L=f+uTip;eng=uTip;
+    const xt=s.th+L,xb0=xt-sn.lead-sn.land-sn.hb,uB0=xb0-s.th-f;
+    const del=sn.dc/2+(p.sadj||0),ug0=uB0+del+sn.play,ug1=ug0+(sn.rg-s.rA);
+    const Ls=Math.min(1.5*s.d,uTip-.5,L-1),xs=xt-Ls;
+    const yfTip=Math.sqrt(Math.max(0,(sn.rp-sn.tc)**2-sn.d0**2));
+    Object.assign(sn,{uTip,xt,xb0,uB0,del,ug0,ug1,Ls,xs,strain:Ls>0?1.5*sn.dc*(sn.rp-sn.w/2)/(Ls*Ls):1});
+    const why=s.d<4?'卡扣軸至少要 Ø4，太細的卡扣臂容易斷：改用緊配軸銷或 M2 螺絲'
+      :!(sn.dc>=.2)?'固定端間隙太大，倒鉤扣不住：卡扣版本請用 0–0.2 mm'
+      :!(del>0&&del<sn.dc)?'卡扣鬆緊超出可用範圍'
+      :yfTip-sn.w/2<.08?'軸太細，放不下平面和開槽'
+      :!(xs>=s.th+.8&&xb0>xs+.3&&ug0>=1)?'中球太小，放不下卡扣臂和倒鉤：加大中球或縮小軸徑'
+      :ug1>LA-.3?'凹槽太靠近孔底：加大中球或縮小軸徑':'';
+    sn.why=why;sn.ok=!why;
+  }
+  /* the counterbore sits on the +n side, next to the lower neck */
+  const sep=(90-p.al)-Math.asin(Math.min(1,s.rcb/R))/D-dlB/D;
+  return {R,rnT,rnB,rbT:p.Dt/2,rbB:p.Db/2,n,s,sn,skin,LA,hc,f,L,eng,wallT,wallB,neckWall,sep};
+}
+
+function checks(p,d){
+  /* third field 'end' marks a check set by the end-ball size alone, which a bigger middle ball can't fix */
+  const c=[],put=(l,t,g)=>c.push([l,t,g]);
+  const LV=['ok','warn','bad'];
+  /* name the neck that sets the limit: 頸部 when both match, otherwise 上頸 / 下頸 */
+  const which=(t,b)=>Math.abs(t-b)<1e-6?'':t<b?'上頸':'下頸';
+  const nw=d.neckWall,wn=which(d.wallT,d.wallB);
+  put(nw>=1.2?'ok':nw>=.8?'warn':'bad',nw>0?`${wn||'頸部'}離切面最薄 ${fx(nw)} mm`+(nw<1.2?`，偏薄，建議加大切角或縮小${wn||'頸'}直徑`:''):`${wn||'頸部'}被切面切到：加大切角或縮小${wn||'頸'}直徑`);
+  const gq=(dn,Db)=>dn<=.65*Db?0:dn<=Db-1?1:2,gT=gq(p.dnT,p.Dt),gB=gq(p.dnB,p.Db),qT=Math.round(p.dnT/p.Dt*100),qB=Math.round(p.dnB/p.Db*100);
+  const fat=[gT>1?`上頸要 ≤ Ø${fx(p.Dt-1)}`:'',gB>1?`下頸要 ≤ Ø${fx(p.Db-1)}`:''].filter(Boolean).join('、');
+  put(LV[Math.max(gT,gB)],(qT===qB?`頸直徑是端球的 ${qT}%`:`上頸是上端球的 ${qT}%，下頸是下端球的 ${qB}%`)+(fat?`，頸太粗：${fat}（至少比端球細 1 mm），或加大端球`:Math.max(gT,gB)?'，端球在球窩裡的擺動角會變小':''));
+  const thin=Math.min(p.dnT,p.dnB),tw=which(p.dnT,p.dnB),tb=tw==='上頸'?p.Dt:tw==='下頸'?p.Db:Math.min(p.Dt,p.Db);
+  if(thin<3)put('warn',`${tw||'頸'}只有 Ø${fx(thin)}，FDM 印出來很容易斷`+(tb<5?`；端球 Ø${fx(tb)} 太小，放不下 Ø3 的頸，要更耐用就把端球加大到 Ø5 以上`:'，建議至少 Ø3'),tb<5?'end':'');
+  const lm=Math.min(p.LnT,p.LnB),ln=which(p.LnT,p.LnB);
+  put(lm>=1?'ok':lm>=0?'warn':'bad',lm>=1?(ln?`頸長：上 ${fx(p.LnT)} mm、下 ${fx(p.LnB)} mm`:`頸長 ${fx(lm)} mm`):`${ln||'頸'}太短，端球的球窩口可能會頂到中球`);
+  const kind=d.s.kind,printed=kind==='pin'||kind==='snap',nail=kind==='nail';
+  if(printed){const q=p.dp/p.Dm;put(q<=.32&&p.dp>=3?'ok':q<=.4&&p.dp>=2.5?'warn':'bad',`軸徑是中球的 ${Math.round(q*100)}%`+(p.dp<3?'，列印軸偏細，建議改 M2 螺絲或金屬釘':q>.32?'，球殼偏薄':''));}
+  if(nail)put(p.dp>=.8&&p.dp<=2?'ok':'bad',p.dp>=.8&&p.dp<=2?`金屬釘 Ø${fx(p.dp)}，釘頭最大 Ø${fx(d.s.dh)} × ${fx(d.s.th)} mm`:'金屬釘請用 Ø0.8–2 mm；更粗就改用列印軸銷或螺絲');
+  put(d.sep>=5?'ok':d.sep>=2?'warn':'bad',d.sep>=2?`沉頭孔和下頸之間還有 ${Math.round(d.sep)}° 的距離`:'沉頭孔會挖到下頸：縮小軸或下頸直徑，或減少切角');
+  const fmin=printed?d.s.d:nail?2*d.s.d:3;
+  put(d.f>=fmin?'ok':d.f>=.6*fmin?'warn':'bad',`有頭端承載長度 ${fx(d.f)} mm`+(d.f<fmin?'，偏短':''));
+  if(printed)put(d.eng>=1.5*d.s.d?'ok':d.eng>=d.s.d?'warn':'bad',`固定端插入 ${fx(d.eng)} mm（${fx(d.eng/d.s.d)} 倍軸徑）`);
+  else if(nail)put(d.eng>=2*d.s.d?'ok':d.eng>=1.5*d.s.d?'warn':'bad',`釘子插入固定端 ${fx(d.eng)} mm（${fx(d.eng/d.s.d)} 倍釘徑），用瞬間膠固定`);
+  else put(!d.L?'bad':d.eng>=2*d.s.d?'ok':d.eng>=1.5*d.s.d?'warn':'bad',d.L?`${d.s.name} × ${d.L}，鎖入固定端 ${fx(d.eng)} mm`:'中球太小，放不下這個螺絲');
+  if(d.sn){
+    const sn=d.sn;
+    put(sn.ok?'ok':'bad',sn.ok?`卡扣：倒鉤高 ${fx(sn.hb,2)} mm、開槽寬 ${fx(sn.w)} mm、卡扣臂長 ${fx(sn.Ls)} mm，裝好後仍壓縮 ${fx(sn.del,2)} mm 拉緊兩半`:sn.why);
+    if(sn.ok){const e=sn.strain*100;put(e<=2.5?'ok':e<=3.5?'warn':'bad',`卡扣臂插入時應變約 ${fx(e)}%`+(e>2.5?'，PETG 有斷裂風險：加大中球讓卡扣臂變長':'（PETG 可承受）'));}
+  }
+  /* below DMIN no shaft fits, not even a metal pin with a steeper cut */
+  if(!(p.Dm>=DMIN)||!(p.al>=10&&p.al<=50))put('bad',`中球至少要 Ø${DMIN} mm（再小就放不下任何中軸），切角要在 10°–50° 之間`);
+  return c;
+}
+
+/* surface of revolution around +Y; profile from bottom pole to top pole */
+function revolve(pr,N){
+  const P=[],T=[],G=[],rings=[];
+  for(const q of pr){
+    if(q.r<1e-9){rings.push([P.length]);P.push([0,q.y,0]);}
+    else{const ring=[];for(let j=0;j<N;j++){const f=(j+.5)/N*2*Math.PI;ring.push(P.length);P.push([q.r*Math.cos(f),q.y,q.r*Math.sin(f)]);}rings.push(ring);}
+  }
+  for(let i=0;i<rings.length-1;i++){
+    const lo=rings[i],up=rings[i+1],tag=pr[i].tag;
+    if(lo.length===1&&up.length===1)continue;
+    for(let j=0;j<N;j++){
+      const j1=(j+1)%N;
+      if(lo.length===1){T.push([lo[0],up[j],up[j1]]);G.push(tag);}
+      else if(up.length===1){T.push([lo[j],up[0],lo[j1]]);G.push(tag);}
+      else{T.push([lo[j],up[j],up[j1]]);G.push(tag);T.push([lo[j],up[j1],lo[j1]]);G.push(tag);}
+    }
+  }
+  return {P,T,G};
+}
+/* clip by plane; keep=+1 keeps n·p>c, keep=-1 keeps n·p<c; only triangles tagged `only` are touched */
+function clip(M,n,c,keep,only){
+  const P=M.P,vd=new Map(),cache=new Map(),T=[],G=[],bnd=[];
+  const val=i=>{let v=vd.get(i);if(v===undefined){v=keep*(dot(P[i],n)-c);if(Math.abs(v)<1e-9)v=1e-9;vd.set(i,v);}return v;};
+  const cut=(i,j)=>{const a=Math.min(i,j),b=Math.max(i,j),k=a+','+b;let id=cache.get(k);if(id===undefined){const va=val(a),vb=val(b),t=va/(va-vb);id=P.length;P.push(add(P[a],mul(sub(P[b],P[a]),t)));cache.set(k,id);}return id;};
+  M.T.forEach((t,ti)=>{
+    const g=M.G[ti];
+    if(only&&g!==only){T.push(t);G.push(g);return;}
+    const k=t.map(i=>val(i)>0),nk=k[0]+k[1]+k[2];
+    if(nk===3){T.push(t);G.push(g);return;}
+    if(nk===0)return;
+    const r=nk===1?k.indexOf(true):k.indexOf(false);
+    const a=t[r],b=t[(r+1)%3],cc=t[(r+2)%3];
+    if(nk===1){const ab=cut(a,b),ac=cut(a,cc);T.push([a,ab,ac]);G.push(g);bnd.push([ac,ab]);}
+    else{const ab=cut(a,b),ca=cut(cc,a);T.push([ab,b,cc]);G.push(g);T.push([ab,cc,ca]);G.push(g);bnd.push([ab,ca]);}
+  });
+  const nx=new Map(bnd.map(e=>[e[0],e[1]])),seen=new Set(),loops=[];
+  for(const [s0] of bnd){if(seen.has(s0))continue;const L=[];let v=s0,guard=0;while(v!==undefined&&!seen.has(v)&&guard++<1e6){seen.add(v);L.push(v);v=nx.get(v);}if(v!==s0)throw new Error('切面輪廓沒有閉合');loops.push(L);}
+  return {P,T,G,loops};
+}
+function ringV(P,o,e1,e2,r,k){const ids=[];for(let j=0;j<k;j++){const f=(j+.5)/k*2*Math.PI;ids.push(P.push(add(o,add(mul(e1,r*Math.cos(f)),mul(e2,r*Math.sin(f)))))-1);}return ids;}
+function orient(P,t,w){const nr=cross(sub(P[t[1]],P[t[0]]),sub(P[t[2]],P[t[0]]));return dot(nr,w)<0?[t[0],t[2],t[1]]:t;}
+function angF(P,o,e1,e2){return i=>{const v=sub(P[i],o);const a=Math.atan2(dot(v,e2),dot(v,e1));return a<0?a+2*Math.PI:a;};}
+function ccw(L,ang){let s=0;for(let i=0;i<L.length;i++){let d=ang(L[(i+1)%L.length])-ang(L[i]);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;s+=d;}const A=s<0?L.slice().reverse():L.slice();let mi=0;A.forEach((v,i)=>{if(ang(v)<ang(A[mi]))mi=i;});return A.slice(mi).concat(A.slice(0,mi));}
+function zipper(P,T,O,In,ang,w){
+  const m=O.length,k=In.length,AO=t=>ang(O[t%m])+(t>=m?2*Math.PI:0),AI=t=>ang(In[t%k])+(t>=k?2*Math.PI:0);
+  let i=0,j=0;
+  while(i<m||j<k){const o0=O[i%m],n0=In[j%k];if(j<k&&(i>=m||AI(j+1)<AO(i+1))){T.push(orient(P,[o0,n0,In[(j+1)%k]],w));j++;}else{T.push(orient(P,[o0,n0,O[(i+1)%m]],w));i++;}}
+}
+function wall(P,T,A,B,o,n){const k=A.length;for(let j=0;j<k;j++){const j1=(j+1)%k;for(const t of [[A[j],B[j],B[j1]],[A[j],B[j1],A[j1]]]){const c=mul(add(add(P[t[0]],P[t[1]]),P[t[2]]),1/3),v=sub(c,o),rad=sub(v,mul(n,dot(v,n)));T.push(orient(P,t,mul(rad,-1)));}}}
+
+function half(top,p,d){
+  const N=p.N,R=d.R,rn=top?d.rnT:d.rnB,rb=top?d.rbT:d.rbB,BC=R+(top?p.LnT:p.LnB)+rb,thj=Math.asin(rn/R),thb=Math.asin(rn/rb);
+  const nS=Math.max(10,Math.ceil((Math.PI-thj)/Math.PI*N/2)),nB=Math.max(8,Math.ceil((Math.PI-thb)/Math.PI*N/2));
+  const sph=[],ball=[];
+  for(let i=0;i<=nS;i++){const t=Math.PI-(Math.PI-thj)*i/nS;sph.push({r:R*Math.sin(t),y:R*Math.cos(t),tag:'S'});}
+  for(let i=0;i<=nB;i++){const t=(Math.PI-thb)*(1-i/nB);ball.push({r:rb*Math.sin(t),y:BC+rb*Math.cos(t),tag:'N'});}
+  let pr;
+  if(top){sph[nS].tag='N';pr=sph.concat(ball);}
+  else pr=ball.slice().reverse().map(q=>({r:q.r,y:-q.y,tag:'N'})).concat(sph.slice().reverse().map(q=>({r:q.r,y:-q.y,tag:'S'})));
+  const M=revolve(pr,N),P=M.P,n=d.n,e1=[0,0,1],e2=cross(n,e1),k=Math.max(32,Math.round(N/2)),O=[0,0,0],s=d.s;
+  const cr=clip(M,n,0,top?-1:1);
+  if(cr.loops.length!==1)throw new Error('切面輪廓數量不對');
+  const ang0=angF(P,O,e1,e2);
+  let T;
+  if(top){
+    T=cr.T;
+    const ch=Math.min(.4,s.rA*.3),L1=ccw(cr.loops[0],ang0),sn=d.sn;
+    const prof=[[0,s.rA+ch],[ch,s.rA]].concat(sn?[[sn.ug0,s.rA],[sn.ug1,sn.rg],[d.LA,sn.rg]]:[[d.LA,s.rA]]);
+    const rings=prof.map(q=>ringV(P,mul(n,-q[0]),e1,e2,q[1],k));
+    zipper(P,T,L1,rings[0],ang0,n);
+    for(let i=0;i<rings.length-1;i++)wall(P,T,rings[i],rings[i+1],O,n);
+    const r2=rings[rings.length-1],cb=P.push(mul(n,-d.LA))-1;
+    for(let j=0;j<k;j++)T.push(orient(P,[cb,r2[j],r2[(j+1)%k]],n));
+  }else{
+    const ap=clip({P,T:cr.T,G:cr.G},n,d.hc,-1,'S');
+    if(ap.loops.length!==1)throw new Error('沉頭孔輪廓數量不對');
+    T=ap.T;
+    const ch=Math.min(.4,s.rB*.3),L1=ccw(cr.loops[0],ang0);
+    const L2=ccw(ap.loops[0],angF(P,mul(n,d.hc),e1,e2));
+    const L2p=L2.map(i=>P.push(add(P[i],mul(n,d.f-dot(P[i],n))))-1);
+    wall(P,T,L2,L2p,O,n);
+    const of=mul(n,d.f),rF=ringV(P,of,e1,e2,s.rB,k);
+    zipper(P,T,L2p,rF,angF(P,of,e1,e2),n);
+    const rC=ringV(P,mul(n,ch),e1,e2,s.rB,k),r0=ringV(P,O,e1,e2,s.rB+ch,k);
+    wall(P,T,rF,rC,O,n);wall(P,T,rC,r0,O,n);
+    zipper(P,T,L1,r0,ang0,mul(n,-1));
+  }
+  return {P,T};
+}
+function pinMesh(d){
+  const s=d.s,rp=s.d/2,rh=s.dh/2,th=s.th,L=d.L,ch=Math.min(.4,rp*.25),fc=Math.min(.3,th*.25);
+  return revolve([{r:0,y:0},{r:rh-fc,y:0},{r:rh,y:fc},{r:rh,y:th},{r:rp,y:th},{r:rp,y:th+L-ch},{r:rp-ch,y:th+L},{r:0,y:th+L}].map(q=>({r:q.r,y:q.y,tag:'P'})),64);
+}
+/* snap pin along +X (head at x=0), flat on z=-d0 for printing, slot |y|<w/2 from xs to the tip */
+function snapPin(d){
+  const s=d.s,sn=d.sn,rp=sn.rp,rh=s.dh/2,th=s.th,fc=Math.min(.3,th*.25),w2=sn.w/2,d0=sn.d0;
+  const NF=3,NA=16,NT=4,NW=4,NM=3,P=[],T=[];
+  const sec=(x,rho,c)=>{
+    const pt=(y,z)=>P.push([x,y,z])-1;
+    const yf=c+Math.sqrt(rho*rho-d0*d0),a0=Math.atan2(-d0,yf-c),zt=Math.sqrt(rho*rho-(w2-c)**2),a1=Math.atan2(zt,w2-c);
+    const S={s1:[],s2:[],s3:[],s4:[],s5:[],s6:[],wR:[],wL:[]};
+    for(let i=0;i<NF;i++)S.s1.push(pt(w2+(yf-w2)*i/NF,-d0));
+    for(let i=0;i<NA;i++){const a=a0+(a1-a0)*i/NA;S.s2.push(pt(c+rho*Math.cos(a),rho*Math.sin(a)));}
+    S.s3.push(pt(w2,zt));
+    const b0=Math.atan2(zt,w2),rt=Math.hypot(w2,zt);
+    for(let i=1;i<NT;i++){const a=b0+(Math.PI-2*b0)*i/NT;S.s3.push(pt(rt*Math.cos(a),rt*Math.sin(a)));}
+    for(let i=0;i<NA;i++){const a=(Math.PI-a1)+(a1-a0)*i/NA;S.s4.push(pt(-c+rho*Math.cos(a),rho*Math.sin(a)));}
+    for(let i=0;i<NF;i++)S.s5.push(pt(-yf+(yf-w2)*i/NF,-d0));
+    for(let i=0;i<NM;i++)S.s6.push(pt(-w2+2*w2*i/NM,-d0));
+    for(let i=1;i<=NW;i++)S.wR.push(pt(w2,zt+(-d0-zt)*i/(NW+1)));
+    for(let i=1;i<=NW;i++)S.wL.push(pt(-w2,-d0+(zt+d0)*i/(NW+1)));
+    S.full=[...S.s1,...S.s2,...S.s3,...S.s4,...S.s5,...S.s6];
+    S.R=[...S.s1,...S.s2,S.s3[0],...S.wR];
+    S.L=[...S.s4,...S.s5,S.s6[0],...S.wL];
+    return S;
+  };
+  const loft=(A,B)=>{const k=A.length;for(let j=0;j<k;j++){const j1=(j+1)%k;T.push([A[j],A[j1],B[j1]],[A[j],B[j1],B[j]]);}};
+  const cap=(ring,nx)=>{let c=[0,0,0];ring.forEach(i=>{c=add(c,P[i]);});const ci=P.push(mul(c,1/ring.length))-1;for(let j=0;j<ring.length;j++)T.push(orient(P,[ci,ring[j],ring[(j+1)%ring.length]],[nx,0,0]));};
+  const F=[sec(0,rh-fc,0),sec(fc,rh,0),sec(th,rh,0),sec(th+.05,rp,0),sec(sn.xs,rp,0)];
+  const X=[F[4],sec(sn.xb0,rp,0),sec(sn.xb0+sn.hb,s.rA,sn.dc),sec(sn.xb0+sn.hb+sn.land,s.rA,sn.dc),sec(sn.xt,rp-sn.tc,0)];
+  cap(F[0].full,-1);
+  for(let i=0;i<F.length-1;i++)loft(F[i].full,F[i+1].full);
+  const S=F[4];
+  cap([...S.s6,S.s1[0],...S.wR.slice().reverse(),...S.s3,S.s4[0],...S.wL.slice().reverse()],1);
+  for(let i=0;i<X.length-1;i++){loft(X[i].R,X[i+1].R);loft(X[i].L,X[i+1].L);}
+  cap(X[4].R,1);cap(X[4].L,1);
+  return {P,T};
+}
+function fin(M,rows,off){
+  const map=new Int32Array(M.P.length).fill(-1),Q=[],U=[];
+  for(const t of M.T){U.push(t.map(i=>{if(map[i]<0){map[i]=Q.length;const p=M.P[i];Q.push([dot(rows[0],p)+off[0],dot(rows[1],p)+off[1],dot(rows[2],p)+off[2]]);}return map[i];}));}
+  return {P:Q,T:U};
+}
+function meshCheck(m){
+  const nV=m.P.length,E=new Map();
+  for(const t of m.T)for(let e=0;e<3;e++){const k=t[e]*nV+t[(e+1)%3];E.set(k,(E.get(k)||0)+1);}
+  let bad=0;for(const [k,c] of E){const a=Math.floor(k/nV),b=k%nV;if(c!==1||E.get(b*nV+a)!==1)bad++;}
+  let vol=0;for(const t of m.T){const p=m.P[t[0]],q=m.P[t[1]],r=m.P[t[2]];vol+=dot(p,cross(q,r))/6;}
+  return {ok:bad===0&&vol>0,bad,vol};
+}
+function bbox(P){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const p of P)for(let i=0;i<3;i++){if(p[i]<lo[i])lo[i]=p[i];if(p[i]>hi[i])hi[i]=p[i];}return [lo,hi];}
+function build(p,d){
+  const A=half(true,p,d),B=half(false,p,d),n=d.n,e1=[0,0,1],e2=cross(n,e1),I3=[[1,0,0],[0,1,0],[0,0,1]],ex=d.R*.35;
+  const Za=mul(n,-1),Xa=unit(sub([0,1,0],mul(Za,dot([0,1,0],Za)))),Ya=cross(Za,Xa);
+  const Zb=n,Xb=unit(sub([0,-1,0],mul(Zb,dot([0,-1,0],Zb)))),Yb=cross(Zb,Xb);
+  const out={asm:[{k:'A',m:fin(A,I3,mul(n,-ex))},{k:'B',m:fin(B,I3,mul(n,ex))}],print:[{k:'A',name:'joint_upper_fixed',m:fin(A,[Xa,Ya,Za],[0,0,0])},{k:'B',name:'joint_lower_head',m:fin(B,[Xb,Yb,Zb],[0,0,0])}]};
+  if(d.s.kind==='pin'){
+    const Pm=pinMesh(d);
+    out.asm.push({k:'P',m:fin(Pm,[[e1[0],-n[0],e2[0]],[e1[1],-n[1],e2[1]],[e1[2],-n[2],e2[2]]],mul(n,d.f+d.s.th+ex*2.4))});
+    out.print.push({k:'P',name:'pivot_pin',m:fin(Pm,[[1,0,0],[0,0,-1],[0,1,0]],[0,0,0])});
+  }else if(d.s.kind==='snap'){
+    const Pm=snapPin(d);
+    out.asm.push({k:'P',m:fin(Pm,[[-n[0],e2[0],e1[0]],[-n[1],e2[1],e1[1]],[-n[2],e2[2],e1[2]]],mul(n,d.f+d.s.th+ex*2.4))});
+    out.print.push({k:'P',name:'snap_pin',m:fin(Pm,I3,[0,0,0])});
+  }
+  let x=0;const gap=6;
+  out.print.forEach(o=>{o.b=bbox(o.m.P);o.x0=x;x+=o.b[1][0]-o.b[0][0]+gap;});
+  const tw=x-gap;
+  out.print.forEach(o=>{const b=o.b,off=[o.x0-b[0][0]-tw/2+90,90-(b[0][1]+b[1][1])/2,-b[0][2]];o.m.P=o.m.P.map(q=>[q[0]+off[0],q[1]+off[1],q[2]+off[2]]);});
+  out.check=out.print.map(o=>meshCheck(o.m));
+  return out;
+}
+
+/* ---- 3MF (zip, stored) ---- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+function zip(files){
+  const enc=new TextEncoder(),chunks=[],cd=[];let off=0;const now=new Date();
+  const dt=((now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1))&0xFFFF,dd=(((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate())&0xFFFF;
+  for(const f of files){
+    const nm=enc.encode(f.name),data=enc.encode(f.data),crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0,true);h.setUint16(8,0,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    chunks.push(new Uint8Array(h.buffer),nm,data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0,true);c.setUint16(10,0,true);c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nm.length,true);c.setUint16(30,0,true);c.setUint16(32,0,true);c.setUint16(34,0,true);c.setUint16(36,0,true);c.setUint32(38,0,true);c.setUint32(42,off,true);
+    cd.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+data.length;
+  }
+  const cdSize=cd.reduce((s,u)=>s+u.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(4,0,true);e.setUint16(6,0,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);e.setUint16(20,0,true);
+  return new Blob([...chunks,...cd,new Uint8Array(e.buffer)],{type:'model/3mf'});
+}
+function make3mf(parts,title){
+  const obj=parts.map((o,i)=>{const v=o.m.P.map(q=>`<vertex x="${q[0].toFixed(4)}" y="${q[1].toFixed(4)}" z="${q[2].toFixed(4)}"/>`).join('');const t=o.m.T.map(q=>`<triangle v1="${q[0]}" v2="${q[1]}" v3="${q[2]}"/>`).join('');return `<object id="${i+1}" type="model" name="${o.name}"><mesh><vertices>${v}</vertices><triangles>${t}</triangles></mesh></object>`;}).join('\n');
+  const model=`<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n<metadata name="Title">${title}</metadata>\n<metadata name="Application">oblique-ball-joint</metadata>\n<resources>\n${obj}\n</resources>\n<build>\n${parts.map((o,i)=>`<item objectid="${i+1}"/>`).join('\n')}\n</build>\n</model>`;
+  return zip([
+    {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'},
+    {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'},
+    {name:'3D/3dmodel.model',data:model}
+  ]);
+}
+
+/* ---- preview ---- */
+function initGV(){
+  const T=window.THREE;if(!T)return null;
+  const el=$('#gfig');let R3;
+  try{R3=new T.WebGLRenderer({antialias:true,alpha:true});}catch(e){return null;}
+  R3.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R3.setClearColor(0,0);R3.outputEncoding=T.sRGBEncoding;
+  const cv=R3.domElement;el.appendChild(cv);
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,5000);scene.add(cam);
+  scene.add(new T.HemisphereLight(0xffffff,0x6c7280,.75));
+  const L=new T.DirectionalLight(0xffffff,.75);L.position.set(1,1.5,2);cam.add(L);
+  const grp=new T.Group();scene.add(grp);
+  const mk=()=>new T.MeshStandardMaterial({flatShading:true,roughness:.55,metalness:.05});
+  const mat={A:mk(),B:mk(),P:mk()};
+  let grid=null,yaw=.75,pitch=.42,dist=100,mode='asm',data=null;const ctr=new T.Vector3();
+  const place=()=>{cam.position.set(ctr.x+dist*Math.cos(pitch)*Math.sin(yaw),ctr.y+dist*Math.sin(pitch),ctr.z+dist*Math.cos(pitch)*Math.cos(yaw));cam.lookAt(ctr);};
+  const draw=()=>R3.render(scene,cam);
+  function paint(){
+    mat.A.color.set(css('--top')).convertSRGBToLinear();mat.B.color.set(css('--bot')).convertSRGBToLinear();mat.P.color.set(css('--mute')).convertSRGBToLinear();
+    if(grid){scene.remove(grid);grid.geometry.dispose();}
+    grid=new T.GridHelper(180,18,new T.Color(css('--mute')),new T.Color(css('--line')));grid.visible=mode==='print';scene.add(grid);draw();
+  }
+  function show(){
+    grp.children.slice().forEach(m=>{grp.remove(m);m.geometry.dispose();});
+    if(data)data[mode].forEach(o=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(o.m.P.flat()),3));g.setIndex(o.m.T.flat());grp.add(new T.Mesh(g,mat[o.k]));});
+    if(mode==='print'){grp.rotation.set(-Math.PI/2,0,0);grp.position.set(-90,0,90);}else{grp.rotation.set(0,0,0);grp.position.set(0,0,0);}
+    if(grid)grid.visible=mode==='print';
+    if(grp.children.length){const sp=new T.Box3().setFromObject(grp).getBoundingSphere(new T.Sphere());ctr.copy(sp.center);const asp=cam.aspect||1;dist=sp.radius/Math.sin(15*D)*(asp<1?1.12/asp:1.08);}
+    place();draw();
+  }
+  function fit(){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();show();}
+  const ro=new ResizeObserver(fit);ro.observe(el);
+  let drag=null;
+  cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw-(e.clientX-drag.x)*.009;pitch=Math.min(1.4,Math.max(-1.4,drag.pitch+(e.clientY-drag.y)*.009));place();draw();});
+  const end=()=>{drag=null;cv.style.cursor='';};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  paint();
+  return {set(d){data=d;show();},mode(m){mode=m;show();},paint};
+}
+
+/* ---- section drawing along the pivot axis ---- */
+function drawSection(p,d){
+  const box=$('#sfig'),svg=box.querySelector('svg'),W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
+  const R=d.R,rnT=d.rnT,rnB=d.rnB,BCt=R+p.LnT+d.rbT,BCb=R+p.LnB+d.rbB,s=d.s;
+  const uMin=-(BCb+d.rbB),uMax=BCt+d.rbT,vMax=Math.max(R,d.rbT,d.rbB);
+  const k=Math.min((W-48)/(uMax-uMin),(H-56)/(2*vMax));
+  const cx=24+(-uMin)*k+((W-48)-(uMax-uMin)*k)/2,cy=H/2-6;
+  const th=90+p.al,ar=th*D,dS=[Math.cos(ar),Math.sin(ar)],dT=[-Math.sin(ar),Math.cos(ar)];
+  const Tp=(a,b)=>[cx+k*(a*dS[0]+b*dT[0]),cy+k*(a*dS[1]+b*dT[1])];
+  const ykT=BCt-Math.sqrt(Math.max(0,d.rbT**2-rnT*rnT)),ykB=BCb-Math.sqrt(Math.max(0,d.rbB**2-rnB*rnB));
+  let g='';
+  g+=`<rect class="ft" x="${cx}" y="${cy-rnT*k}" width="${ykT*k}" height="${2*rnT*k}"/><rect class="fb" x="${cx-ykB*k}" y="${cy-rnB*k}" width="${ykB*k}" height="${2*rnB*k}"/>`;
+  g+=`<circle class="ft" cx="${cx+BCt*k}" cy="${cy}" r="${d.rbT*k}"/><circle class="fb" cx="${cx-BCb*k}" cy="${cy}" r="${d.rbB*k}"/>`;
+  g+=`<text x="${cx+BCt*k}" y="${cy+d.rbT*k+20}" text-anchor="middle" class="sm">上半（固定端）</text><text x="${cx-BCb*k}" y="${cy+d.rbB*k+20}" text-anchor="middle" class="sm">下半（有頭端）</text>`;
+  g+=`<g class="loc" transform="translate(${cx} ${cy}) rotate(${th}) scale(${k})">`;
+  g+=`<path class="ft" d="M0 ${-R}A${R} ${R} 0 0 0 0 ${R}Z"/><path class="fb" d="M0 ${-R}A${R} ${R} 0 0 1 0 ${R}Z"/>`;
+  g+=`<clipPath id="sclip"><circle r="${R}"/></clipPath><g clip-path="url(#sclip)">`;
+  const sn=d.sn;
+  g+=sn?`<path class="hole" d="M0 ${s.rA}H${-sn.ug0}L${-sn.ug1} ${sn.rg}H${-d.LA}V${-sn.rg}H${-sn.ug1}L${-sn.ug0} ${-s.rA}H0Z"/>`:`<rect class="hole" x="${-d.LA}" y="${-s.rA}" width="${d.LA}" height="${2*s.rA}"/>`;
+  g+=`<rect class="hole" x="0" y="${-s.rB}" width="${Math.max(0,d.f)}" height="${2*s.rB}"/><rect class="hole" x="${d.f}" y="${-s.rcb}" width="${R-d.f+1}" height="${2*s.rcb}"/>`;
+  g+=`</g>`;
+  if(sn&&sn.ok){
+    const X=x=>d.f+s.th-x,rh=s.dh/2,rp=sn.rp,rc=rp+sn.hb-sn.del;
+    const pr=[[0,rh],[s.th,rh],[s.th,rp],[sn.xb0,rp],[sn.xb0+sn.hb,rc],[sn.xb0+sn.hb+sn.land,rc],[sn.xt,rp-sn.tc]];
+    const pts=pr.map(q=>[X(q[0]),q[1]]).concat(pr.slice().reverse().map(q=>[X(q[0]),-q[1]]));
+    g+=`<path class="pinf" d="M${pts.map(q=>q[0].toFixed(3)+' '+q[1].toFixed(3)).join('L')}Z"/>`;
+    g+=`<path class="slot" d="M${X(sn.xs)} ${sn.w/2}H${X(sn.xt)}M${X(sn.xs)} ${-sn.w/2}H${X(sn.xt)}"/>`;
+  }else if(!sn&&d.L>0)g+=`<rect class="pinf" x="${d.f-d.L}" y="${-s.d/2}" width="${d.L}" height="${s.d}"/><rect class="pinf" x="${d.f}" y="${-s.dh/2}" width="${s.th}" height="${s.dh}"/>`;
+  g+=`<line class="cutl" x1="0" y1="${-R-1.2}" x2="0" y2="${R+1.2}"/><line class="axl" x1="${-R-2}" y1="0" x2="${R+2}" y2="0"/>`;
+  const ty=-(s.rcb+1.4),tk=.6;
+  g+=`<path class="dim" d="M0 ${ty}H${d.f}M0 ${ty-tk}V${ty+tk}M${d.f} ${ty-tk}V${ty+tk}M0 ${ty}H${-d.LA}M${-d.LA} ${ty-tk}V${ty+tk}"/>`;
+  g+=`</g>`;
+  const mk=(i,pt)=>`<g class="mk"><circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="11"/><text x="${pt[0].toFixed(1)}" y="${pt[1].toFixed(1)}">${i}</text></g>`;
+  const off=(pt,v,px)=>[pt[0]+v[0]*px,pt[1]+v[1]*px];
+  const nT=[-dT[0],-dT[1]];
+  /* marker 6 goes on the thinner neck: the cut line runs upper-left to lower-right, so the
+     upper neck (right) is thinnest on its lower edge and the lower neck (left) on its upper edge */
+  const sg=d.wallT<=d.wallB?1:-1,rn=sg>0?rnT:rnB,yj=Math.sqrt(Math.max(0,R*R-rn*rn));
+  const wallPt=[cx+sg*yj*k,cy+sg*rn*k],wr=Math.hypot(yj,rn)||1;
+  g+=mk(1,Tp(d.f*.45,0));
+  g+=mk(2,off(Tp(d.f/2,ty),nT,15));
+  g+=mk(3,off(Tp(-d.LA/2,ty),nT,15));
+  g+=mk(4,off(Tp(d.f+s.th/2,s.rcb),dT,15));
+  g+=mk(5,off(Tp(-(d.LA+d.skin/2),s.rA),dT,14));
+  g+=mk(6,[wallPt[0]+sg*yj/wr*16,wallPt[1]+sg*rn/wr*16]);
+  svg.innerHTML=g;
+  const pin=s.kind!=='screw';
+  const items=[
+    s.kind==='nail'?['金屬釘',`Ø${fx(s.d)}，剪到總長 ${fx(d.L+s.th)} mm（含頭）`,`釘頭最大 Ø${fx(s.dh)} × ${fx(s.th)} mm；買長一點的小鐵釘，用斜口鉗剪短，剪口磨平`]:
+    [sn?'卡扣軸銷':pin?'軸銷':'螺絲',pin?`Ø${fx(s.d)} × 軸身 ${fx(d.L)} mm`:(d.L?`${s.name} × ${d.L} 內六角圓柱頭`:'中球太小，放不下'),sn?(sn.ok?`含頭總長 ${fx(d.L+s.th)} mm；尾端開槽 ${fx(sn.w)} × ${fx(sn.Ls)} mm，倒鉤高 ${fx(sn.hb,2)} mm；底部削平 ${fx(sn.flat,2)} mm，平躺列印`:sn.why):pin?`含頭總長 ${fx(d.L+s.th)} mm`:'用一般 DIN 912 / ISO 4762 螺絲'],
+    ['有頭端承載長度',`${fx(d.f)} mm`,`下半的孔 Ø${fx(2*s.rB,2)}`],
+    sn?['固定端孔與凹槽',`孔深 ${fx(d.LA)} mm`,`上半的孔 Ø${fx(2*s.rA,2)}，${fx(sn.ug0)} mm 深處開始 45° 斜面擴到 Ø${fx(2*sn.rg,2)}；倒鉤卡在斜面上，把軸往裡拉`]
+      :['固定端孔深',`${fx(d.LA)} mm`,`上半的孔 Ø${fx(2*s.rA,2)}，${s.kind==='nail'?'釘子插入':pin?'軸插入':'螺絲鎖入'} ${fx(d.eng)} mm${s.kind==='nail'?'，用瞬間膠固定':''}`],
+    ['頭與沉頭孔',`頭 Ø${fx(s.dh)} × ${fx(s.th)} mm`,`沉頭孔 Ø${fx(2*s.rcb)}，頭面比球面低 0.3 mm`],
+    ['孔底外殼',`${fx(d.skin)} mm`,'孔不會穿出上半的球面'],
+    ['頸部到切面最薄',d.neckWall>0?`${fx(d.neckWall)} mm`:'被切面切到',p.dnT===p.dnB?`切角 ${p.al}°、上下頸都是 Ø${fx(p.dnT)}`:`切角 ${p.al}°；上頸 Ø${fx(p.dnT)} 離切面 ${d.wallT>0?fx(d.wallT)+' mm':'—（被切到）'}，下頸 Ø${fx(p.dnB)} 離切面 ${d.wallB>0?fx(d.wallB)+' mm':'—（被切到）'}`]
+  ];
+  $('#scall').innerHTML=items.map((t,i)=>`<li><span class="n">${i+1}</span><span><b>${t[0]}</b>　${t[1]}<small>${t[2]}</small></span></li>`).join('');
+}
+
+/* ---- wiring ---- */
+const F={Dm:$('#gDm'),al:$('#gal'),Dt:$('#gDt'),Db:$('#gDb'),dnT:$('#gdnT'),LnT:$('#gLnT'),dnB:$('#gdnB'),LnB:$('#gLnB'),type:$('#gty'),dp:$('#gdp'),cr:$('#gcr'),cf:$('#gcf'),sadj:$('#gsadj'),N:$('#gN')};
+const num=(el,def)=>{const v=parseFloat(el.value);return isFinite(v)?v:def;};
+function read(){return {Dm:num(F.Dm,20),al:num(F.al,30),Dt:num(F.Dt,11),Db:num(F.Db,11),dnT:num(F.dnT,6.5),LnT:num(F.LnT,3),dnB:num(F.dnB,6.5),LnB:num(F.LnB,3),type:F.type.value,dp:num(F.dp,5),cr:num(F.cr,.25),cf:num(F.cf,0),sadj:num(F.sadj,0),N:+F.N.value||96};}
+let GV=null;try{GV=initGV();}catch(e){GV=null;}
+if(!GV)$('#gnogl').hidden=false;
+let cur=null,curP=null,raf=0;
+/* fields follow recommend() until the user changes one; 改回建議 hands it back */
+const auto={};AK.forEach(k=>{auto[k]=true;});
+const TN={snap:'卡扣軸銷',pin:'緊配軸銷',m2:'M2 螺絲',m3:'M3 螺絲',nail:'金屬釘'};
+const recTxt=(k,v)=>k==='type'?TN[v]:k==='sadj'?(v>0?'緊一級':v<0?'鬆一級':'標準'):k==='al'?`${v}°`:k==='dp'||k==='dnT'||k==='dnB'?`Ø${fx(v)}`:k==='cr'||k==='cf'?fx(v,2):fx(v);
+function regen(){
+  raf=0;const p=read(),r=recommend(p,auto);
+  AK.forEach(k=>{if(auto[k]){p[k]=r[k];F[k].value=r[k];}});
+  const d=dims(p),c=checks(p,d),bad=c.some(x=>x[0]==='bad');
+  const scr=d.s.kind==='screw',snap=d.s.kind==='snap',nail=d.s.kind==='nail';
+  [F.dp,F.cr,F.cf].forEach(el=>{el.disabled=scr;});
+  $('#gsadjBox').hidden=!snap;
+  /* a manual field shows what the recommendation would be if it were handed back */
+  $$('.autob').forEach(b=>{const k=b.dataset.k,man=!auto[k];b.hidden=F[k].disabled;b.disabled=!man;b.classList.toggle('man',man);
+    b.textContent=man?`改回建議 ${recTxt(k,recommend(p,Object.assign({},auto,{[k]:true}))[k])}`:'自動建議';});
+  $('#ghint').textContent=scr?`螺絲版本孔徑固定：下半過孔 Ø${fx(2*d.s.rB)}、上半鎖入孔 Ø${fx(2*d.s.rA)}（直接自攻進塑膠），沉頭孔 Ø${fx(2*d.s.rcb)}。`
+    :snap?'間隙加在孔的直徑上。卡扣版本固定端用 +0.1 mm 滑配，靠倒鉤卡住，不用膠。太鬆或太緊先調「卡扣鬆緊」，只要重印上半。'
+    :nail?`金屬釘版本：上半的孔 Ø${fx(2*d.s.rA,2)} 用瞬間膠把釘子固定；下半的孔 Ø${fx(2*d.s.rB,2)} 讓它轉。Ø2 以下的孔 FDM 會印小又不圓，印好後用 Ø${fx(d.s.d)} 鑽頭（或釘子本身）通一次，下半的孔再用大 0.2 mm 的鑽頭擴一下。釘頭要 ≤ Ø${fx(d.s.dh)} × ${fx(d.s.th)} mm，太大就磨小。`
+    :'間隙加在孔的直徑上。FDM 的孔通常會印小 0.1–0.2 mm，建議先印一組試配再微調。';
+  $('#gchk').innerHTML=c.map(x=>`<li><span class="ic ${x[0]}">${x[0]==='ok'?'✓':x[0]==='warn'?'!':'✕'}</span><span>${x[1]}</span></li>`).join('');
+  $('#gsum').textContent=scr?(d.L?`中軸：${d.s.name} × ${d.L} 螺絲，2 個列印零件。`:'中軸：中球太小，放不下螺絲。'):nail?`中軸：Ø${fx(d.s.d)} 金屬釘，剪到總長 ${fx(d.L+d.s.th)} mm（含頭），2 個列印零件。`:`中軸：Ø${fx(d.s.d)} × ${fx(d.L)} mm ${snap?'卡扣':''}軸銷（頭 Ø${fx(d.s.dh)} × ${fx(d.s.th)}${snap&&d.sn.ok?`，倒鉤高 ${fx(d.sn.hb,2)}`:''}），3 個列印零件。`;
+  drawSection(p,d);
+  cur=null;curP=p;
+  const btn=$('#gdl'),info=$('#ginfo');
+  /* the preview is cleared whenever there is no valid model, so say why right there */
+  const blk=$('#gblock'),stop=(why,items)=>{blk.innerHTML=`<b>這組尺寸還不能產生模型</b>${items.length?`<ul>${items.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}<p>${why}</p>`;blk.hidden=false;};
+  blk.hidden=true;
+  if(bad){
+    btn.disabled=true;info.textContent='有紅色項目，先修正才能下載。';if(GV)GV.set(null);
+    const reds=c.filter(x=>x[0]==='bad').map(x=>x[1]),list=`<ul>${reds.map(t=>`<li>${t}</li>`).join('')}</ul>`,tr=v=>String(+(+v).toFixed(2));
+    /* tell apart: hand-set fields at fault (the full recommendation passes) / middle ball too small / anything else */
+    const q0=recommend(p,ALL),fit=checks(q0,dims(q0)).some(x=>x[0]==='bad')?ballFit(p):null;
+    if(!fit){blk.innerHTML=`<b>這組尺寸還不能產生模型</b>${list}<p>球的尺寸沒問題，是手動改過的欄位造成的。</p><div class="gbtns"><button type="button" class="btn-main" data-reset>其他欄位全部改回建議值</button></div>`;blk.hidden=false;}
+    else if(fit.min&&p.Dm<fit.min){
+      const two=fit.good>fit.min;
+      blk.innerHTML=`<b>中球 Ø${tr(p.Dm)} 太小，裝不下中軸</b>`
+        +`<p class="why">中球半徑只有 ${tr(p.Dm/2)} mm，中軸、沉頭孔和 FDM 需要的外殼（約 1.2 mm）加起來放不進去。這不是其他欄位填錯，自動建議也補不回來。</p>`
+        +`<p class="why">配你的端球（上 Ø${tr(p.Dt)}、下 Ø${tr(p.Db)}），中球最小要 Ø${tr(fit.min)}`+(two?`；Ø${tr(fit.good)} 以上，中軸的檢查才會全部通過。`:'，這個尺寸中軸的檢查都會通過。')+`</p>`
+        +`<div class="gbtns"><button type="button" class="btn-main" data-dm="${fit.good}">中球改成 Ø${tr(fit.good)}${two?'（建議）':''}</button>${two?`<button type="button" data-dm="${fit.min}">改成 Ø${tr(fit.min)}（最小，中軸偏弱）</button>`:''}</div>`
+        +`<details><summary>看全部紅色項目（${reds.length}）</summary>${list}</details>`;
+      blk.hidden=false;
+    }else stop('改好表單裡的數字，預覽會自動更新，不用按按鈕。',reds);
+    return;
+  }
+  try{cur=build(p,d);}catch(e){btn.disabled=true;info.textContent='產生模型失敗：'+e.message;if(GV)GV.set(null);stop('換個解析度或微調尺寸再試。',['產生模型失敗：'+e.message]);return;}
+  const ok=cur.check.every(x=>x.ok),vol=cur.check.reduce((s,x)=>s+x.vol,0)/1000,tri=cur.print.reduce((s,o)=>s+o.m.T.length,0);
+  btn.disabled=!ok;
+  info.textContent=ok?`網格水密 ✓ · ${tri.toLocaleString()} 個三角形 · 約 ${fx(vol,2)} cm³`:`網格檢查沒過（${cur.check.map(x=>x.bad).join('/')} 條邊），換個解析度或微調尺寸再試。`;
+  if(GV)GV.set(cur);
+}
+const queue=()=>{if(!raf)raf=requestAnimationFrame(regen);};
+Object.values(F).forEach(el=>{el.addEventListener('input',queue);el.addEventListener('change',queue);});
+AK.forEach(k=>{const man=()=>{auto[k]=false;};F[k].addEventListener('input',man);F[k].addEventListener('change',man);});
+$$('.autob').forEach(b=>{b.onclick=()=>{auto[b.dataset.k]=true;queue();};});
+$('#grec').onclick=()=>{AK.forEach(k=>{auto[k]=true;});queue();};
+$('#gblock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.dm){F.Dm.value=b.dataset.dm;queue();}else if('reset' in b.dataset){AK.forEach(k=>{auto[k]=true;});queue();}});
+$$('.gmodes button').forEach(b=>{b.onclick=()=>{$$('.gmodes button').forEach(x=>x.classList.toggle('on',x===b));if(GV)GV.mode(b.dataset.g);};});
+$('#gdl').onclick=()=>{
+  if(!cur)return;
+  const p=curP,name=`ball-joint_D${p.Dm}_a${p.al}_${p.type}.3mf`;
+  const blob=make3mf(cur.print,`Oblique ball joint D${p.Dm} a${p.al}`);
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+  $('#ginfo').textContent=`已產生 ${name}（${fx(blob.size/1048576,1)} MB）。`;
+};
+new ResizeObserver(()=>{if(curP)drawSection(curP,dims(curP));}).observe($('#sfig'));
+
+$('#stbl').innerHTML=[12,16,20,25,30].map(Dm=>{
+  /* printed column: the recommended printed shaft; screw column: only a screw with no red check */
+  const r=rec(Dm),sk=r.type==='snap',pp=r.type!=='snap'&&r.type!=='pin'?Object.assign({},r,{type:'pin',dp:Math.max(3,r.dp),cf:0}):r,d=dims(pp);
+  const ok=q=>{const p=Object.assign({},r,{type:q});Object.assign(p,neckRec(p));const e=dims(p);return e.L&&!checks(p,e).some(x=>x[0]==='bad')?e:null;};
+  const ds=Dm<=22?ok('m2')||ok('m3'):ok('m3')||ok('m2');
+  return `<tr><td data-l="中球 Ø">Ø${Dm}</td><td data-l="列印軸 Ø × 軸身長">Ø${fx(d.s.d)} × ${fx(d.L)} mm${sk?' 卡扣':'（緊配＋膠）'}</td><td data-l="頭 Ø × 厚">Ø${fx(d.s.dh)} × ${fx(d.s.th)}</td><td data-l="承載／插入">${fx(d.f)} ／ ${fx(d.eng)} mm</td><td data-l="螺絲替代">${ds?`${ds.s.name} × ${ds.L}`:'—（放不下夠長的螺絲）'}</td></tr>`;
+}).join('');
+
+const repaint=()=>{if(GV)GV.paint();};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',repaint);
+new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+regen();
+}
+</script>
+</body>
+</html>
