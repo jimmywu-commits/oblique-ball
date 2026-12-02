@@ -410,7 +410,7 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
               <div class="f"><label for="g_pb">下球頭版本</label><select id="g_pb" class="pB"></select></div>
             </div><p class="hintline pinfo"></p></fieldset>
             <fieldset><legend>三顆球</legend><div class="fgrid">
-              <div class="f"><label for="gDm">中球直徑</label><div class="u" data-u="mm"><input id="gDm" type="number" step="0.5" min="6" max="80" value="20" inputmode="decimal"></div></div>
+              <div class="f"><label for="gDm">中球直徑</label><div class="u" data-u="mm"><input id="gDm" type="number" step="0.5" min="4" max="80" value="20" inputmode="decimal"></div></div>
               <div class="f"><div class="lab"><label for="gal">斜切角 α</label><button type="button" class="autob" data-k="al" disabled>自動建議</button></div><div class="u" data-u="°"><input id="gal" type="number" step="1" min="10" max="50" value="30" inputmode="decimal"></div></div>
               <div class="f"><label for="gDt">上端球直徑</label><div class="u" data-u="mm"><input id="gDt" type="number" step="0.5" min="3" max="60" value="11" inputmode="decimal"></div></div>
               <div class="f"><label for="gDb">下端球直徑</label><div class="u" data-u="mm"><input id="gDb" type="number" step="0.5" min="3" max="60" value="11" inputmode="decimal"></div></div>
@@ -423,8 +423,8 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
               <div class="f"><div class="lab"><label for="gLnB">下頸長</label><button type="button" class="autob" data-k="LnB" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="gLnB" type="number" step="0.5" min="0" max="40" value="3" inputmode="decimal"></div></div>
             </div><p class="hintline">頸長從中球表面量到端球表面；上頸接上半（固定端），下頸接下半（有頭端）。建議的頸在不影響端球擺動的範圍內盡量粗，並避開切面和沉頭孔。</p></fieldset>
             <fieldset><legend>中軸</legend><div class="fgrid">
-              <div class="f"><div class="lab"><label for="gty">形式</label><button type="button" class="autob" data-k="type" disabled>自動建議</button></div><select id="gty"><option value="snap" selected>列印軸銷（卡扣）</option><option value="pin">列印軸銷（緊配＋瞬間膠）</option><option value="m2">M2 內六角螺絲</option><option value="m3">M3 內六角螺絲</option><option value="nail">金屬釘（Ø1–1.2 小鐵釘）</option></select></div>
-              <div class="f"><div class="lab"><label for="gdp">軸直徑</label><button type="button" class="autob" data-k="dp" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="gdp" type="number" step="0.1" min="0.8" max="20" value="5" inputmode="decimal"></div></div>
+              <div class="f"><div class="lab"><label for="gty">形式</label><button type="button" class="autob" data-k="type" disabled>自動建議</button></div><select id="gty"><option value="snap" selected>列印軸銷（卡扣）</option><option value="pin">列印軸銷（緊配＋瞬間膠）</option><option value="m2">M2 內六角螺絲</option><option value="m3">M3 內六角螺絲</option><option value="nail">金屬釘（Ø1–1.2 小鐵釘）</option><option value="tpin">細金屬銷（Ø0.5–0.7 大頭針／昆蟲針）</option></select></div>
+              <div class="f"><div class="lab"><label for="gdp">軸直徑</label><button type="button" class="autob" data-k="dp" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="gdp" type="number" step="0.1" min="0.4" max="20" value="5" inputmode="decimal"></div></div>
               <div class="f"><div class="lab"><label for="gcr">轉動端孔間隙</label><button type="button" class="autob" data-k="cr" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="gcr" type="number" step="0.05" min="0" max="1" value="0.25" inputmode="decimal"></div></div>
               <div class="f"><div class="lab"><label for="gcf">固定端孔間隙</label><button type="button" class="autob" data-k="cf" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="gcf" type="number" step="0.05" min="-0.2" max="1" value="0.1" inputmode="decimal"></div></div>
               <div class="f wide" id="gsadjBox"><div class="lab"><label for="gsadj">卡扣鬆緊（只改上半的凹槽位置）</label><button type="button" class="autob" data-k="sadj" disabled>自動建議</button></div><select id="gsadj"><option value="-0.1">鬆一級（−0.1 mm）</option><option value="0" selected>標準</option><option value="0.1">緊一級（+0.1 mm）</option></select></div>
@@ -828,8 +828,9 @@ const STD=[4,5,6,8,10,12,16,20,25,30];
 const r05=v=>Math.round(v*2)/2;
 /* nozzle-dependent limits. shell: plastic left behind a hole (≈ 3–4 lines); wOk/wWarn: neck-to-cut wall
    grades; wRec: wall the recommended neck keeps; thin: neck diameter below which the neck is called weak;
-   dmin: smallest middle ball any shaft fits (metal pin, steeper cut). p.nz missing = 0.4 mm. */
-const NZ=p=>p.nz===.2?{shell:.8,wOk:.8,wWarn:.55,wRec:1,thin:2.5,dmin:6}:{shell:1.2,wOk:1.2,wWarn:.8,wRec:1.4,thin:3,dmin:7};
+   dmin: smallest middle ball any shaft fits (thin metal pin, steepest cut; the necks are only Ø1–1.4 there).
+   p.nz missing = 0.4 mm. */
+const NZ=p=>p.nz===.2?{shell:.8,wOk:.8,wWarn:.55,wRec:1,thin:2.5,dmin:4.5}:{shell:1.2,wOk:1.2,wWarn:.8,wRec:1.4,thin:3,dmin:5};
 
 /* every field except the three ball diameters can be left on 自動 */
 const AK=['al','type','dp','cr','cf','sadj','dnT','LnT','dnB','LnB'],NK=['dnT','LnT','dnB','LnB'];
@@ -848,8 +849,8 @@ function alRec(p){
    message offers it). A hand-picked shaft type only varies its own sizes. */
 function recommend(p,auto){
   const Dm=p.Dm,dp0=Math.min(8,Math.max(3,r05(.25*Dm))),al=auto.al?alRec(p):p.al;
-  const snap=dp=>({type:'snap',dp}),pin=dp=>({type:'pin',dp}),scr=type=>({type,dp:dp0}),nail=dp=>({type:'nail',dp});
-  const C={snap:Dm<14?[snap(4)]:[snap(Math.max(4,dp0)),snap(4)],pin:[pin(dp0),pin(3.5),pin(3),pin(2.5)],m2:[scr('m2')],m3:[scr('m3')],nail:[nail(1.2),nail(1)]};
+  const snap=dp=>({type:'snap',dp}),pin=dp=>({type:'pin',dp}),scr=type=>({type,dp:dp0}),nail=dp=>({type:'nail',dp}),tpin=dp=>({type:'tpin',dp});
+  const C={snap:Dm<14?[snap(4)]:[snap(Math.max(4,dp0)),snap(4)],pin:[pin(dp0),pin(3.5),pin(3),pin(2.5)],m2:[scr('m2')],m3:[scr('m3')],nail:[nail(1.2),nail(1)],tpin:[tpin(.7),tpin(.6),tpin(.5)]};
   const tiers=!auto.type?[C[p.type]||C.pin]:[Dm<14?[...C.pin,...C.snap]:[...C.snap,...C.pin],[...C.m2,...C.m3]];
   let best=null;
   for(const tier of tiers){
@@ -905,6 +906,9 @@ function dims(p){
   if(p.type==='pin'||p.type==='snap')s={kind:p.type,d:p.dp,rA:(p.dp+p.cf)/2,rB:(p.dp+p.cr)/2,dh:p.dp+3,th:Math.max(1.2,Math.round(p.dp*3)/10)};
   /* metal pin: a small flat-head nail (head about 2 × shank, half a shank thick), glued in the fixed end, cut to length */
   else if(p.type==='nail')s={kind:'nail',d:p.dp,rA:(p.dp+p.cf)/2,rB:(p.dp+p.cr)/2,dh:Math.max(2,2*p.dp),th:Math.max(.4,Math.round(5*p.dp)/10)};
+  /* thin metal pin: a dressmaker's straight pin or insect pin with a small flat head (≤ Ø1.5 × 0.4); the holes
+     are drilled after printing, so the model only marks them */
+  else if(p.type==='tpin')s={kind:'nail',thin:true,d:p.dp,rA:(p.dp+p.cf)/2,rB:(p.dp+p.cr)/2,dh:Math.max(1.5,2.2*p.dp),th:.4};
   else{const S=SCREW[p.type];s={kind:'screw',d:S.d,rA:S.pilot/2,rB:S.clr/2,dh:S.dh,th:S.th,name:S.name};}
   s.rcb=(s.dh+.4)/2;
   if(s.kind==='snap'){
@@ -958,12 +962,14 @@ function checks(p,d){
   put(lm>=1?'ok':lm>=0?'warn':'bad',lm>=1?(ln?`頸長：上 ${fx(p.LnT)} mm、下 ${fx(p.LnB)} mm`:`頸長 ${fx(lm)} mm`):`${ln||'頸'}太短，端球的球窩口可能會頂到中球`);
   const kind=d.s.kind,printed=kind==='pin'||kind==='snap',nail=kind==='nail';
   if(printed){const q=p.dp/p.Dm;put(q<=.32&&p.dp>=3?'ok':q<=.4&&p.dp>=2.5?'warn':'bad',`軸徑是中球的 ${Math.round(q*100)}%`+(p.dp<3?'，列印軸偏細，建議改 M2 螺絲或金屬釘':q>.32?'，球殼偏薄':''));}
-  if(nail)put(p.dp>=.8&&p.dp<=2?'ok':'bad',p.dp>=.8&&p.dp<=2?`金屬釘 Ø${fx(p.dp)}，釘頭最大 Ø${fx(d.s.dh)} × ${fx(d.s.th)} mm`:'金屬釘請用 Ø0.8–2 mm；更粗就改用列印軸銷或螺絲');
+  const tn=nail&&d.s.thin,lo=tn?.4:.8,hi=tn?.8:2,inR=p.dp>=lo&&p.dp<=hi;
+  if(nail)put(inR?'ok':'bad',inR?`${tn?'細金屬銷':'金屬釘'} Ø${fx(p.dp)}，${tn?'銷頭':'釘頭'}最大 Ø${fx(d.s.dh)} × ${fx(d.s.th)} mm`
+    :tn?'細金屬銷請用 Ø0.4–0.8 mm；更粗就改用金屬釘':'金屬釘請用 Ø0.8–2 mm；更細改用細金屬銷，更粗就改用列印軸銷或螺絲');
   put(d.sep>=5?'ok':d.sep>=2?'warn':'bad',d.sep>=2?`沉頭孔和下頸之間還有 ${Math.round(d.sep)}° 的距離`:'沉頭孔會挖到下頸：縮小軸或下頸直徑，或減少切角');
   const fmin=printed?d.s.d:nail?2*d.s.d:3;
   put(d.f>=fmin?'ok':d.f>=.6*fmin?'warn':'bad',`有頭端承載長度 ${fx(d.f)} mm`+(d.f<fmin?'，偏短':''));
   if(printed)put(d.eng>=1.5*d.s.d?'ok':d.eng>=d.s.d?'warn':'bad',`固定端插入 ${fx(d.eng)} mm（${fx(d.eng/d.s.d)} 倍軸徑）`);
-  else if(nail)put(d.eng>=2*d.s.d?'ok':d.eng>=1.5*d.s.d?'warn':'bad',`釘子插入固定端 ${fx(d.eng)} mm（${fx(d.eng/d.s.d)} 倍釘徑），用瞬間膠固定`);
+  else if(nail)put(d.eng>=2*d.s.d?'ok':d.eng>=1.5*d.s.d?'warn':'bad',`${tn?'銷':'釘子'}插入固定端 ${fx(d.eng)} mm（${fx(d.eng/d.s.d)} 倍${tn?'銷徑':'釘徑'}），用瞬間膠固定`);
   else put(!d.L?'bad':d.eng>=2*d.s.d?'ok':d.eng>=1.5*d.s.d?'warn':'bad',d.L?`${d.s.name} × ${d.L}，鎖入固定端 ${fx(d.eng)} mm`:'中球太小，放不下這個螺絲');
   if(d.sn){
     const sn=d.sn;
@@ -1255,11 +1261,12 @@ function drawSection(p,d){
   svg.innerHTML=g;
   const pin=s.kind!=='screw';
   const items=[
-    s.kind==='nail'?['金屬釘',`Ø${fx(s.d)}，剪到總長 ${fx(d.L+s.th)} mm（含頭）`,`釘頭最大 Ø${fx(s.dh)} × ${fx(s.th)} mm；買長一點的小鐵釘，用斜口鉗剪短，剪口磨平`]:
+    s.kind==='nail'?(s.thin?['細金屬銷',`Ø${fx(s.d)}，剪到總長 ${fx(d.L+s.th)} mm（含頭）`,`銷頭最大 Ø${fx(s.dh)} × ${fx(s.th)} mm；用大頭針或昆蟲針，斜口鉗剪短，剪口磨平`]
+      :['金屬釘',`Ø${fx(s.d)}，剪到總長 ${fx(d.L+s.th)} mm（含頭）`,`釘頭最大 Ø${fx(s.dh)} × ${fx(s.th)} mm；買長一點的小鐵釘，用斜口鉗剪短，剪口磨平`]):
     [sn?'卡扣軸銷':pin?'軸銷':'螺絲',pin?`Ø${fx(s.d)} × 軸身 ${fx(d.L)} mm`:(d.L?`${s.name} × ${d.L} 內六角圓柱頭`:'中球太小，放不下'),sn?(sn.ok?`含頭總長 ${fx(d.L+s.th)} mm；尾端開槽 ${fx(sn.w)} × ${fx(sn.Ls)} mm，倒鉤高 ${fx(sn.hb,2)} mm；底部削平 ${fx(sn.flat,2)} mm，平躺列印`:sn.why):pin?`含頭總長 ${fx(d.L+s.th)} mm`:'用一般 DIN 912 / ISO 4762 螺絲'],
     ['有頭端承載長度',`${fx(d.f)} mm`,`下半的孔 Ø${fx(2*s.rB,2)}`],
     sn?['固定端孔與凹槽',`孔深 ${fx(d.LA)} mm`,`上半的孔 Ø${fx(2*s.rA,2)}，${fx(sn.ug0)} mm 深處開始 45° 斜面擴到 Ø${fx(2*sn.rg,2)}；倒鉤卡在斜面上，把軸往裡拉`]
-      :['固定端孔深',`${fx(d.LA)} mm`,`上半的孔 Ø${fx(2*s.rA,2)}，${s.kind==='nail'?'釘子插入':pin?'軸插入':'螺絲鎖入'} ${fx(d.eng)} mm${s.kind==='nail'?'，用瞬間膠固定':''}`],
+      :['固定端孔深',`${fx(d.LA)} mm`,`上半的孔 Ø${fx(2*s.rA,2)}，${s.kind==='nail'?(s.thin?'銷插入':'釘子插入'):pin?'軸插入':'螺絲鎖入'} ${fx(d.eng)} mm${s.kind==='nail'?'，用瞬間膠固定':''}`],
     ['頭與沉頭孔',`頭 Ø${fx(s.dh)} × ${fx(s.th)} mm`,`沉頭孔 Ø${fx(2*s.rcb)}，頭面比球面低 0.3 mm`],
     ['孔底外殼',`${fx(d.skin)} mm`,'孔不會穿出上半的球面'],
     ['頸部到切面最薄',d.neckWall>0?`${fx(d.neckWall)} mm`:'被切面切到',p.dnT===p.dnB?`切角 ${p.al}°、上下頸都是 Ø${fx(p.dnT)}`:`切角 ${p.al}°；上頸 Ø${fx(p.dnT)} 離切面 ${d.wallT>0?fx(d.wallT)+' mm':'—（被切到）'}，下頸 Ø${fx(p.dnB)} 離切面 ${d.wallB>0?fx(d.wallB)+' mm':'—（被切到）'}`]
@@ -1287,7 +1294,7 @@ if(!GV)$('#gnogl').hidden=false;
 let cur=null,curP=null,raf=0;
 /* fields follow recommend() until the user changes one; 改回建議 hands it back */
 const auto={};AK.forEach(k=>{auto[k]=true;});
-const TN={snap:'卡扣軸銷',pin:'緊配軸銷',m2:'M2 螺絲',m3:'M3 螺絲',nail:'金屬釘'};
+const TN={snap:'卡扣軸銷',pin:'緊配軸銷',m2:'M2 螺絲',m3:'M3 螺絲',nail:'金屬釘',tpin:'細金屬銷'};
 const recTxt=(k,v)=>k==='type'?TN[v]:k==='sadj'?(v>0?'緊一級':v<0?'鬆一級':'標準'):k==='al'?`${v}°`:k==='dp'||k==='dnT'||k==='dnB'?`Ø${fx(v)}`:k==='cr'||k==='cf'?fx(v,2):fx(v);
 function regen(){
   raf=0;const p=read(),r=recommend(p,auto);
@@ -1302,11 +1309,12 @@ function regen(){
     b.textContent=man?`改回建議 ${recTxt(k,recommend(p,Object.assign({},auto,{[k]:true}))[k])}`:'自動建議';});
   $('#ghint').textContent=scr?`螺絲版本孔徑固定：下半過孔 Ø${fx(2*d.s.rB)}、上半鎖入孔 Ø${fx(2*d.s.rA)}（直接自攻進塑膠），沉頭孔 Ø${fx(2*d.s.rcb)}。`
     :snap?'間隙加在孔的直徑上。卡扣版本固定端用 +0.1 mm 滑配，靠倒鉤卡住，不用膠。太鬆或太緊先調「卡扣鬆緊」，只要重印上半。'
+    :nail&&d.s.thin?`細金屬銷版本：Ø1 以下的孔 FDM 印不出來，檔案裡的孔只用來定位。印好後用手鑽（pin vise）通孔：上半用 Ø${fx(d.s.d)} 鑽頭，銷要緊；下半用大 0.1–0.2 mm 的鑽頭，讓它轉。銷從下半的沉頭孔穿進去，在上半的孔裡點一小滴瞬間膠，別讓膠流到下半。銷頭要 ≤ Ø${fx(d.s.dh)} × ${fx(d.s.th)} mm，太大就用砂紙磨小；多出來的長度用斜口鉗剪掉。這個尺寸的頸很細，用 PETG、100% 填充，或改用光固化列印。`
     :nail?`金屬釘版本：上半的孔 Ø${fx(2*d.s.rA,2)} 用瞬間膠把釘子固定；下半的孔 Ø${fx(2*d.s.rB,2)} 讓它轉。Ø2 以下的孔 FDM 會印小又不圓，印好後用 Ø${fx(d.s.d)} 鑽頭（或釘子本身）通一次，下半的孔再用大 0.2 mm 的鑽頭擴一下。釘頭要 ≤ Ø${fx(d.s.dh)} × ${fx(d.s.th)} mm，太大就磨小。`
     :'間隙加在孔的直徑上。緊配軸銷先直接壓進上半的孔；壓進去會鬆，就在上半的孔裡點一小滴瞬間膠（快乾膠、三秒膠）再壓，別讓膠流到下半會轉的那段。FDM 的孔通常會印小 0.1–0.2 mm，建議先印一組試配再微調。';
   $('#gprint').textContent=p.nz===.2?'0.2 噴嘴用 0.08–0.1 mm 層高、4 圈外牆（約 0.9 mm），速度放慢。':'0.4 噴嘴用 0.2 mm 層高、4 圈外牆。';
   $('#gchk').innerHTML=c.map(x=>`<li><span class="ic ${x[0]}">${x[0]==='ok'?'✓':x[0]==='warn'?'!':'✕'}</span><span>${x[1]}</span></li>`).join('');
-  $('#gsum').textContent=scr?(d.L?`中軸：${d.s.name} × ${d.L} 螺絲，2 個列印零件。`:'中軸：中球太小，放不下螺絲。'):nail?`中軸：Ø${fx(d.s.d)} 金屬釘，剪到總長 ${fx(d.L+d.s.th)} mm（含頭），2 個列印零件。`:`中軸：Ø${fx(d.s.d)} × ${fx(d.L)} mm ${snap?'卡扣':''}軸銷（頭 Ø${fx(d.s.dh)} × ${fx(d.s.th)}${snap&&d.sn.ok?`，倒鉤高 ${fx(d.sn.hb,2)}`:''}），3 個列印零件。`;
+  $('#gsum').textContent=scr?(d.L?`中軸：${d.s.name} × ${d.L} 螺絲，2 個列印零件。`:'中軸：中球太小，放不下螺絲。'):nail?`中軸：Ø${fx(d.s.d)} ${d.s.thin?'細金屬銷（大頭針／昆蟲針）':'金屬釘'}，剪到總長 ${fx(d.L+d.s.th)} mm（含頭），2 個列印零件${d.s.thin?'，孔印好後用手鑽通':''}。`:`中軸：Ø${fx(d.s.d)} × ${fx(d.L)} mm ${snap?'卡扣':''}軸銷（頭 Ø${fx(d.s.dh)} × ${fx(d.s.th)}${snap&&d.sn.ok?`，倒鉤高 ${fx(d.sn.hb,2)}`:''}），3 個列印零件。`;
   drawSection(p,d);
   const ln=lens3(p);
   $('#glen').innerHTML=lensHtml([[ln.L,'總長（伸直，上球頂到下球底）'],[ln.C,'上下端球球心距（伸直）'],[ln.Cb,`彎到最大 ${fx(ln.bend,0)}° 時的球心距`]]);
@@ -1320,18 +1328,21 @@ function regen(){
     const reds=c.filter(x=>x[0]==='bad').map(x=>x[1]),list=`<ul>${reds.map(t=>`<li>${t}</li>`).join('')}</ul>`,tr=v=>String(+(+v).toFixed(2));
     /* tell apart: hand-set fields at fault (the full recommendation passes) / middle ball too small / anything else */
     /* a hand-picked metal pin stays a metal pin; otherwise the comparison is the automatic printed/screw choice */
-    const isN=p.type==='nail'&&!auto.type,AU=isN?Object.assign({},ALL,{type:false}):ALL;
-    const q0=recommend(p,AU),fit=checks(q0,dims(q0)).some(x=>x[0]==='bad')?ballFit(p,isN?'nail':''):null;
-    if(!fit){blk.innerHTML=`<b>這組尺寸還不能產生模型</b>${list}<p>球的尺寸沒問題，是手動改過的欄位造成的。</p><div class="gbtns"><button type="button" class="btn-main" data-reset="${isN?'keep':''}">其他欄位全部改回建議值${isN?'（保留金屬釘）':''}</button></div>`;blk.hidden=false;}
+    const MT={nail:'金屬釘',tpin:'細金屬銷'},mt=MT[p.type]&&!auto.type?p.type:'',AU=mt?Object.assign({},ALL,{type:false}):ALL;
+    const q0=recommend(p,AU),fit=checks(q0,dims(q0)).some(x=>x[0]==='bad')?ballFit(p,mt):null;
+    if(!fit){blk.innerHTML=`<b>這組尺寸還不能產生模型</b>${list}<p>球的尺寸沒問題，是手動改過的欄位造成的。</p><div class="gbtns"><button type="button" class="btn-main" data-reset="${mt?'keep':''}">其他欄位全部改回建議值${mt?`（保留${MT[mt]}）`:''}</button></div>`;blk.hidden=false;}
     else if(fit.min&&p.Dm<fit.min){
       const two=fit.good>fit.min,ft=TN[recommend(Object.assign({},p,{Dm:fit.min}),AU).type];
-      /* printed shafts don't fit: the metal pin is the way to keep a smaller middle ball */
-      const nf=isN?null:ballFit(p,'nail'),nOk=nf&&nf.min&&nf.min<fit.min,nDm=nOk?Math.max(p.Dm,nf.min):0;
-      blk.innerHTML=`<b>中球 Ø${tr(p.Dm)} 太小，${isN?'連金屬釘都裝不下':'放不下列印軸銷或螺絲'}</b>`
+      /* the shaft doesn't fit: a thinner metal one keeps the middle ball small (printed/screw → nail → thin pin).
+         Offer the first that fits this ball as it is, else the one that gets closest */
+      const alts=(mt==='tpin'?[]:mt==='nail'?['tpin']:['nail','tpin']).map(t=>({t,f:ballFit(p,t)})).filter(o=>o.f.min&&o.f.min<fit.min);
+      const alt=alts.find(o=>o.f.min<=p.Dm)||alts.sort((a,b)=>a.f.min-b.f.min)[0],aDm=alt?Math.max(p.Dm,alt.f.min):0;
+      const AD={nail:'金屬釘（Ø1–1.2 小鐵釘，瞬間膠固定在上半）',tpin:'細金屬銷（Ø0.5–0.7 大頭針或昆蟲針；孔印好後用手鑽通，頸會比較細）'};
+      blk.innerHTML=`<b>中球 Ø${tr(p.Dm)} 太小，${mt?`連${MT[mt]}都裝不下`:'放不下列印軸銷或螺絲'}</b>`
         +`<p class="why">中球半徑只有 ${tr(p.Dm/2)} mm，中軸、沉頭孔和 ${p.nz||.4} 噴嘴需要的外殼（約 ${NZ(p).shell} mm）加起來放不進去。這不是其他欄位填錯，自動建議也補不回來。</p>`
         +`<p class="why">配你的端球（上 Ø${tr(p.Dt)}、下 Ø${tr(p.Db)}），用${ft}的中球最小要 Ø${tr(fit.min)}`+(two?`；Ø${tr(fit.good)} 以上，中軸的檢查才會全部通過。`:'，這個尺寸中軸的檢查都會通過。')+`</p>`
-        +(nOk?`<p class="why">不想放大中球，可以改用金屬釘（Ø1–1.2 小鐵釘，瞬間膠固定在上半）：${nf.min<=p.Dm?`Ø${tr(p.Dm)} 就裝得下。`:`中球最小可以到 Ø${tr(nf.min)}。`}</p>`:'')
-        +`<div class="gbtns"><button type="button" class="btn-main" data-dm="${fit.good}">中球改成 Ø${tr(fit.good)}${two?'（建議）':''}</button>${two?`<button type="button" data-dm="${fit.min}">改成 Ø${tr(fit.min)}（最小，中軸偏弱）</button>`:''}${nOk?`<button type="button" data-nail="${nDm}">改用金屬釘${nDm>p.Dm?`，中球 Ø${tr(nDm)}`:''}</button>`:''}</div>`
+        +(alt?`<p class="why">不想放大中球，可以改用${AD[alt.t]}：${alt.f.min<=p.Dm?`Ø${tr(p.Dm)} 就裝得下。`:`中球最小可以到 Ø${tr(alt.f.min)}。`}</p>`:'')
+        +`<div class="gbtns"><button type="button" class="btn-main" data-dm="${fit.good}">中球改成 Ø${tr(fit.good)}${two?'（建議）':''}</button>${two?`<button type="button" data-dm="${fit.min}">改成 Ø${tr(fit.min)}（最小，中軸偏弱）</button>`:''}${alt?`<button type="button" data-alt="${alt.t}" data-adm="${aDm}">改用${MT[alt.t]}${aDm>p.Dm?`，中球 Ø${tr(aDm)}`:''}</button>`:''}</div>`
         +`<details><summary>看全部紅色項目（${reds.length}）</summary>${list}</details>`;
       blk.hidden=false;
     }else stop('改好表單裡的數字，預覽會自動更新，不用按按鈕。',reds);
@@ -1350,7 +1361,7 @@ $$('#gform .autob[data-k]').forEach(b=>{b.onclick=()=>{auto[b.dataset.k]=true;qu
 $('#grec').onclick=()=>{AK.forEach(k=>{auto[k]=true;});queue();};
 $('#gblock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.dm){F.Dm.value=b.dataset.dm;queue();}
-  else if(b.dataset.nail){F.Dm.value=b.dataset.nail;F.type.value='nail';auto.type=false;queue();}
+  else if(b.dataset.alt){F.Dm.value=b.dataset.adm;F.type.value=b.dataset.alt;auto.type=false;queue();}
   else if('reset' in b.dataset){AK.forEach(k=>{if(!(k==='type'&&b.dataset.reset==='keep'))auto[k]=true;});queue();}});
 $$('#gen .gmodes button').forEach(b=>{b.onclick=()=>{$$('#gen .gmodes button').forEach(x=>x.classList.toggle('on',x===b));if(GV)GV.mode(b.dataset.g);};});
 $('#gdl').onclick=()=>{
