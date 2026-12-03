@@ -308,8 +308,8 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
       <div class="gview">
         <div class="gfig" id="dfig"><p class="nogl" id="dnogl" hidden>這個瀏覽器無法顯示 3D 預覽，仍然可以下載 3MF。</p><div class="gblock" id="dblock" role="status" hidden></div></div>
         <div class="legend">
-          <span><i class="sw" style="background:var(--top)"></i>雙球連桿（1 個零件）</span>
-          <div class="gmodes" role="group" aria-label="預覽方式"><button data-g="asm" class="on">模型</button><button data-g="print">列印擺放</button></div>
+          <span id="dlg" style="display:contents"><span><i class="sw" style="background:var(--top)"></i>雙球連桿（1 個零件）</span></span>
+          <div class="gmodes" role="group" aria-label="預覽方式"><button data-g="asm" class="on">模型</button><button data-g="ext" id="dext" hidden>拉到最長</button><button data-g="print">列印擺放</button></div>
         </div>
         <dl class="out lens" id="dlen" aria-label="長度"></dl>
       </div>
@@ -322,22 +322,27 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
               <div class="f"><label for="d_pb">下球頭版本</label><select id="d_pb" class="pB"></select></div>
             </div><p class="hintline pinfo"></p></fieldset>
             <fieldset><legend>兩顆球</legend><div class="fgrid">
-              <div class="f"><label for="dDt">上球直徑</label><div class="u" data-u="mm"><input id="dDt" type="number" step="0.5" min="3" max="60" value="11" inputmode="decimal"></div></div>
-              <div class="f"><label for="dDb">下球直徑</label><div class="u" data-u="mm"><input id="dDb" type="number" step="0.5" min="3" max="60" value="11" inputmode="decimal"></div></div>
+              <div class="f"><label for="dDt">上球直徑</label><div class="u" data-u="mm"><input id="dDt" type="number" step="0.1" min="2.5" max="60" value="11" inputmode="decimal"></div></div>
+              <div class="f"><label for="dDb">下球直徑</label><div class="u" data-u="mm"><input id="dDb" type="number" step="0.1" min="2.5" max="60" value="11" inputmode="decimal"></div></div>
               <div class="f wide"><label for="dnz">印表機噴嘴</label><select id="dnz"><option value="0.4" selected>0.4 mm（一般）</option><option value="0.2">0.2 mm（細節，頸可以更細）</option></select></div>
             </div></fieldset>
             <fieldset><legend>頸與列印</legend><div class="fgrid">
-              <div class="f"><div class="lab"><label for="ddn">頸直徑</label><button type="button" class="autob" data-k="dn" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="ddn" type="number" step="0.1" min="1" max="40" value="6" inputmode="decimal"></div></div>
-              <div class="f"><div class="lab"><label for="dL">頸長</label><button type="button" class="autob" data-k="L" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="dL" type="number" step="0.5" min="0" max="60" value="4.5" inputmode="decimal"></div></div>
+              <div class="f wide"><label for="dadj">長度</label><select id="dadj"><option value="fixed" selected>固定長度（1 個零件）</option><option value="set">一組長度（試裝後留合適的）</option><option value="thread">可調：列印螺紋（不用金屬）</option><option value="m2">可調：M2 螺絲（剪掉頭）</option></select></div>
+              <div class="f"><div class="lab"><label for="ddn">頸直徑</label><button type="button" class="autob" data-k="dn" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="ddn" type="number" step="0.05" min="1" max="40" value="6" inputmode="decimal"></div></div>
+              <div class="f"><div class="lab"><label for="dL" id="dLl">頸長</label><button type="button" class="autob" data-k="L" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="dL" type="number" step="0.5" min="0" max="60" value="4.5" inputmode="decimal"></div></div>
+              <div class="f dset" hidden><label for="dstep">每支差</label><select id="dstep"><option value="0.25">0.25 mm</option><option value="0.5" selected>0.5 mm</option><option value="1">1 mm</option></select></div>
+              <div class="f dset" hidden><label for="dcnt">一組幾支</label><div class="u" data-u="支"><input id="dcnt" type="number" step="1" min="2" max="15" value="5" inputmode="numeric"></div></div>
+              <div class="f wide" id="dfitBox" hidden><label for="dfit">螺紋鬆緊</label><select id="dfit"><option value="loose">鬆（印表機擠出偏多、轉不動時）</option><option value="std" selected>標準</option><option value="tight">緊（印出來太鬆、會自己轉時）</option></select></div>
               <div class="f wide"><div class="lab"><label for="dflat">下球底部削平（貼列印床）</label><button type="button" class="autob" data-k="flat" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="dflat" type="number" step="0.1" min="0" max="10" value="0.5" inputmode="decimal"></div></div>
-            </div><p class="hintline">頸長從上球表面量到下球表面。頸和球的接縫有小圓角，比較不會從根部斷。</p></fieldset>
+            </div><p class="hintline">頸長從上球表面量到下球表面；可調的版本填最短的長度。頸比球粗時（角色看得到的脖子），接球處會自動收細、再用 45° 斜肩接回頸，球在球窩裡照樣能擺。可調的版本把頸分成上下兩半：下半是套管，上半的螺桿轉進去。</p></fieldset>
             <div class="row2"><button type="button" id="drec">其他欄位全部改回建議值</button><label class="mm">解析度 <select id="dN"><option value="96">標準</option><option value="160">細緻</option></select></label></div>
           </div>
         </form>
         <p class="summary" id="dsum"></p>
         <ul class="checks" id="dchk"></ul>
         <div class="dlrow"><button type="button" class="btn-main" id="ddl">下載 3MF</button><span class="hintline" id="dinfo" style="margin:0"></span></div>
-        <p class="hintline" style="margin:0">列印建議：PETG 最適合，頸比較不會斷。<span id="dprint">0.4 噴嘴用 0.2 mm 層高。</span>檔案已直立擺好，下球削平的那面貼床，下半球開樹狀支撐；頸 100% 填充。</p>
+        <p class="hintline" style="margin:0">列印建議：PETG 最適合，頸比較不會斷。<span id="dprint">0.4 噴嘴用 0.2 mm 層高。檔案已直立擺好，下球削平的那面貼床，下半球開樹狀支撐；頸 100% 填充。</span></p>
+        <p class="hintline" id="dadjh" style="margin:0" hidden></p>
         <div class="spec">
           <h3>規格</h3>
           <div class="specrow"><button type="button" class="btn-save" data-kind="2">儲存規格</button></div>
@@ -1117,12 +1122,13 @@ function checks(p,d){
   return c;
 }
 
-/* surface of revolution around +Y; profile from bottom pole to top pole */
+/* surface of revolution around +Y; profile from bottom pole to top pole. A point may carry rf(angle): the
+   radius round that ring then varies (a thread) */
 function revolve(pr,N){
   const P=[],T=[],G=[],rings=[];
   for(const q of pr){
     if(q.r<1e-9){rings.push([P.length]);P.push([0,q.y,0]);}
-    else{const ring=[];for(let j=0;j<N;j++){const f=(j+.5)/N*2*Math.PI;ring.push(P.length);P.push([q.r*Math.cos(f),q.y,q.r*Math.sin(f)]);}rings.push(ring);}
+    else{const ring=[];for(let j=0;j<N;j++){const f=(j+.5)/N*2*Math.PI,r=q.rf?q.rf(f):q.r;ring.push(P.length);P.push([r*Math.cos(f),q.y,r*Math.sin(f)]);}rings.push(ring);}
   }
   for(let i=0;i<rings.length-1;i++){
     const lo=rings[i],up=rings[i+1],tag=pr[i].tag;
@@ -1742,84 +1748,238 @@ regen();
 </script>
 
 <script>
-/* ---------- 雙球頭 (#2): two balls joined by a neck, one printed part ---------- */
+/* ---------- 雙球頭 (#2): two balls joined by a neck. One printed part, a set of lengths to try, or two parts
+   whose length can be turned (printed thread or an M2 screw) ---------- */
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const {NZ,fx,r05,store}=window.BJX;
+/* ---- double ball: geometry ---- */
 const AK=['dn','L','flat'],ALL={dn:true,L:true,flat:true};
-const F={Dt:$('#dDt'),Db:$('#dDb'),nz:$('#dnz'),dn:$('#ddn'),L:$('#dL'),flat:$('#dflat'),N:$('#dN')};
-const num=(el,def)=>{const v=parseFloat(el.value);return isFinite(v)?v:def;};
-const r1=v=>Math.round(v*10)/10;
-function dRead(){return {Dt:num(F.Dt,11),Db:num(F.Db,11),nz:+F.nz.value===.2?.2:.4,dn:num(F.dn,6),L:num(F.L,4.5),flat:num(F.flat,.5),N:+F.N.value||96};}
+const r1=v=>Math.round(v*10)/10,fl05=v=>Math.floor(v*20+1e-6)/20,tr=v=>String(+(+v).toFixed(2));
+const ADJ={fixed:'固定長度',set:'一組長度',thread:'列印螺紋可調',m2:'M2 螺絲可調'},FITS={loose:.05,std:0,tight:-.05};
+/* printed thread by nozzle: pitch, radial play, thread Ø that prints well / at all, how much the post's tip is oval */
+const TH={.2:{p:.8,c:.15,tOk:3.6,tMin:3,lobe:.08},.4:{p:1,c:.2,tOk:4.5,tMin:4,lobe:.1}};
 /* neck ≈ 0.55 × the smaller ball, raised to the nozzle's strong-neck size when the balls allow it;
    neck length 0.4 × the mean ball; a small flat under the lower ball so it stands on the bed */
 function dRecommend(p,auto){
   const z=NZ(p),dmin=Math.min(p.Dt,p.Db),q=Object.assign({},p);
   if(auto.dn)q.dn=Math.max(1,r05(Math.max(.55*dmin,Math.min(z.thin,.7*dmin))));
-  if(auto.L)q.L=Math.max(1.5,r05(.4*(p.Dt+p.Db)/2));
   if(auto.flat)q.flat=Math.max(.2,Math.min(.5,r1(.05*p.Db)));
+  if(auto.L){
+    q.L=Math.max(1.5,r05(.4*(p.Dt+p.Db)/2));
+    /* a neck thicker than the balls needs room for both throats and shoulders */
+    {const d=dDims(Object.assign({},q,{adj:'fixed'}));if(d.yN1<d.yN0+.1)q.L=Math.ceil((q.L+d.yN0-d.yN1+.1)*2-1e-6)/2;}
+    /* adjustable: the shortest neck that turns out 2 mm, when the screw fits in this neck at all */
+    if(p.adj==='thread'||p.adj==='m2'){
+      const z=NZ(p),T=TH[p.nz]||TH[.4],L0=q.L;
+      const fits=a=>a&&(a.kind==='thread'?a.t>=T.tMin-1e-9:a.wp>=z.wWarn-1e-9);
+      let L=L0;for(;L<=L0+25;L+=.5){q.L=L;const d=dDims(q);if(!fits(d.a))break;if(d.yN1>=d.yN0&&d.a.room>=d.a.cU+.3&&d.a.R>=2)break;}
+      if(L>L0+25)q.L=L0;
+    }
+  }
   return q;
 }
-/* lower ball centred at the origin, axis +Y; small fillets where the neck meets each ball.
+/* lower ball centred at the origin, axis +Y; L runs from ball surface to ball surface, small fillets where the
+   neck meets each ball. A neck more than 0.75 × a ball (the figure's own visible neck, the balls hidden in head
+   and body) first narrows to a throat 0.65 × that ball, so the ball still swings in its socket, then widens on
+   a 45° shoulder (prints without support either way up). yN0–yN1: where the neck is its full width.
    sw*: swing each way in a socket whose opening is 0.85 × the ball diameter */
 function dDims(p){
-  const rt=p.Dt/2,rb=p.Db/2,rn=p.dn/2,C=rb+p.L+rt;
-  const jb=f=>f?Math.sqrt((rb+f)**2-(rn+f)**2):Math.sqrt(Math.max(0,rb*rb-rn*rn));
-  const jt=f=>C-(f?Math.sqrt((rt+f)**2-(rn+f)**2):Math.sqrt(Math.max(0,rt*rt-rn*rn)));
-  let rf=Math.min(.8,.3*rn);
-  while(rf>.05&&jt(rf)-jb(rf)<.2)rf/=2;
-  if(rf<=.05)rf=0;
-  const sw=r=>rn<r?Math.max(0,(Math.asin(.85)-Math.asin(rn/r))*180/Math.PI):0;
-  return {rt,rb,rn,C,rf,yb:jb(rf),yt:jt(rf),len:p.Db+p.L+p.Dt-p.flat,swT:sw(rt),swB:sw(rb)};
+  const rt=p.Dt/2,rb=p.Db/2,rn=p.dn/2,C=rb+p.L+rt,z=NZ(p);
+  /* throat: 0.65 × the ball, but at least what the nozzle prints (on a tiny ball that costs some swing), at most 0.75 × */
+  const tj=D=>Math.min(fl05(.75*D),Math.max(fl05(.65*D),Math.ceil(.75*z.thin*20-1e-6)/20));
+  const thB=p.dn>.75*p.Db+1e-9,thT=p.dn>.75*p.Dt+1e-9,rjB=thB?tj(p.Db)/2:rn,rjT=thT?tj(p.Dt)/2:rn;
+  const eB=rb+Math.max(.4,.15*p.Db),eT=C-rt-Math.max(.4,.15*p.Dt),sB=eB+rn-rjB,sT=eT-(rn-rjT);
+  const jb=(f,r)=>f?Math.sqrt((rb+f)**2-(r+f)**2):Math.sqrt(Math.max(0,rb*rb-r*r));
+  const jt=(f,r)=>C-(f?Math.sqrt((rt+f)**2-(r+f)**2):Math.sqrt(Math.max(0,rt*rt-r*r)));
+  let rfB,rfT;
+  if(!thB&&!thT){let rf=Math.min(.8,.3*rn);while(rf>.05&&jt(rf,rn)-jb(rf,rn)<.2)rf/=2;if(rf<=.05)rf=0;rfB=rfT=rf;}
+  else{
+    /* each fillet ends before its throat ends, or short of the other end's shoulder */
+    const limB=thB?eB-.1:(thT?sT:jt(0,rn))-.2,limT=thT?eT+.1:(thB?sB:jb(0,rn))+.2;
+    rfB=Math.min(.8,.3*rjB);while(rfB>.05&&jb(rfB,rjB)>limB)rfB/=2;if(rfB<=.05)rfB=0;
+    rfT=Math.min(.8,.3*rjT);while(rfT>.05&&jt(rfT,rjT)<limT)rfT/=2;if(rfT<=.05)rfT=0;
+  }
+  const yb=jb(rfB,rjB),yt=jt(rfT,rjT),sw=(r,R)=>r<R?Math.max(0,(Math.asin(.85)-Math.asin(r/R))*180/Math.PI):0;
+  const d={rt,rb,rn,C,thB,thT,rjB,rjT,eB,eT,rfB,rfT,yb,yt,yN0:thB?sB:yb,yN1:thT?sT:yt,len:p.Db+p.L+p.Dt-p.flat,swT:sw(rjT,rt),swB:sw(rjB,rb)};
+  d.nar=Math.min(p.dn,2*rjB,2*rjT);
+  if((p.adj==='thread'||p.adj==='m2')&&p.dn>0&&p.L>=0&&rt>0&&rb>0){d.a=dAdj(p,d);d.len-=d.a.flatT;}
+  return d;
+}
+/* the outline (r, y): low from the lower pole up to (rn, yN0), up from (rn, yN1) to the upper pole */
+function dOutline(p,d){
+  const N=p.N,seg=a=>Math.max(4,Math.ceil(a/Math.PI*N/2)),NF=6,{rb,rt,rn,C}=d,low=[],up=[];
+  const tb=d.rfB?Math.atan2(d.rjB+d.rfB,d.yb):Math.asin(Math.min(1,d.rjB/rb)),nb=seg(Math.PI-tb);
+  for(let i=0;i<=nb;i++){const t=Math.PI-(Math.PI-tb)*i/nb;low.push({r:rb*Math.sin(t),y:rb*Math.cos(t)});}
+  if(d.rfB){const cx=d.rjB+d.rfB,a0=Math.atan2(-d.yb,-cx);for(let i=1;i<=NF;i++){const a=a0+(-Math.PI-a0)*i/NF;low.push({r:cx+d.rfB*Math.cos(a),y:d.yb+d.rfB*Math.sin(a)});}}
+  if(d.thB)low.push({r:d.rjB,y:d.eB},{r:rn,y:d.yN0});
+  if(d.thT)up.push({r:rn,y:d.yN1},{r:d.rjT,y:d.eT});
+  if(d.rfT){const cx=d.rjT+d.rfT,a2=Math.atan2(C-d.yt,-cx);for(let i=0;i<=NF;i++){const a=Math.PI+(a2-Math.PI)*i/NF;up.push({r:cx+d.rfT*Math.cos(a),y:d.yt+d.rfT*Math.sin(a)});}}
+  const t0=d.rfT?Math.atan2(d.rjT+d.rfT,d.yt-C):Math.PI-Math.asin(Math.min(1,d.rjT/rt)),nt=seg(t0);
+  for(let i=d.rfT?1:0;i<=nt;i++){const t=t0*(1-i/nt);up.push({r:rt*Math.sin(t),y:C+rt*Math.cos(t)});}
+  [low,up].forEach(L=>L.forEach(q=>{q.tag='D';if(q.r<1e-9)q.r=0;}));
+  return {low,up};
+}
+/* radius of an outline (y rising) at height y; past either end, that end's radius */
+const rAt=(L,y)=>{const n=L.length;if(y>=L[n-1].y)return L[n-1].r;if(y<=L[0].y)return L[0].r;
+  for(let i=1;i<n;i++){const a=L[i-1],b=L[i];if(y<=b.y)return b.y>a.y?a.r+(b.r-a.r)*(y-a.y)/(b.y-a.y):Math.max(a.r,b.r);}return 0;};
+/* ---- adjustable length: two printed parts. The lower half ends in a sleeve as thick as the neck with a bore
+   down its axis, the upper half in a post that turns in it; the seam sits a collar's height under where the
+   neck stops being full width, so at the shortest setting it looks like one neck and the upper half's step
+   rests on the sleeve. Bores and holes go as deep as the outline leaves a wall round them.
+   thread: a printed 90° thread (45° flanks print upright without support, flat crest and root), radial play c;
+     the post's last 1.5 turns are a touch oval, so it always drags: turning the head turns the ball in its
+     socket, not the thread. Right-handed.
+   m2: a plain post in a plain bore. An M2 screw with its head cut off is glued into the post and turns into a
+     tapped hole under the bore. Both balls get a flat: each half prints standing on its own ball ---- */
+function dAdj(p,d){
+  const z=NZ(p),T=TH[p.nz]||TH[.4],rn=d.rn,{low,up}=dOutline(p,d),cU=Math.min(.8,Math.max(.4,.15*(d.yN1-d.yN0))),ys=d.yN1-cU;
+  const flatT=Math.max(.2,Math.min(.5,r1(.05*p.Dt))),yLo=-d.rb+p.flat+.8,yHi=d.C+d.rt-flatT-.8;
+  const down=(y0,need)=>{let y=y0;while(y-.02>=yLo&&rAt(low,y-.02)>=need-1e-9)y-=.02;return y;};
+  const upw=(y0,need)=>{let y=y0;while(y+.02<=yHi&&rAt(up,y+.02)>=need-1e-9)y+=.02;return y;};
+  const a={kind:p.adj,cU,ys,flatT,room:d.yN1-d.yN0};
+  if(p.adj==='thread'){
+    const pt=T.p,h=.35*pt,c=Math.max(.05,T.c+(FITS[p.fit]||0)),w=Math.min(z.shell,Math.max(z.wWarn,rn-c-T.tOk/2));
+    const Rm=rn-w-c,rm=Rm-h,Rf=Rm+c,yf=Math.min(ys,down(ys,Rf+z.wWarn)),ytip=yf+.3,Lp=ys-ytip;
+    Object.assign(a,{pt,h,c,w,t:2*Rm,Rm,rm,Rf,yf,ytip,Lp,R:Lp-3*pt,lobe:T.lobe,root:2*rm});
+  }else{
+    const c=T.c,room=rn-.8-c,w=room>=2*z.shell?z.shell:room/2,wp=room-w,rP=.8+wp,rB=rP+c;
+    /* the bore floor goes where the screw's hole (≤ 10 mm) and the post's travel come out even: in a thick neck
+       over small balls the bore stops at the shoulder, so the hole needs neck length too */
+    const Yb=Math.min(ys,down(ys,rB+z.wWarn)),Yh=down(Yb,.8+z.wWarn);
+    const yf=Math.max(Yb,Math.min(ys,(ys+Yh+1.5)/2)),ytip=yf+.3,Lp=ys-ytip,yh=Math.max(Yh,yf-10),H=yf-yh;
+    const G=Math.min(5,upw(ys,.8+z.wWarn)-ytip);
+    Object.assign(a,{c,w,wp,rP,rB,yf,ytip,Lp,yh,H,G,Ls:G+H-.2,R:Math.min(H-2.8,Lp-1)});
+  }
+  return a;
 }
 function dChecks(p,d){
   const c=[],put=(l,t)=>c.push([l,t]),z=NZ(p),dmin=Math.min(p.Dt,p.Db);
-  if(!(p.Dt>=3&&p.Db>=3&&p.Dt<=60&&p.Db<=60))put('bad','兩顆球的直徑要在 Ø3–Ø60 mm 之間');
-  if(!(p.dn>=1&&p.dn<dmin*.9))put('bad',`頸直徑要在 Ø1 到 Ø${fx(dmin*.9)} 之間（要比兩顆球都細）`);
+  if(!(p.Dt>=2.5&&p.Db>=2.5&&p.Dt<=60&&p.Db<=60))put('bad','兩顆球的直徑要在 Ø2.5–Ø60 mm 之間');
+  if(!(p.dn>=1&&p.dn<=40))put('bad','頸直徑要在 Ø1–Ø40 mm 之間');
   else{
-    put(p.dn>=z.thin?'ok':p.dn>=z.thin*.75?'warn':'bad',p.dn>=z.thin?`頸 Ø${fx(p.dn)}，${p.nz} 噴嘴印得出夠強的頸`
-      :p.dn>=z.thin*.75?`頸 Ø${fx(p.dn)} 偏細，${p.nz} 噴嘴印出來容易斷：用 PETG、100% 填充`:`頸 Ø${fx(p.dn)} 太細，${p.nz} 噴嘴印不牢，至少要 Ø${fx(z.thin*.75)}`);
-    [['上球',p.Dt,d.swT],['下球',p.Db,d.swB]].forEach(([nm,D,sw])=>{const q=p.dn/D;
-      put(q<=.65?'ok':q<=.75?'warn':'bad',`${nm} Ø${fx(D)}：頸是球徑的 ${Math.round(q*100)}%`
+    /* the thinnest place: the neck, or a throat where a thick neck meets a ball */
+    const th=d.thB||d.thT,n=d.nar,w=th?'接球處':'頸';
+    put(n>=z.thin?'ok':n>=z.thin*.75?'warn':'bad',n>=z.thin?`${w} Ø${fx(n)}，${p.nz} 噴嘴印得出夠強的頸`
+      :n>=z.thin*.75?`${w} Ø${fx(n)} 偏細，${p.nz} 噴嘴印出來容易斷：用 PETG、100% 填充`:`${w} Ø${fx(n)} 太細，${p.nz} 噴嘴印不牢，至少要 Ø${fx(z.thin*.75)}`);
+    [['上球',p.Dt,d.swT,d.thT,d.rjT],['下球',p.Db,d.swB,d.thB,d.rjB]].forEach(([nm,D,sw,thr,rj])=>{const q=2*rj/D;
+      put(q<=.65?'ok':q<=.75?'warn':'bad',(thr?`${nm} Ø${fx(D)}：頸比球粗，接球處收成 Ø${fx(2*rj,2)}（球徑的 ${Math.round(q*100)}%），再用 45° 斜肩接到頸`:`${nm} Ø${fx(D)}：頸是球徑的 ${Math.round(q*100)}%`)
         +(q<=.65?`，配開口 0.85 倍球徑的球窩，約可擺 ±${Math.round(sw)}°`:q<=.75?`，擺動只剩約 ±${Math.round(sw)}°，球窩開口要做大`:'，球窩開口比頸還大時就夾不住這顆球'));});
   }
   if(!(p.L>=0))put('bad','頸長不能是負的');
+  else if(d.yN1<d.yN0+.1-1e-9)put('bad',`頸長至少要 ${fx(Math.ceil((p.L+d.yN0-d.yN1+.1)*10-1e-6)/10)} mm，才放得下兩端收細的接球處和斜肩`);
   else put(p.L>=.15*dmin?'ok':'warn',p.L>=.15*dmin?`頸長 ${fx(p.L)} mm，兩邊球窩擺動時邊緣不容易互撞`:`頸長 ${fx(p.L)} mm 偏短，兩邊球窩擺動時邊緣會互撞`);
+  if(p.adj==='set'){
+    if(!(p.cnt>=2&&p.cnt<=15))put('bad','一組要 2–15 支');
+    else put('ok',`一組 ${p.cnt} 支：頸長 ${tr(p.L)}、${tr(p.L+p.step)} … ${tr(p.L+(p.cnt-1)*p.step)} mm，每支差 ${tr(p.step)} mm`);
+  }
+  const a=d.a;
+  if(a){
+    const T=TH[p.nz]||TH[.4],thr=a.kind==='thread';
+    /* does the screw fit inside this neck at all (any length) */
+    if(thr&&a.t<T.tMin-1e-9)put('bad',`頸 Ø${fx(p.dn)} 太細，套管裡放不下 ${p.nz} 噴嘴印得出來的螺紋（頸至少 Ø${fx(T.tMin+2*(a.c+z.wWarn))}）：改用「一組長度」`+(p.nz===.4?'，或改用 0.2 噴嘴':''));
+    else if(!thr&&a.wp<z.wWarn-1e-9)put('bad',`頸 Ø${fx(p.dn)} 太細，放不下 M2 螺絲和套管（頸至少 Ø${fx(2*(.8+2*z.wWarn+a.c))}）：改用「一組長度」`+(p.nz===.4?'，或改用 0.2 噴嘴':''));
+    else if(d.yN1<d.yN0+.1-1e-9){}
+    else if(a.room<a.cU+.3)put('bad',`頸長至少要 ${fx(p.L+a.cU+.3-a.room)} mm，才分得成上下兩半`);
+    else{
+      const rng=()=>put(a.R>=2?'ok':a.R>=1?'warn':'bad',a.R>=1?`可調 ${fx(a.R)} mm：頸長 ${fx(p.L)} → ${fx(p.L+a.R)} mm`+(a.R<2?'，範圍偏小：加長頸長（最短的長度）就能多調一些':'，頸長（最短的長度）加多少，可調範圍就多多少')
+        :`頸長 ${fx(p.L)} mm 太短，可調不到 1 mm：頸長至少要 ${fx(Math.ceil((p.L+1-Math.max(-8,a.R))*2)/2)} mm`);
+      if(thr){
+        const tG=a.t>=T.tOk-1e-9,wG=a.w>=z.shell-1e-9,why=[tG?'':'螺紋偏細、牙不太清楚',wG?'':'套管牆偏薄'].filter(Boolean);
+        put(tG&&wG?'ok':'warn',`螺紋 Ø${fx(a.t,2)}、牙距 ${a.pt} mm，套管牆 ${fx(a.w,2)} mm`
+          +(why.length?`，${why.join('、')}：${p.nz===.4?'改用 0.2 噴嘴會好很多':tG?'用 PETG，比較不會裂':'放慢外牆速度、用 PETG'}`:''));
+        put(a.root>=.9*d.nar-1e-9?'ok':'warn',`螺紋牙底 Ø${fx(a.root,2)}`+(a.root>=.9*d.nar-1e-9?`，不比原本最細處 Ø${fx(d.nar,2)} 細，強度不會變差`
+          :`，比原本最細處 Ø${fx(d.nar,2)} 細，拉長時這裡最容易斷：用 PETG，別硬扳`));
+        rng();
+        put('ok',`螺桿尾端 1.5 圈做成微橢圓（±${a.lobe} mm），轉起來有阻力，平常轉頭時球在球窩裡轉，螺紋不會跟著跑`);
+      }else{
+        const wl=Math.min(a.w,a.wp);
+        put(wl>=z.shell-1e-9?'ok':'warn',`套管牆 ${fx(a.w,2)} mm、螺桿牆 ${fx(a.wp,2)} mm`+(wl>=z.shell-1e-9?'':`，偏薄：用 PETG`+(p.nz===.4?'，或改用 0.2 噴嘴':'')));
+        put(a.G>=3-1e-9?'ok':a.G>=2-1e-9?'warn':'bad',`螺絲黏進上半 ${fx(a.G)} mm`+(a.G>=3-1e-9?'':'，偏短，容易鬆脫：加長頸長'));
+        rng();
+        put('ok',`M2 螺絲剪掉頭，剪成 ${fx(a.Ls)} mm（約 ±0.3）`);
+      }
+    }
+  }
   if(!(p.flat>=0&&p.flat<=p.Db*.4))put('bad',`下球削平要在 0 到 ${fx(p.Db*.4)} mm 之間`);
   else if(p.flat===0)put('warn','下球沒有削平：直立列印時只靠支撐撐住，建議削 0.3–0.5 mm');
   else{const cw=2*Math.sqrt(2*d.rb*p.flat-p.flat*p.flat);
     put(p.flat<=.1*p.Db?'ok':'warn',p.flat<=.1*p.Db?`下球底部削平 ${fx(p.flat)} mm（貼床面 Ø${fx(cw)}），在球窩裡幾乎感覺不到`:`下球削平 ${fx(p.flat)} mm 偏多，球轉到那一面時會鬆`);}
   return c;
 }
-function dogMesh(p,d){
-  const N=p.N,{rt,rb,rn,C,rf,yb,yt}=d,pr=[],seg=a=>Math.max(4,Math.ceil(a/Math.PI*N/2)),NF=6;
-  const tb=rf?Math.atan2(rn+rf,yb):Math.asin(rn/rb),nb=seg(Math.PI-tb);
-  for(let i=0;i<=nb;i++){const t=Math.PI-(Math.PI-tb)*i/nb;pr.push({r:rb*Math.sin(t),y:rb*Math.cos(t)});}
-  if(rf){
-    const cx=rn+rf,a0=Math.atan2(-yb,-cx);
-    for(let i=1;i<=NF;i++){const a=a0+(-Math.PI-a0)*i/NF;pr.push({r:cx+rf*Math.cos(a),y:yb+rf*Math.sin(a)});}
-    const a2=Math.atan2(C-yt,-cx);
-    for(let i=0;i<=NF;i++){const a=Math.PI+(a2-Math.PI)*i/NF;pr.push({r:cx+rf*Math.cos(a),y:yt+rf*Math.sin(a)});}
-  }
-  const t0=rf?Math.atan2(rn+rf,yt-C):Math.PI-Math.asin(rn/rt),nt=seg(t0);
-  for(let i=rf?1:0;i<=nt;i++){const t=t0*(1-i/nt);pr.push({r:rt*Math.sin(t),y:C+rt*Math.cos(t)});}
-  pr.forEach(q=>{q.tag='D';if(q.r<1e-9)q.r=0;});
+/* ---- double ball: meshes ---- */
+/* one pitch of the thread form, 0 at the root and 1 at the crest: root .15, flank .35, crest .15, flank .35 of the
+   pitch; the depth is .35 × the pitch, so both flanks are 45° */
+const trap=u=>{u-=Math.floor(u);return u<.15?0:u<.5?(u-.15)/.35:u<.65?1:1-(u-.65)/.35;};
+/* revolve a profile, then cut a flat at each {y, keep} (keep 1: keep above, -1: keep below) and cap it */
+function revWithFlat(pr,N,cuts){
   let M=revolve(pr,N);
-  if(p.flat>0){
-    const cr=clip(M,[0,1,0],-rb+p.flat,1);
+  for(const {y,keep} of cuts){
+    const cr=clip(M,[0,1,0],y,keep);
     if(cr.loops.length!==1)throw new Error('削平輪廓數量不對');
-    const L=cr.loops[0],ci=cr.P.push([0,-rb+p.flat,0])-1;
-    for(let j=0;j<L.length;j++)cr.T.push(orient(cr.P,[ci,L[j],L[(j+1)%L.length]],[0,-1,0]));
+    const L=cr.loops[0],ci=cr.P.push([0,y,0])-1;
+    for(let j=0;j<L.length;j++){cr.T.push(orient(cr.P,[ci,L[j],L[(j+1)%L.length]],[0,-keep,0]));cr.G.push('F');}
     M=cr;
   }
   return {P:M.P,T:M.T};
 }
-function dBuild(p,d){
-  const M=dogMesh(p,d),pm=fin(M,[[1,0,0],[0,0,-1],[0,1,0]],[0,0,0]),b=bbox(pm.P);
-  const off=[90-(b[0][0]+b[1][0])/2,90-(b[0][1]+b[1][1])/2,-b[0][2]];
-  pm.P=pm.P.map(q=>[q[0]+off[0],q[1]+off[1],q[2]+off[2]]);
-  return {asm:[{k:'A',m:fin(M,[[1,0,0],[0,1,0],[0,0,1]],[0,0,0])}],print:[{k:'A',name:'double_ball',m:pm}],check:[meshCheck(pm)]};
+const ID=[[1,0,0],[0,1,0],[0,0,1]],UP=[[1,0,0],[0,0,-1],[0,1,0]],DN=[[1,0,0],[0,0,1],[0,-1,0]];
+const mv=(m,o)=>({P:m.P.map(q=>[q[0]+o[0],q[1]+o[1],q[2]+o[2]]),T:m.T});
+/* print bed: parts left to right in rows no wider than 170 mm, 5 mm apart, the whole set centred on (90, 90) */
+function layout(list){
+  const g=5,W=170,out=[];let x=0,y=0,rowH=0,X1=0,Y1=0;
+  for(const o of list){
+    const b=bbox(o.m.P),w=b[1][0]-b[0][0],h=b[1][1]-b[0][1];
+    if(x>0&&x+w>W){y+=rowH+g;x=0;rowH=0;}
+    out.push({o,off:[x-b[0][0],y-b[0][1],-b[0][2]]});
+    X1=Math.max(X1,x+w);Y1=Math.max(Y1,y+h);x+=w+g;rowH=Math.max(rowH,h);
+  }
+  return out.map(({o,off})=>({k:o.k,name:o.name,m:mv(o.m,[off[0]+90-X1/2,off[1]+90-Y1/2,off[2]])}));
 }
+function dBuild(p,d){
+  const N=p.N,{low,up}=dOutline(p,d),bot=p.flat>0?[{y:-d.rb+p.flat,keep:1}]:[];
+  if(p.adj==='fixed'||p.adj==='set'){
+    const n=p.adj==='set'?p.cnt:1,gap=Math.max(p.Dt,p.Db,p.dn)+4,asm=[],parts=[];
+    for(let i=0;i<n;i++){
+      const q=Object.assign({},p,{L:p.L+i*p.step}),dq=i?dDims(q):d,o=i?dOutline(q,dq):{low,up};
+      const M=revWithFlat(o.low.concat(o.up),N,bot);
+      asm.push({k:'A',m:mv(M,[i*gap,0,0])});
+      parts.push({k:'A',name:n>1?`double_ball_L${tr(q.L)}`:'double_ball',m:fin(M,UP,[0,0,0])});
+    }
+    const print=layout(parts);
+    return {asm,ext:asm,print,check:print.map(o=>meshCheck(o.m))};
+  }
+  const a=d.a,rn=d.rn,top=[{y:d.C+d.rt-a.flatT,keep:-1}],lp=low.slice(),upP=[];
+  lp.push({r:rn,y:a.ys,tag:'D'});
+  if(a.kind==='thread'){
+    /* bore: the post's thread grown by the play c, opening in a 45° chamfer */
+    const n=Math.max(2,Math.ceil((a.ys-a.yf)/(a.pt/16)));
+    for(let i=0;i<=n;i++){const y=a.ys-(a.ys-a.yf)*i/n;
+      lp.push({r:a.Rf,y,tag:'D',rf:f=>Math.max(a.rm+a.c+a.h*trap((y-a.ys)/a.pt+f/(2*Math.PI)),a.Rf+.15-(a.ys-y))});}
+    lp.push({r:0,y:a.yf,tag:'D'});
+    /* post: 45° lead-in at the tip; its last 1.5 turns are oval by ±lobe, fading out */
+    const m=Math.max(2,Math.ceil((a.ys-a.ytip)/(a.pt/16))),Lk=1.5*a.pt;
+    upP.push({r:0,y:a.ytip,tag:'D'});
+    for(let i=0;i<=m;i++){const y=a.ytip+(a.ys-a.ytip)*i/m,k=y<a.ytip+Lk?a.lobe*(1-(y-a.ytip)/Lk):0;
+      upP.push({r:a.rm,y,tag:'D',rf:f=>Math.min(a.rm+a.h*trap((y-a.ys)/a.pt+f/(2*Math.PI))+k*Math.cos(2*f),a.rm-.1+(y-a.ytip))});}
+  }else{
+    lp.push({r:a.rB+.15,y:a.ys},{r:a.rB,y:a.ys-.15},{r:a.rB,y:a.yf},{r:.8,y:a.yf},{r:.8,y:a.yh},{r:0,y:a.yh});
+    upP.push({r:0,y:a.ytip+a.G},{r:.8,y:a.ytip+a.G},{r:.8,y:a.ytip},{r:a.rP-.15,y:a.ytip},{r:a.rP,y:a.ytip+.15},{r:a.rP,y:a.ys});
+  }
+  upP.push({r:rn,y:a.ys},...up);
+  lp.forEach(q=>{q.tag='D';});upP.forEach(q=>{q.tag='D';});
+  const ML=revWithFlat(lp,N,bot),MU=revWithFlat(upP,N,top);
+  const scr=a.kind==='m2'?revolve([{r:0,y:a.yh+.3},{r:1,y:a.yh+.3},{r:1,y:a.ytip+a.G-.2},{r:0,y:a.ytip+a.G-.2}],Math.max(24,N/4)):null;
+  const at=s=>[{k:'B',m:ML},{k:'A',m:mv(MU,[0,s,0])}].concat(scr?[{k:'P',m:mv(scr,[0,s,0])}]:[]);
+  const print=layout([{k:'B',name:'double_ball_lower',m:fin(ML,UP,[0,0,0])},{k:'A',name:'double_ball_upper',m:fin(MU,DN,[0,0,0])}]);
+  return {asm:at(a.Lp+2),ext:at(a.R),print,check:print.map(o=>meshCheck(o.m))};
+}
+
+/* ---- double ball: page ---- */
+const F={Dt:$('#dDt'),Db:$('#dDb'),nz:$('#dnz'),dn:$('#ddn'),L:$('#dL'),flat:$('#dflat'),adj:$('#dadj'),step:$('#dstep'),cnt:$('#dcnt'),fit:$('#dfit'),N:$('#dN')};
+const num=(el,def)=>{const v=parseFloat(el.value);return isFinite(v)?v:def;};
+function dRead(){return {Dt:num(F.Dt,11),Db:num(F.Db,11),nz:+F.nz.value===.2?.2:.4,dn:num(F.dn,6),L:num(F.L,4.5),flat:num(F.flat,.5),
+  adj:ADJ[F.adj.value]?F.adj.value:'fixed',step:+F.step.value||.5,cnt:Math.round(num(F.cnt,5)),fit:F.fit.value in FITS?F.fit.value:'std',N:+F.N.value||96};}
 
 let GV=null;try{GV=initGV($('#dfig'));}catch(e){GV=null;}
 if(!GV)$('#dnogl').hidden=false;
@@ -1836,10 +1996,30 @@ function dRegen(){
   dSaveDraft();
   const d=dDims(p),c=dChecks(p,d),bad=c.some(x=>x[0]==='bad'),rall=dRecommend(p,ALL);curP=p;cur=null;
   $$('#dform .autob[data-k]').forEach(b=>{const k=b.dataset.k,man=!auto[k];b.disabled=!man;b.classList.toggle('man',man);b.textContent=man?`改回建議 ${recTxt(k,rall[k])}`:'自動建議';});
-  $('#dprint').textContent=p.nz===.2?'0.2 噴嘴用 0.08–0.1 mm 層高、4 圈外牆。':'0.4 噴嘴用 0.2 mm 層高、4 圈外牆。';
+  const adj=p.adj==='thread'||p.adj==='m2',a=adj?d.a:null,set=p.adj==='set';
+  /* length form: which fields, labels, legend and preview buttons go with it */
+  $$('#dform .dset').forEach(e=>{e.hidden=!set;});$('#dfitBox').hidden=p.adj!=='thread';
+  $('#dLl').textContent=set?'最短那支的頸長':adj?'頸長（最短）':'頸長';
+  const ext=$('#dext');ext.hidden=!adj;$('#v2 .gmodes [data-g="asm"]').textContent=adj?'分解':'模型';
+  if(!adj&&ext.classList.contains('on')){$$('#v2 .gmodes button').forEach(x=>x.classList.toggle('on',x.dataset.g==='asm'));if(GV)GV.mode('asm');}
+  const sw=(v,t)=>`<span><i class="sw" style="background:var(--${v})"></i>${t}</span>`;
+  $('#dlg').innerHTML=adj?sw('top',a&&a.kind==='m2'?'上半（螺桿，黏 M2 螺絲）':'上半（螺桿）')+sw('bot','下半（套管）')+(p.adj==='m2'?sw('mute','M2 螺絲（剪掉頭）'):'')
+    :sw('top',set?`雙球連桿 × ${p.cnt}（由短到長）`:'雙球連桿（1 個零件）');
+  const nzT=p.nz===.2?'0.2 噴嘴用 0.08–0.1 mm 層高、4 圈外牆。':'0.4 噴嘴用 0.2 mm 層高、4 圈外牆。';
+  $('#dprint').textContent=nzT+(adj?'下半直立、下球削平那面貼床；上半倒過來、上球削平那面貼床；兩顆球都開樹狀支撐，螺桿和套管不用支撐；100% 填充。'
+    :set?`${p.cnt} 支由短到長排在一起，都直立、下球削平那面貼床，下半球開樹狀支撐；頸 100% 填充。`
+    :'檔案已直立擺好，下球削平的那面貼床，下半球開樹狀支撐；頸 100% 填充。');
+  const ah=$('#dadjh'),okA=a&&isFinite(a.R)&&a.R>0;ah.hidden=!(set||okA);
+  ah.textContent=set?'印好後逐支裝上頭雕和素體試，留長度合適的那支；檔名和列印擺放都由短到長。'
+    :!okA?'':a.kind==='thread'?`調長度：把頸拔出來，捏住上下兩半互轉，從上面看逆時針變長、順時針變短，每圈 ${a.pt} mm，最多比最短長 ${fx(a.R)} mm，調好再裝回頭雕和素體。螺桿尾端微橢圓，轉起來有阻力，平常轉頭不會跟著轉；印出來太鬆，就把「螺紋鬆緊」改成「緊」，只重印上半。`
+    :`組裝：M2 螺絲剪掉頭、剪成 ${fx(a.Ls)} mm，先轉進上半螺桿尾端的孔 ${fx(a.G)} mm，點一滴瞬間膠，乾了再轉進下半套管底的孔（兩個孔都是 Ø1.6，螺絲自己攻牙）。調長度：捏住上下兩半互轉，從上面看逆時針變長，每圈 0.4 mm，最多比最短長 ${fx(a.R)} mm。`;
   $('#dchk').innerHTML=c.map(x=>`<li><span class="ic ${x[0]}">${x[0]==='ok'?'✓':x[0]==='warn'?'!':'✕'}</span><span>${x[1]}</span></li>`).join('');
-  $('#dlen').innerHTML=[[d.len,`總長（上球頂到下球底${p.flat>0?`，已扣掉底部削平 ${fx(p.flat)}`:''}）`],[d.C,'兩顆球的球心距']].map(([v,t])=>`<div><dd>${fx(v)} mm</dd><dt>${t}</dt></div>`).join('');
-  $('#dsum').textContent=`雙球連桿：上 Ø${fx(p.Dt)}、下 Ø${fx(p.Db)}，頸 Ø${fx(p.dn)} × ${fx(p.L)} mm，1 個列印零件。`;
+  const dx=set?(p.cnt-1)*p.step:okA?a.R:0,rg=v=>dx>0?`${fx(v)}–${fx(v+dx)} mm`:`${fx(v)} mm`;
+  $('#dlen').innerHTML=[[d.len,`總長（上球頂到下球底${set?'，最短到最長那支':adj?'，最短到最長':''}${p.flat>0||adj?'，已扣掉削平':''}）`],[d.C,'兩顆球的球心距']].map(([v,t])=>`<div><dd>${rg(v)}</dd><dt>${t}</dt></div>`).join('');
+  const balls=`上 Ø${fx(p.Dt)}、下 Ø${fx(p.Db)}，頸 Ø${fx(p.dn)}`;
+  $('#dsum').textContent=set?`雙球連桿一組：${balls}，頸長 ${tr(p.L)}–${tr(p.L+dx)} mm、每 ${tr(p.step)} mm 一支，共 ${p.cnt} 個列印零件。`
+    :adj?`可調雙球連桿（${p.adj==='m2'?'M2 螺絲':'列印螺紋'}）：${balls}，頸長 ${fx(p.L)}${okA?`–${fx(p.L+a.R)}`:''} mm，2 個列印零件${p.adj==='m2'?'＋1 支 M2 螺絲':''}。`
+    :`雙球連桿：${balls} × ${fx(p.L)} mm，1 個列印零件。`;
   const btn=$('#ddl'),info=$('#dinfo'),blk=$('#dblock');blk.hidden=true;
   if(bad){
     btn.disabled=true;info.textContent='有紅色項目，先修正才能下載。';if(GV)GV.set(null);
@@ -1863,7 +2043,7 @@ $('#dblock').addEventListener('click',e=>{if(e.target.closest('[data-reset]')){A
 $$('#v2 .gmodes button').forEach(b=>{b.onclick=()=>{$$('#v2 .gmodes button').forEach(x=>x.classList.toggle('on',x===b));if(GV)GV.mode(b.dataset.g);};});
 $('#ddl').onclick=()=>{
   if(!cur)return;
-  const p=curP,name=`double-ball_T${p.Dt}_B${p.Db}_n${p.dn}.3mf`,blob=make3mf(cur.print,`Double ball T${p.Dt} B${p.Db}`);
+  const p=curP,name=`double-ball_T${p.Dt}_B${p.Db}_n${p.dn}${p.adj==='fixed'?'':'_'+p.adj}.3mf`,blob=make3mf(cur.print,`Double ball T${p.Dt} B${p.Db}`);
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),5000);
   $('#dinfo').textContent=`已產生 ${name}（${fx(blob.size/1048576,1)} MB）。`;
@@ -1879,7 +2059,8 @@ function dSaveDraft(){
     $('#ddraft').firstChild.textContent='這個瀏覽器不允許暫存（例如無痕模式），重新整理會回到預設值。';
 }
 function applyVals(s){
-  Object.keys(F).forEach(k=>{const v=s.vals&&s.vals[k];if(typeof v!=='string'||v==='')return;
+  /* specs saved before the length forms existed are fixed-length */
+  Object.keys(F).forEach(k=>{let v=s.vals&&s.vals[k];if(v===undefined&&['adj','step','cnt','fit'].includes(k))v=DEF[k];if(typeof v!=='string'||v==='')return;
     if(F[k].tagName==='SELECT'&&![...F[k].options].some(o=>o.value===v))return;F[k].value=v;});
   AK.forEach(k=>{if(s.auto&&typeof s.auto[k]==='boolean')auto[k]=s.auto[k];});
 }
@@ -1890,16 +2071,21 @@ $('#dclear').onclick=()=>{
   Object.keys(F).forEach(k=>{if(k!=='nz')F[k].value=DEF[k];});AK.forEach(k=>{auto[k]=true;});loaded=Object.assign({},NOLOAD);
   if(window.BJ.refresh)window.BJ.refresh();queue();};
 const LBL={dn:'頸Ø',L:'頸長',flat:'削平'};
+/* how much longer than the shortest: the last of the set, or the turn-out of an adjustable neck */
+const rngOf=(p,d)=>p.adj==='set'?(p.cnt-1)*p.step:d.a&&d.a.R>0?d.a.R:0;
 const flush=()=>{if(raf){cancelAnimationFrame(raf);dRegen();}};
 window.BJ.pages['2']={
   get(){flush();const vals={};Object.keys(F).forEach(k=>{vals[k]=F[k].value;});return {vals,auto:Object.assign({},auto)};},
   set(s){applyVals(s);queue();},
   setBall(w,b){F[w==='T'?'Dt':'Db'].value=b.D;queue();},
-  sum(){flush();const p=curP||dRead(),L=r1(dDims(p).len);return {Dt:p.Dt,Db:p.Db,L,text:`上 Ø${p.Dt}／下 Ø${p.Db}，頸 Ø${p.dn} × ${p.L} mm，總長 ${L} mm`};},
+  sum(){flush();const p=curP||dRead(),d=dDims(p),L=r1(d.len),x=rngOf(p,d);
+    return {Dt:p.Dt,Db:p.Db,L,text:`上 Ø${p.Dt}／下 Ø${p.Db}，頸 Ø${p.dn} × ${p.L}${x?'–'+tr(r1(p.L+x)):''} mm${p.adj==='fixed'?'':`（${ADJ[p.adj]}）`}，總長 ${L}${x?'–'+tr(r1(L+x)):''} mm`};},
   bad(){flush();const p=curP||dRead();return dChecks(p,dDims(p)).filter(x=>x[0]==='bad').length;},
   row(){
     flush();const p=curP||dRead(),d=dDims(p),c=dChecks(p,d),nb=c.filter(x=>x[0]==='bad').length,nw=c.filter(x=>x[0]==='warn').length;
-    return {'上端球Ø':p.Dt,'下端球Ø':p.Db,'噴嘴':p.nz,'頸Ø':p.dn,'頸長':p.L,'底部削平':p.flat,'總長':r1(d.len),'球心距':r1(d.C),
+    const x=rngOf(p,d);
+    return {'上端球Ø':p.Dt,'下端球Ø':p.Db,'噴嘴':p.nz,'頸Ø':p.dn,'頸長':p.L,'長度形式':ADJ[p.adj]+(p.adj==='set'?`（${p.cnt} 支，每支差 ${tr(p.step)}）`:p.adj==='thread'?`（${({loose:'鬆',std:'標準',tight:'緊'})[p.fit]}）`:''),
+      '可調範圍':x?`${tr(p.L)}–${tr(r1(p.L+x))}`:'—','底部削平':p.flat,'總長':r1(d.len),'球心距':r1(d.C),
       '檢查':nb?`${nb} 個紅色、${nw} 個黃色（不能產生模型）`:nw?`可產生（${nw} 個黃色）`:'全部通過','手動欄位':AK.filter(k=>!auto[k]).map(k=>LBL[k]).join('、')||'—'};},
   loaded:()=>Object.assign({},loaded),
   setLoaded(m){loaded=Object.assign({},NOLOAD,m);dSaveDraft();}
