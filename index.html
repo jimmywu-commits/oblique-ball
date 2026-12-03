@@ -389,14 +389,14 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
 <section class="band" id="gen">
   <div class="wrap">
     <h2>設定尺寸，匯出 3MF</h2>
-    <p class="sub">只要填三顆球的直徑，斜切角、連接頸和中軸會自動算好，每一項也都能自己改。下載的 3MF 有上半、下半和軸銷三個零件，已經擺成切面朝下的列印方向，直接丟進切片軟體就能印。</p>
+    <p class="sub">只要填三顆球的直徑，斜切角、連接頸和中軸會自動算好，每一項也都能自己改。下載的 3MF 有上半、下半和軸銷三個零件（一體卡扣軸只有兩個），列印方向已經擺好，直接丟進切片軟體就能印。</p>
     <div class="gen">
       <div class="gview">
         <div class="gfig" id="gfig"><p class="nogl" id="gnogl" hidden>這個瀏覽器無法顯示 3D 預覽，仍然可以下載 3MF。</p><div class="gblock" id="gblock" role="status" hidden></div></div>
         <div class="legend">
-          <span><i class="sw" style="background:var(--top)"></i>上半（固定端）</span>
-          <span><i class="sw" style="background:var(--bot)"></i>下半（有頭端）</span>
-          <span><i class="sw" style="background:var(--mute)"></i>軸銷</span>
+          <span><i class="sw" style="background:var(--top)"></i><span id="glgA">上半（固定端）</span></span>
+          <span><i class="sw" style="background:var(--bot)"></i><span id="glgB">下半（有頭端）</span></span>
+          <span id="glgP"><i class="sw" style="background:var(--mute)"></i>軸銷</span>
           <div class="gmodes" role="group" aria-label="預覽方式"><button data-g="asm" class="on">組裝分解</button><button data-g="print">列印擺放</button></div>
         </div>
       </div>
@@ -423,11 +423,11 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
               <div class="f"><div class="lab"><label for="gLnB">下頸長</label><button type="button" class="autob" data-k="LnB" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="gLnB" type="number" step="0.5" min="0" max="40" value="3" inputmode="decimal"></div></div>
             </div><p class="hintline">頸長從中球表面量到端球表面；上頸接上半（固定端），下頸接下半（有頭端）。建議的頸在不影響端球擺動的範圍內盡量粗，並避開切面和沉頭孔。</p></fieldset>
             <fieldset><legend>中軸</legend><div class="fgrid">
-              <div class="f"><div class="lab"><label for="gty">形式</label><button type="button" class="autob" data-k="type" disabled>自動建議</button></div><select id="gty"><option value="snap" selected>列印軸銷（卡扣）</option><option value="pin">列印軸銷（緊配＋瞬間膠）</option><option value="m2">M2 內六角螺絲</option><option value="m3">M3 內六角螺絲</option><option value="nail">金屬釘（Ø1–1.2 小鐵釘）</option><option value="tpin">細金屬銷（Ø0.5–0.7 大頭針／昆蟲針）</option></select></div>
+              <div class="f"><div class="lab"><label for="gty">形式</label><button type="button" class="autob" data-k="type" disabled>自動建議</button></div><select id="gty"><option value="snap" selected>列印軸銷（卡扣）</option><option value="pin">列印軸銷（緊配＋瞬間膠）</option><option value="intT">一體卡扣軸・印在上半（不用另外裝軸）</option><option value="intB">一體卡扣軸・印在下半（不用另外裝軸）</option><option value="m2">M2 內六角螺絲</option><option value="m3">M3 內六角螺絲</option><option value="nail">金屬釘（Ø1–1.2 小鐵釘）</option><option value="tpin">細金屬銷（Ø0.5–0.7 大頭針／昆蟲針）</option></select></div>
               <div class="f"><div class="lab"><label for="gdp">軸直徑</label><button type="button" class="autob" data-k="dp" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="gdp" type="number" step="0.1" min="0.4" max="20" value="5" inputmode="decimal"></div></div>
               <div class="f"><div class="lab"><label for="gcr">轉動端孔間隙</label><button type="button" class="autob" data-k="cr" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="gcr" type="number" step="0.05" min="0" max="1" value="0.25" inputmode="decimal"></div></div>
               <div class="f"><div class="lab"><label for="gcf">固定端孔間隙</label><button type="button" class="autob" data-k="cf" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="gcf" type="number" step="0.05" min="-0.2" max="1" value="0.1" inputmode="decimal"></div></div>
-              <div class="f wide" id="gsadjBox"><div class="lab"><label for="gsadj">卡扣鬆緊（只改上半的凹槽位置）</label><button type="button" class="autob" data-k="sadj" disabled>自動建議</button></div><select id="gsadj"><option value="-0.1">鬆一級（−0.1 mm）</option><option value="0" selected>標準</option><option value="0.1">緊一級（+0.1 mm）</option></select></div>
+              <div class="f wide" id="gsadjBox"><div class="lab"><label for="gsadj">卡扣鬆緊（只改卡住倒鉤的斜面位置）</label><button type="button" class="autob" data-k="sadj" disabled>自動建議</button></div><select id="gsadj"><option value="-0.1">鬆一級（−0.1 mm）</option><option value="0" selected>標準</option><option value="0.1">緊一級（+0.1 mm）</option></select></div>
             </div><p class="hintline" id="ghint">間隙加在孔的直徑上。FDM 的孔通常會印小 0.1–0.2 mm，建議先印一組試配再微調。</p></fieldset>
             <div class="row2"><button type="button" id="grec">其他欄位全部改回建議值</button><label class="mm">解析度 <select id="gN"><option value="96">標準</option><option value="160">細緻</option></select></label></div>
           </div>
@@ -436,7 +436,7 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
         <p class="summary" id="gsum"></p>
         <ul class="checks" id="gchk"></ul>
         <div class="dlrow"><button type="button" class="btn-main" id="gdl">下載 3MF</button><span class="hintline" id="ginfo" style="margin:0"></span></div>
-        <p class="hintline" style="margin:0">列印建議：PETG 最適合（有韌性，卡扣臂不容易斷），PLA 也能印但卡扣較脆。<span id="gprint">0.4 噴嘴用 0.2 mm 層高、4 圈外牆。</span>兩半切面朝下（檔案已擺好），端球下方開樹狀支撐。卡扣軸銷平躺、削平的那面貼底（檔案已擺好），卡扣臂在水平面彎曲，不會沿層線斷，100% 填充；緊配軸銷頭朝下直立。</p>
+        <p class="hintline" style="margin:0">列印建議：PETG 最適合（有韌性，卡扣臂不容易斷），PLA 也能印但卡扣較脆。<span id="gprint">0.4 噴嘴用 0.2 mm 層高、4 圈外牆。</span><span id="gpose">兩半切面朝下（檔案已擺好），端球下方開樹狀支撐。卡扣軸銷平躺、削平的那面貼底（檔案已擺好），卡扣臂在水平面彎曲，不會沿層線斷，100% 填充；緊配軸銷頭朝下直立。</span></p>
         <div class="spec">
           <h3>規格</h3>
           <div class="specrow"><button type="button" class="btn-save" data-kind="3">儲存規格</button></div>
@@ -845,18 +845,20 @@ function alRec(p){
 /* fill the fields still on 自動 (auto[k] true) around the ones the user set: cut angle from alRec, standard
    clearances, then try shafts by tier — printed pins first (snap, glued), then M2/M3 screws — size the necks
    for each, and stop at the first tier that has a candidate with no red check, keeping the one with the
-   fewest yellow. The metal pin is never picked automatically: it is the user's choice (the too-small
-   message offers it). A hand-picked shaft type only varies its own sizes. */
+   fewest yellow. The metal pins and the integrated axle are never picked automatically: they are the user's
+   choice (the too-small message offers the metal pins). A hand-picked shaft type only varies its own sizes. */
 function recommend(p,auto){
   const Dm=p.Dm,dp0=Math.min(8,Math.max(3,r05(.25*Dm))),al=auto.al?alRec(p):p.al;
   const snap=dp=>({type:'snap',dp}),pin=dp=>({type:'pin',dp}),scr=type=>({type,dp:dp0}),nail=dp=>({type:'nail',dp}),tpin=dp=>({type:'tpin',dp});
-  const C={snap:Dm<14?[snap(4)]:[snap(Math.max(4,dp0)),snap(4)],pin:[pin(dp0),pin(3.5),pin(3),pin(2.5)],m2:[scr('m2')],m3:[scr('m3')],nail:[nail(1.2),nail(1)],tpin:[tpin(.7),tpin(.6),tpin(.5)]};
+  const ints=type=>[...new Set([Math.min(6,Math.max(4,dp0)),4,3.5])].map(dp=>({type,dp}));
+  const C={snap:Dm<14?[snap(4)]:[snap(Math.max(4,dp0)),snap(4)],pin:[pin(dp0),pin(3.5),pin(3),pin(2.5)],m2:[scr('m2')],m3:[scr('m3')],nail:[nail(1.2),nail(1)],tpin:[tpin(.7),tpin(.6),tpin(.5)],intT:ints('intT'),intB:ints('intB')};
   const tiers=!auto.type?[C[p.type]||C.pin]:[Dm<14?[...C.pin,...C.snap]:[...C.snap,...C.pin],[...C.m2,...C.m3]];
   let best=null;
   for(const tier of tiers){
     for(const o of tier){
       const q=Object.assign({},p),set=(k,v)=>{if(auto[k])q[k]=v;};
-      set('al',al);set('type',o.type);set('dp',o.dp);set('cr',.25);set('sadj',0);set('cf',q.type==='snap'?.1:0);
+      /* the integrated axle's barb rides in the turning hole, so that hole gets the tighter 0.2 mm */
+      set('al',al);set('type',o.type);set('dp',o.dp);set('cr',/^int/.test(q.type)?.2:.25);set('sadj',0);set('cf',q.type==='snap'?.1:0);
       const nr=neckRec(q);NK.forEach(k=>set(k,nr[k]));
       const c=checks(q,dims(q)),nb=c.filter(x=>x[0]==='bad').length,nw=c.filter(x=>x[0]==='warn').length;
       if(!best||nb<best.nb||(nb===best.nb&&nw<best.nw))best={q,nb,nw};
@@ -885,16 +887,22 @@ function ballFit(p,tp){
   const r={min,good:good||min};fitCache.set(key,r);return r;
 }
 
+/* shortest neck that keeps an end ball of diameter Db off the cut plane's extension (its centre sits
+   (R + neck + rb)·sin α from the plane); a ball that crosses it can't be printed cut face down */
+const lnMin=(p,Db)=>(Db/2)/Math.sin(p.al*D)-p.Dm/2-Db/2+.1;
 /* recommended necks from the ball sizes: as thick as the end ball allows without cutting its swing
    (≤ 65 % of the end ball, floored to 0.1 mm), ≥ 1.4 mm from the cut plane, and for the lower neck
    ≥ 6° clear of the counterbore. Length scales with the end ball so the socket rim clears the middle ball. */
 function neckRec(p){
-  const R=p.Dm/2,a=p.al*D,rcb=dims(Object.assign({},p,{dnT:1,dnB:1,LnT:1,LnB:1})).s.rcb;
+  const R=p.Dm/2,a=p.al*D,d1=dims(Object.assign({},p,{dnT:1,dnB:1,LnT:1,LnB:1})),rcb=d1.s.rcb;
   const wallCap=2*R*Math.sin(a-Math.asin(Math.min(1,NZ(p).wRec/R)));
   const sepCap=2*R*Math.sin(((90-p.al)-6)*D-Math.asin(Math.min(1,rcb/R)));
   const dn=(Db,cap)=>Math.max(1,Math.floor(Math.min(.65*Db,cap)*10+1e-6)/10);
-  const ln=Db=>Math.max(1.5,r05(Math.min(.3*Db,.15*p.Dm)));
-  return {dnT:dn(p.Dt,wallCap),dnB:dn(p.Db,Math.min(wallCap,sepCap)),LnT:ln(p.Dt),LnB:ln(p.Db)};
+  /* long enough that an end ball bigger than the middle ball still stays on its side of the cut plane */
+  const ln=Db=>Math.max(1.5,r05(Math.min(.3*Db,.15*p.Dm)),Math.ceil(lnMin(p,Db)*2-1e-9)/2);
+  /* the neck next to the counterbore also keeps clear of it */
+  const cT=d1.cbTop?Math.min(wallCap,sepCap):wallCap,cB=d1.cbTop?wallCap:Math.min(wallCap,sepCap);
+  return {dnT:dn(p.Dt,cT),dnB:dn(p.Db,cB),LnT:ln(p.Dt),LnB:ln(p.Db)};
 }
 
 /* snap pin: two prongs split by a slot that is vertical when the pin lies flat, so they flex in the layer plane.
@@ -909,22 +917,44 @@ function dims(p){
   /* thin metal pin: a dressmaker's straight pin or insect pin with a small flat head (≤ Ø1.5 × 0.4); the holes
      are drilled after printing, so the model only marks them */
   else if(p.type==='tpin')s={kind:'nail',thin:true,d:p.dp,rA:(p.dp+p.cf)/2,rB:(p.dp+p.cr)/2,dh:Math.max(1.5,2.2*p.dp),th:.4};
+  /* integrated snap axle: printed as part of one half (side T = upper, B = lower). It turns in a plain hole
+     through the other half, and its barb comes out on a 45° seat at the bottom of that half's counterbore.
+     No head, no blind fixed-end hole, no separate part */
+  else if(p.type==='intT'||p.type==='intB')s={kind:'int',side:p.type==='intT'?'T':'B',d:p.dp,rA:(p.dp+p.cr)/2,rB:(p.dp+p.cr)/2,dh:0,th:0};
   else{const S=SCREW[p.type];s={kind:'screw',d:S.d,rA:S.pilot/2,rB:S.clr/2,dh:S.dh,th:S.th,name:S.name};}
   s.rcb=(s.dh+.4)/2;
-  if(s.kind==='snap'){
-    const rp=s.d/2,hb=Math.min(.6,Math.max(.3,.09*s.d)),play=s.rA-rp,dc=hb-play;
+  if(s.kind==='snap'||s.kind==='int'){
+    /* the barb rides in the hole it snaps into: the fixed hole (rA) for the separate pin, the turning hole (rB) for the integrated axle */
+    const rp=s.d/2,hb=Math.min(.6,Math.max(.3,.09*s.d)),play=(s.kind==='int'?s.rB:s.rA)-rp,dc=hb-play;
     sn={rp,hb,play,dc,tc:Math.min(.25,.05*s.d),flat:Math.max(.3,.1*s.d),land:.4,w:Math.max(.8,2*dc+.3),rg:s.rA+hb+.15};
     sn.d0=rp-sn.flat;sn.lead=(hb+sn.tc)/Math.tan(30*D);
+    /* counterbore for the integrated axle: room for the free barb plus a little for tweezers */
+    if(s.kind==='int')s.rcb=rp+hb+.25;
   }
   const skin=Math.max(NZ(p).shell,.08*R);
-  const LA=Math.sqrt(Math.max(0,(R-skin)**2-(sn?sn.rg:s.rA)**2));
+  const LA=Math.sqrt(Math.max(0,(R-skin)**2-(s.kind==='snap'?sn.rg:s.rA)**2));
   const hc=Math.sqrt(Math.max(0,R*R-s.rcb**2));
-  const f=hc-s.th-.3;
+  let f=hc-s.th-.3;
   const dlT=Math.asin(Math.min(1,rnT/R)),dlB=Math.asin(Math.min(1,rnB/R));
   const wallT=R*Math.sin(a-dlT),wallB=R*Math.sin(a-dlB),neckWall=Math.min(wallT,wallB);
   let L=f+LA-.5,eng=LA-.5;
   if(s.kind==='screw'){const ok=STD.filter(x=>x<=f+LA-.5);L=ok.length?ok[ok.length-1]:0;eng=L-f;}
-  if(sn){
+  /* integrated axle, measured from the cut face: tip 0.3 mm below where the counterbore meets the ball, barb
+     behind it, 45° seat placed so the prongs stay squeezed by `del` (same spring as the separate snap pin):
+     it pulls the two cut faces together, so the joint has no axial play. The bearing is the hole up to the seat */
+  if(s.kind==='int'){
+    const xt=hc-.3,xb0=xt-sn.lead-sn.land-sn.hb,del=sn.dc/2+(p.sadj||0),ug0=xb0+sn.play+del,ug1=ug0+(s.rcb-s.rB);
+    const Ls=Math.min(1.5*s.d,xt-.5),xs=xt-Ls,cb=Math.max(0,Math.min(.4,s.rB*.3)-.1);
+    const yfTip=Math.sqrt(Math.max(0,(sn.rp-sn.tc)**2-sn.d0**2));
+    Object.assign(sn,{int:true,hcb:hc,xt,xb0,del,ug0,ug1,Ls,xs,cb,strain:Ls>0?1.5*sn.dc*(sn.rp-sn.w/2)/(Ls*Ls):1});
+    sn.why=s.d<3.5?'一體卡扣軸至少要 Ø3.5，太細的卡扣臂容易斷'
+      :!(sn.dc>=.2)?'轉動端間隙太大，倒鉤扣不住：一體卡扣的轉動端孔間隙請用 0.1–0.2 mm'
+      :!(del>0&&del<sn.dc)?'卡扣鬆緊超出可用範圍'
+      :yfTip-sn.w/2<.08?'軸太細，放不下平面和開槽'
+      :!(xs>=cb+.2&&xb0>xs+.3&&ug0>=1)?'中球太小，放不下卡扣臂和倒鉤：加大中球或縮小軸徑':'';
+    sn.ok=!sn.why;f=ug0;L=xt;eng=0;
+  }
+  if(s.kind==='snap'){
     const uTip=LA-.4;L=f+uTip;eng=uTip;
     const xt=s.th+L,xb0=xt-sn.lead-sn.land-sn.hb,uB0=xb0-s.th-f;
     const del=sn.dc/2+(p.sadj||0),ug0=uB0+del+sn.play,ug1=ug0+(sn.rg-s.rA);
@@ -939,9 +969,11 @@ function dims(p){
       :ug1>LA-.3?'凹槽太靠近孔底：加大中球或縮小軸徑':'';
     sn.why=why;sn.ok=!why;
   }
-  /* the counterbore sits on the +n side, next to the lower neck */
-  const sep=(90-p.al)-Math.asin(Math.min(1,s.rcb/R))/D-dlB/D;
-  return {R,rnT,rnB,rbT:p.Dt/2,rbB:p.Db/2,n,s,sn,skin,LA,hc,f,L,eng,wallT,wallB,neckWall,sep};
+  /* the counterbore sits on the +n side, next to the lower neck — except when the axle is printed on the lower
+     half: then the upper half has it, next to the upper neck (cbTop) */
+  const cbTop=s.kind==='int'&&s.side==='B';
+  const sep=(90-p.al)-Math.asin(Math.min(1,s.rcb/R))/D-(cbTop?dlT:dlB)/D;
+  return {R,rnT,rnB,rbT:p.Dt/2,rbB:p.Db/2,n,s,sn,skin,LA,hc,f,L,eng,wallT,wallB,neckWall,sep,cbTop};
 }
 
 function checks(p,d){
@@ -960,20 +992,29 @@ function checks(p,d){
   if(thin<z.thin)put('warn',`${tw||'頸'}只有 Ø${fx(thin)}，FDM 印出來很容易斷`+(tb<bmin?`；端球 Ø${fx(tb)} 太小，放不下 Ø${z.thin} 的頸，要更耐用就把端球加大到 Ø${bmin} 以上`:`，建議至少 Ø${z.thin}`),tb<bmin?'end':'');
   const lm=Math.min(p.LnT,p.LnB),ln=which(p.LnT,p.LnB);
   put(lm>=1?'ok':lm>=0?'warn':'bad',lm>=1?(ln?`頸長：上 ${fx(p.LnT)} mm、下 ${fx(p.LnB)} mm`:`頸長 ${fx(lm)} mm`):`${ln||'頸'}太短，端球的球窩口可能會頂到中球`);
-  const kind=d.s.kind,printed=kind==='pin'||kind==='snap',nail=kind==='nail';
+  const xT=p.LnT<lnMin(p,p.Dt)-.05,xB=p.LnB<lnMin(p,p.Db)-.05;
+  if(xT||xB){const need=[xT?`上頸至少 ${fx(Math.ceil(lnMin(p,p.Dt)*10)/10)} mm`:'',xB?`下頸至少 ${fx(Math.ceil(lnMin(p,p.Db)*10)/10)} mm`:''].filter(Boolean).join('、');
+    put('bad',`${xT&&xB?'端球':xT?'上端球':'下端球'}比中球大，會越過切面的延伸面，切面朝下沒辦法印：${need}，或加大切角、縮小端球`);}
+  const kind=d.s.kind,intg=kind==='int',printed=kind==='pin'||kind==='snap'||intg,nail=kind==='nail';
   if(printed){const q=p.dp/p.Dm;put(q<=.32&&p.dp>=3?'ok':q<=.4&&p.dp>=2.5?'warn':'bad',`軸徑是中球的 ${Math.round(q*100)}%`+(p.dp<3?'，列印軸偏細，建議改 M2 螺絲或金屬釘':q>.32?'，球殼偏薄':''));}
   const tn=nail&&d.s.thin,lo=tn?.4:.8,hi=tn?.8:2,inR=p.dp>=lo&&p.dp<=hi;
   if(nail)put(inR?'ok':'bad',inR?`${tn?'細金屬銷':'金屬釘'} Ø${fx(p.dp)}，${tn?'銷頭':'釘頭'}最大 Ø${fx(d.s.dh)} × ${fx(d.s.th)} mm`
     :tn?'細金屬銷請用 Ø0.4–0.8 mm；更粗就改用金屬釘':'金屬釘請用 Ø0.8–2 mm；更細改用細金屬銷，更粗就改用列印軸銷或螺絲');
-  put(d.sep>=5?'ok':d.sep>=2?'warn':'bad',d.sep>=2?`沉頭孔和下頸之間還有 ${Math.round(d.sep)}° 的距離`:'沉頭孔會挖到下頸：縮小軸或下頸直徑，或減少切角');
-  const fmin=printed?d.s.d:nail?2*d.s.d:3;
-  put(d.f>=fmin?'ok':d.f>=.6*fmin?'warn':'bad',`有頭端承載長度 ${fx(d.f)} mm`+(d.f<fmin?'，偏短':''));
-  if(printed)put(d.eng>=1.5*d.s.d?'ok':d.eng>=d.s.d?'warn':'bad',`固定端插入 ${fx(d.eng)} mm（${fx(d.eng/d.s.d)} 倍軸徑）`);
+  const cn=d.cbTop?'上頸':'下頸';
+  put(d.sep>=5?'ok':d.sep>=2?'warn':'bad',d.sep>=2?`沉頭孔和${cn}之間還有 ${Math.round(d.sep)}° 的距離`:`沉頭孔會挖到${cn}：縮小軸或${cn}直徑，或減少切角`);
+  /* integrated axle: no head and no fixed end, only the length it turns on before the barb seat */
+  if(intg){if(d.sn.ok)put(d.f>=d.s.d?'ok':d.f>=.6*d.s.d?'warn':'bad',`轉動段長度 ${fx(d.f)} mm`+(d.f<d.s.d?'，偏短，軸容易晃：加大中球':''));}
+  else{
+    const fmin=printed?d.s.d:nail?2*d.s.d:3;
+    put(d.f>=fmin?'ok':d.f>=.6*fmin?'warn':'bad',`有頭端承載長度 ${fx(d.f)} mm`+(d.f<fmin?'，偏短':''));
+  }
+  if(intg);
+  else if(printed)put(d.eng>=1.5*d.s.d?'ok':d.eng>=d.s.d?'warn':'bad',`固定端插入 ${fx(d.eng)} mm（${fx(d.eng/d.s.d)} 倍軸徑）`);
   else if(nail)put(d.eng>=2*d.s.d?'ok':d.eng>=1.5*d.s.d?'warn':'bad',`${tn?'銷':'釘子'}插入固定端 ${fx(d.eng)} mm（${fx(d.eng/d.s.d)} 倍${tn?'銷徑':'釘徑'}），用瞬間膠固定`);
   else put(!d.L?'bad':d.eng>=2*d.s.d?'ok':d.eng>=1.5*d.s.d?'warn':'bad',d.L?`${d.s.name} × ${d.L}，鎖入固定端 ${fx(d.eng)} mm`:'中球太小，放不下這個螺絲');
   if(d.sn){
     const sn=d.sn;
-    put(sn.ok?'ok':'bad',sn.ok?`卡扣：倒鉤高 ${fx(sn.hb,2)} mm、開槽寬 ${fx(sn.w)} mm、卡扣臂長 ${fx(sn.Ls)} mm，裝好後仍壓縮 ${fx(sn.del,2)} mm 拉緊兩半`:sn.why);
+    put(sn.ok?'ok':'bad',sn.ok?`${intg?'一體':''}卡扣：倒鉤高 ${fx(sn.hb,2)} mm、開槽寬 ${fx(sn.w)} mm、卡扣臂長 ${fx(sn.Ls)} mm，裝好後仍壓縮 ${fx(sn.del,2)} mm 拉緊兩半`:sn.why);
     if(sn.ok){const e=sn.strain*100;put(e<=2.5?'ok':e<=3.5?'warn':'bad',`卡扣臂插入時應變約 ${fx(e)}%`+(e>2.5?'，PETG 有斷裂風險：加大中球讓卡扣臂變長':'（PETG 可承受）'));}
   }
   /* below dmin no shaft fits, not even a metal pin with a steeper cut */
@@ -1031,7 +1072,12 @@ function zipper(P,T,O,In,ang,w){
 }
 function wall(P,T,A,B,o,n){const k=A.length;for(let j=0;j<k;j++){const j1=(j+1)%k;for(const t of [[A[j],B[j],B[j1]],[A[j],B[j1],A[j1]]]){const c=mul(add(add(P[t[0]],P[t[1]]),P[t[2]]),1/3),v=sub(c,o),rad=sub(v,mul(n,dot(v,n)));T.push(orient(P,t,mul(rad,-1)));}}}
 
-function half(top,p,d){
+/* one half of the middle ball with its neck and end ball. mode: 'blind' fixed-end hole (upper half of the
+   separate shafts), 'cb' through hole + flat-floored counterbore for a head (lower half), 'seat' through hole +
+   45° barb seat + counterbore (the half an integrated axle snaps into), 'axle' solid, with the integrated snap
+   axle growing out of the cut face (fr = its print pose, so the slot stands vertical on the bed) */
+function half(top,p,d,mode,fr){
+  mode=mode||(top?'blind':'cb');
   const N=p.N,R=d.R,rn=top?d.rnT:d.rnB,rb=top?d.rbT:d.rbB,BC=R+(top?p.LnT:p.LnB)+rb,thj=Math.asin(rn/R),thb=Math.asin(rn/rb);
   const nS=Math.max(10,Math.ceil((Math.PI-thj)/Math.PI*N/2)),nB=Math.max(8,Math.ceil((Math.PI-thb)/Math.PI*N/2));
   const sph=[],ball=[];
@@ -1041,32 +1087,46 @@ function half(top,p,d){
   if(top){sph[nS].tag='N';pr=sph.concat(ball);}
   else pr=ball.slice().reverse().map(q=>({r:q.r,y:-q.y,tag:'N'})).concat(sph.slice().reverse().map(q=>({r:q.r,y:-q.y,tag:'S'})));
   const M=revolve(pr,N),P=M.P,n=d.n,e1=[0,0,1],e2=cross(n,e1),k=Math.max(32,Math.round(N/2)),O=[0,0,0],s=d.s;
+  /* w: into this half along the pivot axis; face: outward normal of its cut face */
+  const w=top?mul(n,-1):n,face=mul(w,-1),at=u=>mul(w,u);
   const cr=clip(M,n,0,top?-1:1);
   if(cr.loops.length!==1)throw new Error('切面輪廓數量不對');
-  const ang0=angF(P,O,e1,e2);
+  const ang0=angF(P,O,e1,e2),L1=ccw(cr.loops[0],ang0);
   let T;
-  if(top){
+  if(mode==='blind'){
     T=cr.T;
-    const ch=Math.min(.4,s.rA*.3),L1=ccw(cr.loops[0],ang0),sn=d.sn;
+    const ch=Math.min(.4,s.rA*.3),sn=d.sn;
     const prof=[[0,s.rA+ch],[ch,s.rA]].concat(sn?[[sn.ug0,s.rA],[sn.ug1,sn.rg],[d.LA,sn.rg]]:[[d.LA,s.rA]]);
-    const rings=prof.map(q=>ringV(P,mul(n,-q[0]),e1,e2,q[1],k));
-    zipper(P,T,L1,rings[0],ang0,n);
+    const rings=prof.map(q=>ringV(P,at(q[0]),e1,e2,q[1],k));
+    zipper(P,T,L1,rings[0],ang0,face);
     for(let i=0;i<rings.length-1;i++)wall(P,T,rings[i],rings[i+1],O,n);
-    const r2=rings[rings.length-1],cb=P.push(mul(n,-d.LA))-1;
-    for(let j=0;j<k;j++)T.push(orient(P,[cb,r2[j],r2[(j+1)%k]],n));
+    const r2=rings[rings.length-1],cb=P.push(at(d.LA))-1;
+    for(let j=0;j<k;j++)T.push(orient(P,[cb,r2[j],r2[(j+1)%k]],face));
+  }else if(mode==='axle'){
+    /* the axle in its own frame: x out of the cut face, z = up on the print bed (so the slot is vertical and
+       the prongs flex sideways), y completes it; its base outline is stitched into the cut face */
+    T=cr.T;
+    const sn=d.sn,a=face,zl=fr.u,yl=cross(zl,a);
+    const b=snapBody(sn,[[0,sn.rp+sn.cb],[sn.cb,sn.rp],[sn.xs,sn.rp]],s.rB,false),o=P.length;
+    b.P.forEach(q=>P.push(add(add(mul(a,q[0]),mul(yl,q[1])),mul(zl,q[2]))));
+    b.T.forEach(t=>T.push([t[0]+o,t[1]+o,t[2]+o]));
+    zipper(P,T,L1,ccw(b.base.map(i=>i+o),ang0),ang0,face);
   }else{
-    const ap=clip({P,T:cr.T,G:cr.G},n,d.hc,-1,'S');
+    /* 'cb' / 'seat': clip the ball where the counterbore cylinder meets it, wall it down to u1, then the floor —
+       flat at f for a head, or a 45° cone from the counterbore (u1) to the hole (u0) for a barb — then the hole */
+    const seat=mode==='seat',hc=seat?d.sn.hcb:d.hc,u1=seat?d.sn.ug1:d.f,u0=seat?d.sn.ug0:d.f;
+    const ap=clip({P,T:cr.T,G:cr.G},w,hc,-1,'S');
     if(ap.loops.length!==1)throw new Error('沉頭孔輪廓數量不對');
     T=ap.T;
-    const ch=Math.min(.4,s.rB*.3),L1=ccw(cr.loops[0],ang0);
-    const L2=ccw(ap.loops[0],angF(P,mul(n,d.hc),e1,e2));
-    const L2p=L2.map(i=>P.push(add(P[i],mul(n,d.f-dot(P[i],n))))-1);
+    const ch=Math.min(.4,s.rB*.3);
+    const L2=ccw(ap.loops[0],angF(P,at(hc),e1,e2));
+    const L2p=L2.map(i=>P.push(add(P[i],mul(w,u1-dot(P[i],w))))-1);
     wall(P,T,L2,L2p,O,n);
-    const of=mul(n,d.f),rF=ringV(P,of,e1,e2,s.rB,k);
-    zipper(P,T,L2p,rF,angF(P,of,e1,e2),n);
-    const rC=ringV(P,mul(n,ch),e1,e2,s.rB,k),r0=ringV(P,O,e1,e2,s.rB+ch,k);
+    const of=at(u0),rF=ringV(P,of,e1,e2,s.rB,k);
+    zipper(P,T,L2p,rF,angF(P,of,e1,e2),w);
+    const rC=ringV(P,at(ch),e1,e2,s.rB,k),r0=ringV(P,O,e1,e2,s.rB+ch,k);
     wall(P,T,rF,rC,O,n);wall(P,T,rC,r0,O,n);
-    zipper(P,T,L1,r0,ang0,mul(n,-1));
+    zipper(P,T,L1,r0,ang0,face);
   }
   return {P,T};
 }
@@ -1076,7 +1136,15 @@ function pinMesh(d){
 }
 /* snap pin along +X (head at x=0), flat on z=-d0 for printing, slot |y|<w/2 from xs to the tip */
 function snapPin(d){
-  const s=d.s,sn=d.sn,rp=sn.rp,rh=s.dh/2,th=s.th,fc=Math.min(.3,th*.25),w2=sn.w/2,d0=sn.d0;
+  const s=d.s,sn=d.sn,rh=s.dh/2,th=s.th,fc=Math.min(.3,th*.25);
+  return snapBody(sn,[[0,rh-fc],[fc,rh],[th,rh],[th+.05,sn.rp],[sn.xs,sn.rp]],s.rA,true);
+}
+/* a snap shaft along +X: `full` lists (x, radius) stations with the whole outline (head, shank), the last one at
+   sn.xs where the slot starts; from there two prongs run to the tip, the barb arc taking radius rH (the hole it
+   snaps into) once squeezed. Flat on z = -d0, slot |y| < w/2. The first station is capped (capBase) or left
+   open as `base` for stitching into a half */
+function snapBody(sn,full,rH,capBase){
+  const rp=sn.rp,w2=sn.w/2,d0=sn.d0;
   const NF=3,NA=16,NT=4,NW=4,NM=3,P=[],T=[];
   const sec=(x,rho,c)=>{
     const pt=(y,z)=>P.push([x,y,z])-1;
@@ -1099,15 +1167,14 @@ function snapPin(d){
   };
   const loft=(A,B)=>{const k=A.length;for(let j=0;j<k;j++){const j1=(j+1)%k;T.push([A[j],A[j1],B[j1]],[A[j],B[j1],B[j]]);}};
   const cap=(ring,nx)=>{let c=[0,0,0];ring.forEach(i=>{c=add(c,P[i]);});const ci=P.push(mul(c,1/ring.length))-1;for(let j=0;j<ring.length;j++)T.push(orient(P,[ci,ring[j],ring[(j+1)%ring.length]],[nx,0,0]));};
-  const F=[sec(0,rh-fc,0),sec(fc,rh,0),sec(th,rh,0),sec(th+.05,rp,0),sec(sn.xs,rp,0)];
-  const X=[F[4],sec(sn.xb0,rp,0),sec(sn.xb0+sn.hb,s.rA,sn.dc),sec(sn.xb0+sn.hb+sn.land,s.rA,sn.dc),sec(sn.xt,rp-sn.tc,0)];
-  cap(F[0].full,-1);
+  const F=full.map(q=>sec(q[0],q[1],0)),S=F[F.length-1];
+  const X=[S,sec(sn.xb0,rp,0),sec(sn.xb0+sn.hb,rH,sn.dc),sec(sn.xb0+sn.hb+sn.land,rH,sn.dc),sec(sn.xt,rp-sn.tc,0)];
+  if(capBase)cap(F[0].full,-1);
   for(let i=0;i<F.length-1;i++)loft(F[i].full,F[i+1].full);
-  const S=F[4];
   cap([...S.s6,S.s1[0],...S.wR.slice().reverse(),...S.s3,S.s4[0],...S.wL.slice().reverse()],1);
   for(let i=0;i<X.length-1;i++){loft(X[i].R,X[i+1].R);loft(X[i].L,X[i+1].L);}
   cap(X[4].R,1);cap(X[4].L,1);
-  return {P,T};
+  return {P,T,base:F[0].full};
 }
 function fin(M,rows,off){
   const map=new Int32Array(M.P.length).fill(-1),Q=[],U=[];
@@ -1122,11 +1189,46 @@ function meshCheck(m){
   return {ok:bad===0&&vol>0,bad,vol};
 }
 function bbox(P){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const p of P)for(let i=0;i<3;i++){if(p[i]<lo[i])lo[i]=p[i];if(p[i]>hi[i])hi[i]=p[i];}return [lo,hi];}
+/* print pose of the half that carries the integrated axle. It can't lie on its cut face (the axle is there),
+   so it is tilted: the axle points up at about 45° (needs no support, the prongs bend almost in the layer
+   plane) and it is turned about the axle until the middle ball and the end ball touch the bed at the same
+   height, so both get a small flat and the neck bridges between them. a = axle direction, m = up,
+   u = the part of m across the axle (the slot is cut in the a–u plane), low = lowest point along m */
+function tiltFrame(p,d,top){
+  const a=top?d.n:mul(d.n,-1),Yd=top?[0,1,0]:[0,-1,0],R=d.R,rb=top?d.rbT:d.rbB,BC=R+(top?p.LnT:p.LnB)+rb;
+  const ya=dot(Yd,a),Yp=sub(Yd,mul(a,ya)),cA=Math.hypot(Yp[0],Yp[1],Yp[2]),yh=mul(Yp,1/cA),zh=cross(a,yh);
+  let best=null;
+  for(const b of [45,42.5,47.5,40,50,37.5,52.5,35,55,60]){
+    const B=b*D,t=((rb-R)/BC-Math.sin(B)*ya)/Math.cos(B),v=Math.abs(t)-cA;
+    if(!best||v<best.v)best={B,t,v};
+    if(v<=0)break;
+  }
+  const tc=Math.max(-1,Math.min(1,best.t/cA)),u=add(mul(yh,tc),mul(zh,Math.sqrt(Math.max(0,1-tc*tc))));
+  const m=add(mul(u,Math.cos(best.B)),mul(a,Math.sin(best.B)));
+  return {a,u,m,beta:best.B/D,low:Math.min(-R,dot(m,mul(Yd,BC))-rb)};
+}
+/* shave the tilted half flat at height h along m (one patch on the middle ball, one on the end ball) */
+function flatten(M,m,h){
+  const c=clip({P:M.P,T:M.T,G:M.T.map(()=>'')},m,h,1),T=c.T;
+  if(c.loops.length<1||c.loops.length>2)throw new Error('平貼面數量不對');
+  for(const L of c.loops){let s=[0,0,0];L.forEach(i=>{s=add(s,c.P[i]);});const ci=c.P.push(mul(s,1/L.length))-1;
+    for(let j=0;j<L.length;j++)T.push(orient(c.P,[ci,L[j],L[(j+1)%L.length]],mul(m,-1)));}
+  return {P:c.P,T};
+}
 function build(p,d){
-  const A=half(true,p,d),B=half(false,p,d),n=d.n,e1=[0,0,1],e2=cross(n,e1),I3=[[1,0,0],[0,1,0],[0,0,1]],ex=d.R*.35;
+  const n=d.n,e1=[0,0,1],e2=cross(n,e1),I3=[[1,0,0],[0,1,0],[0,0,1]],ex=d.R*.35;
+  const intg=d.s.kind==='int',top=intg&&d.s.side==='T',fr=intg?tiltFrame(p,d,top):null;
+  const A=half(true,p,d,intg?(top?'axle':'seat'):'blind',fr),B=half(false,p,d,intg?(top?'seat':'axle'):'cb',fr);
   const Za=mul(n,-1),Xa=unit(sub([0,1,0],mul(Za,dot([0,1,0],Za)))),Ya=cross(Za,Xa);
   const Zb=n,Xb=unit(sub([0,-1,0],mul(Zb,dot([0,-1,0],Zb)))),Yb=cross(Zb,Xb);
-  const out={asm:[{k:'A',m:fin(A,I3,mul(n,-ex))},{k:'B',m:fin(B,I3,mul(n,ex))}],print:[{k:'A',name:'joint_upper_fixed',m:fin(A,[Xa,Ya,Za],[0,0,0])},{k:'B',name:'joint_lower_head',m:fin(B,[Xb,Yb,Zb],[0,0,0])}]};
+  const out={asm:[{k:'A',m:fin(A,I3,mul(n,-ex))},{k:'B',m:fin(B,I3,mul(n,ex))}]};
+  if(intg){
+    const fl=Math.max(.3,Math.min(.5,.04*Math.min(p.Dm,top?p.Dt:p.Db))),Xt=unit(sub(fr.u,mul(fr.m,dot(fr.u,fr.m)))),Yt=cross(fr.m,Xt);
+    const tilt=M=>fin(flatten(M,fr.m,fr.low+fl),[Xt,Yt,fr.m],[0,0,0]);
+    out.print=[{k:'A',name:top?'joint_upper_axle':'joint_upper_socket',m:top?tilt(A):fin(A,[Xa,Ya,Za],[0,0,0])},
+      {k:'B',name:top?'joint_lower_socket':'joint_lower_axle',m:top?fin(B,[Xb,Yb,Zb],[0,0,0]):tilt(B)}];
+    out.tilt={beta:fr.beta,flat:fl};
+  }else out.print=[{k:'A',name:'joint_upper_fixed',m:fin(A,[Xa,Ya,Za],[0,0,0])},{k:'B',name:'joint_lower_head',m:fin(B,[Xb,Yb,Zb],[0,0,0])}];
   if(d.s.kind==='pin'){
     const Pm=pinMesh(d);
     out.asm.push({k:'P',m:fin(Pm,[[e1[0],-n[0],e2[0]],[e1[1],-n[1],e2[1]],[e1[2],-n[2],e2[2]]],mul(n,d.f+d.s.th+ex*2.4))});
@@ -1226,11 +1328,13 @@ function drawSection(p,d){
   let g='';
   g+=`<rect class="ft" x="${cx}" y="${cy-rnT*k}" width="${ykT*k}" height="${2*rnT*k}"/><rect class="fb" x="${cx-ykB*k}" y="${cy-rnB*k}" width="${ykB*k}" height="${2*rnB*k}"/>`;
   g+=`<circle class="ft" cx="${cx+BCt*k}" cy="${cy}" r="${d.rbT*k}"/><circle class="fb" cx="${cx-BCb*k}" cy="${cy}" r="${d.rbB*k}"/>`;
-  g+=`<text x="${cx+BCt*k}" y="${cy+d.rbT*k+20}" text-anchor="middle" class="sm">上半（固定端）</text><text x="${cx-BCb*k}" y="${cy+d.rbB*k+20}" text-anchor="middle" class="sm">下半（有頭端）</text>`;
+  const sn=d.sn,intg=s.kind==='int',top=intg&&s.side==='T';
+  const lab=intg?[`上半（${top?'一體軸':'卡扣座'}）`,`下半（${top?'卡扣座':'一體軸'}）`]:['上半（固定端）','下半（有頭端）'];
+  g+=`<text x="${cx+BCt*k}" y="${cy+d.rbT*k+20}" text-anchor="middle" class="sm">${lab[0]}</text><text x="${cx-BCb*k}" y="${cy+d.rbB*k+20}" text-anchor="middle" class="sm">${lab[1]}</text>`;
   g+=`<g class="loc" transform="translate(${cx} ${cy}) rotate(${th}) scale(${k})">`;
   g+=`<path class="ft" d="M0 ${-R}A${R} ${R} 0 0 0 0 ${R}Z"/><path class="fb" d="M0 ${-R}A${R} ${R} 0 0 1 0 ${R}Z"/>`;
+  if(intg){drawInt(p,d,{g,box,svg,k,cx,cy,dS,dT,Tp,R,rnT,rnB,top});return;}
   g+=`<clipPath id="sclip"><circle r="${R}"/></clipPath><g clip-path="url(#sclip)">`;
-  const sn=d.sn;
   g+=sn?`<path class="hole" d="M0 ${s.rA}H${-sn.ug0}L${-sn.ug1} ${sn.rg}H${-d.LA}V${-sn.rg}H${-sn.ug1}L${-sn.ug0} ${-s.rA}H0Z"/>`:`<rect class="hole" x="${-d.LA}" y="${-s.rA}" width="${d.LA}" height="${2*s.rA}"/>`;
   g+=`<rect class="hole" x="0" y="${-s.rB}" width="${Math.max(0,d.f)}" height="${2*s.rB}"/><rect class="hole" x="${d.f}" y="${-s.rcb}" width="${R-d.f+1}" height="${2*s.rcb}"/>`;
   g+=`</g>`;
@@ -1273,6 +1377,46 @@ function drawSection(p,d){
   ];
   $('#scall').innerHTML=items.map((t,i)=>`<li><span class="n">${i+1}</span><span><b>${t[0]}</b>　${t[1]}<small>${t[2]}</small></span></li>`).join('');
 }
+/* the same section for the integrated axle. Local x runs along +n (into the lower half), so sg flips the
+   axle and the seat hole to whichever side the axle points */
+function drawInt(p,d,o){
+  const {box,svg,k,cx,cy,dS,dT,Tp,R,rnT,rnB,top}=o,s=d.s,sn=d.sn,sg=top?1:-1,X=u=>sg*u;
+  let g=o.g;
+  const Xn=top?'上半':'下半',Yn=top?'下半':'上半',cn=d.cbTop?'上頸':'下頸',rB=s.rB,rcb=s.rcb;
+  g+=`<clipPath id="sclip"><circle r="${R}"/></clipPath><g clip-path="url(#sclip)">`;
+  if(sn.ok)g+=`<path class="hole" d="M0 ${rB}H${X(sn.ug0)}L${X(sn.ug1)} ${rcb}H${X(R+1)}V${-rcb}H${X(sn.ug1)}L${X(sn.ug0)} ${-rB}H0Z"/>`;
+  g+=`</g>`;
+  if(sn.ok){
+    const rp=sn.rp,rc=rp+sn.hb-sn.del;
+    const pr=[[0,rp+sn.cb],[sn.cb,rp],[sn.xb0,rp],[sn.xb0+sn.hb,rc],[sn.xb0+sn.hb+sn.land,rc],[sn.xt,rp-sn.tc]];
+    const pts=pr.map(q=>[X(q[0]),q[1]]).concat(pr.slice().reverse().map(q=>[X(q[0]),-q[1]]));
+    g+=`<path class="pinf" d="M${pts.map(q=>q[0].toFixed(3)+' '+q[1].toFixed(3)).join('L')}Z"/>`;
+    g+=`<path class="slot" d="M${X(sn.xs)} ${sn.w/2}H${X(sn.xt)}M${X(sn.xs)} ${-sn.w/2}H${X(sn.xt)}"/>`;
+  }
+  g+=`<line class="cutl" x1="0" y1="${-R-1.2}" x2="0" y2="${R+1.2}"/><line class="axl" x1="${-R-2}" y1="0" x2="${R+2}" y2="0"/>`;
+  const ty=-(rcb+1.4),tk=.6,ug0=Math.max(0,sn.ug0);
+  g+=`<path class="dim" d="M0 ${ty}H${X(ug0)}M0 ${ty-tk}V${ty+tk}M${X(ug0)} ${ty-tk}V${ty+tk}"/>`;
+  g+=`</g>`;
+  const mk=(i,pt)=>`<g class="mk"><circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="11"/><text x="${pt[0].toFixed(1)}" y="${pt[1].toFixed(1)}">${i}</text></g>`;
+  const off=(pt,v,px)=>[pt[0]+v[0]*px,pt[1]+v[1]*px],nT=[-dT[0],-dT[1]],out=[dS[0]*sg,dS[1]*sg];
+  const sw=d.wallT<=d.wallB?1:-1,rn=sw>0?rnT:rnB,yj=Math.sqrt(Math.max(0,R*R-rn*rn));
+  const wallPt=[cx+sw*yj*k,cy+sw*rn*k],wr=Math.hypot(yj,rn)||1;
+  g+=mk(1,Tp(X(sn.xt*.55),0));
+  g+=mk(2,off(Tp(X(ug0/2),ty),nT,15));
+  g+=mk(3,off(Tp(X((sn.ug0+sn.ug1)/2),(rB+rcb)/2),dT,15));
+  g+=mk(4,off(Tp(X(R),0),out,16));
+  g+=mk(5,[wallPt[0]+sw*yj/wr*16,wallPt[1]+sw*rn/wr*16]);
+  svg.innerHTML=g;
+  const e=sn.strain*100;
+  const items=[
+    ['一體卡扣軸',sn.ok?`Ø${fx(s.d)}，從${Xn}的切面伸出 ${fx(sn.xt)} mm`:sn.why,sn.ok?`跟${Xn}一起印，不用另外裝；尾端開槽 ${fx(sn.w)} × ${fx(sn.Ls)} mm、倒鉤高 ${fx(sn.hb,2)} mm，卡扣臂插入時應變約 ${fx(e)}%`:'先修正上面的紅色項目'],
+    ['轉動段',`${fx(ug0)} mm`,`${Yn}的孔 Ø${fx(2*rB,2)}（軸 Ø${fx(s.d)} ＋ 間隙 ${fx(p.cr,2)}），軸在這一段轉`],
+    ['倒鉤座',`45° 斜面，Ø${fx(2*rB,2)} 擴到 Ø${fx(2*rcb,2)}`,`倒鉤壓在斜面上時卡扣臂仍壓縮 ${fx(sn.del,2)} mm，一直把兩半的切面拉緊，所以不會鬆`],
+    ['沉頭孔',`Ø${fx(2*rcb,2)}，在${Yn}靠${cn}那側`,`卡扣尖端比球面低 0.3 mm；要拆時用鑷子從這裡捏住兩片卡扣臂往回推`],
+    ['頸部到切面最薄',d.neckWall>0?`${fx(d.neckWall)} mm`:'被切面切到',p.dnT===p.dnB?`切角 ${p.al}°、上下頸都是 Ø${fx(p.dnT)}`:`切角 ${p.al}°；上頸 Ø${fx(p.dnT)} 離切面 ${d.wallT>0?fx(d.wallT)+' mm':'—（被切到）'}，下頸 Ø${fx(p.dnB)} 離切面 ${d.wallB>0?fx(d.wallB)+' mm':'—（被切到）'}`]
+  ];
+  $('#scall').innerHTML=items.map((t,i)=>`<li><span class="n">${i+1}</span><span><b>${t[0]}</b>　${t[1]}<small>${t[2]}</small></span></li>`).join('');
+}
 
 /* lengths along the limb: each end ball sits on an arm from the middle ball's centre (R + neck + end radius);
    straight the arms are opposite, at the largest bend (180° − 2α) they are 2α apart */
@@ -1294,27 +1438,34 @@ if(!GV)$('#gnogl').hidden=false;
 let cur=null,curP=null,raf=0;
 /* fields follow recommend() until the user changes one; 改回建議 hands it back */
 const auto={};AK.forEach(k=>{auto[k]=true;});
-const TN={snap:'卡扣軸銷',pin:'緊配軸銷',m2:'M2 螺絲',m3:'M3 螺絲',nail:'金屬釘',tpin:'細金屬銷'};
+const TN={snap:'卡扣軸銷',pin:'緊配軸銷',m2:'M2 螺絲',m3:'M3 螺絲',nail:'金屬釘',tpin:'細金屬銷',intT:'一體卡扣軸（印在上半）',intB:'一體卡扣軸（印在下半）'};
 const recTxt=(k,v)=>k==='type'?TN[v]:k==='sadj'?(v>0?'緊一級':v<0?'鬆一級':'標準'):k==='al'?`${v}°`:k==='dp'||k==='dnT'||k==='dnB'?`Ø${fx(v)}`:k==='cr'||k==='cf'?fx(v,2):fx(v);
 function regen(){
   raf=0;const p=read(),r=recommend(p,auto);
   AK.forEach(k=>{if(auto[k]){p[k]=r[k];F[k].value=r[k];}});
   saveDraft();
   const d=dims(p),c=checks(p,d),bad=c.some(x=>x[0]==='bad');
-  const scr=d.s.kind==='screw',snap=d.s.kind==='snap',nail=d.s.kind==='nail';
-  [F.dp,F.cr,F.cf].forEach(el=>{el.disabled=scr;});
-  $('#gsadjBox').hidden=!snap;
+  const scr=d.s.kind==='screw',snap=d.s.kind==='snap',nail=d.s.kind==='nail',intg=d.s.kind==='int',itop=intg&&d.s.side==='T';
+  const Xn=itop?'上半':'下半',Yn=itop?'下半':'上半';
+  [F.dp,F.cr].forEach(el=>{el.disabled=scr;});F.cf.disabled=scr||intg;
+  $('#gsadjBox').hidden=!(snap||intg);
+  $('#glgA').textContent=intg?`上半（${itop?'一體軸':'卡扣座'}）`:'上半（固定端）';
+  $('#glgB').textContent=intg?`下半（${itop?'卡扣座':'一體軸'}）`:'下半（有頭端）';
+  $('#glgP').hidden=!(d.s.kind==='pin'||snap);
+  $('#gpose').textContent=intg?`${Yn}切面朝下（檔案已擺好），端球下方開樹狀支撐。有軸的${Xn}斜著擺（檔案已擺好）：軸朝上約 45°、中球和端球底部各削平一點貼在平台上，不用支撐；軸和卡扣臂用 100% 填充。`
+    :'兩半切面朝下（檔案已擺好），端球下方開樹狀支撐。卡扣軸銷平躺、削平的那面貼底（檔案已擺好），卡扣臂在水平面彎曲，不會沿層線斷，100% 填充；緊配軸銷頭朝下直立。';
   /* a manual field shows what the recommendation would be if it were handed back */
   $$('#gform .autob[data-k]').forEach(b=>{const k=b.dataset.k,man=!auto[k];b.hidden=F[k].disabled;b.disabled=!man;b.classList.toggle('man',man);
     b.textContent=man?`改回建議 ${recTxt(k,recommend(p,Object.assign({},auto,{[k]:true}))[k])}`:'自動建議';});
   $('#ghint').textContent=scr?`螺絲版本孔徑固定：下半過孔 Ø${fx(2*d.s.rB)}、上半鎖入孔 Ø${fx(2*d.s.rA)}（直接自攻進塑膠），沉頭孔 Ø${fx(2*d.s.rcb)}。`
     :snap?'間隙加在孔的直徑上。卡扣版本固定端用 +0.1 mm 滑配，靠倒鉤卡住，不用膠。太鬆或太緊先調「卡扣鬆緊」，只要重印上半。'
+    :intg?`一體卡扣軸直接跟${Xn}印成一體，沒有另外的軸，所以不會因為軸在孔裡晃而鬆。${Yn}有通孔，軸對準孔壓到「喀」一聲：倒鉤從另一側的沉頭孔冒出來，卡在 45° 斜面上，一直把兩半的切面拉緊。轉動端間隙預設 0.2 mm（比分開的軸緊），想要更緊、能停在任何角度，可以試 0.15。太鬆或太緊先調「卡扣鬆緊」，只要重印${Yn}。要拆：用鑷子從沉頭孔捏住兩片卡扣臂往回推。`
     :nail&&d.s.thin?`細金屬銷版本：Ø1 以下的孔 FDM 印不出來，檔案裡的孔只用來定位。印好後用手鑽（pin vise）通孔：上半用 Ø${fx(d.s.d)} 鑽頭，銷要緊；下半用大 0.1–0.2 mm 的鑽頭，讓它轉。銷從下半的沉頭孔穿進去，在上半的孔裡點一小滴瞬間膠，別讓膠流到下半。銷頭要 ≤ Ø${fx(d.s.dh)} × ${fx(d.s.th)} mm，太大就用砂紙磨小；多出來的長度用斜口鉗剪掉。這個尺寸的頸很細，用 PETG、100% 填充，或改用光固化列印。`
     :nail?`金屬釘版本：上半的孔 Ø${fx(2*d.s.rA,2)} 用瞬間膠把釘子固定；下半的孔 Ø${fx(2*d.s.rB,2)} 讓它轉。Ø2 以下的孔 FDM 會印小又不圓，印好後用 Ø${fx(d.s.d)} 鑽頭（或釘子本身）通一次，下半的孔再用大 0.2 mm 的鑽頭擴一下。釘頭要 ≤ Ø${fx(d.s.dh)} × ${fx(d.s.th)} mm，太大就磨小。`
     :'間隙加在孔的直徑上。緊配軸銷先直接壓進上半的孔；壓進去會鬆，就在上半的孔裡點一小滴瞬間膠（快乾膠、三秒膠）再壓，別讓膠流到下半會轉的那段。FDM 的孔通常會印小 0.1–0.2 mm，建議先印一組試配再微調。';
   $('#gprint').textContent=p.nz===.2?'0.2 噴嘴用 0.08–0.1 mm 層高、4 圈外牆（約 0.9 mm），速度放慢。':'0.4 噴嘴用 0.2 mm 層高、4 圈外牆。';
   $('#gchk').innerHTML=c.map(x=>`<li><span class="ic ${x[0]}">${x[0]==='ok'?'✓':x[0]==='warn'?'!':'✕'}</span><span>${x[1]}</span></li>`).join('');
-  $('#gsum').textContent=scr?(d.L?`中軸：${d.s.name} × ${d.L} 螺絲，2 個列印零件。`:'中軸：中球太小，放不下螺絲。'):nail?`中軸：Ø${fx(d.s.d)} ${d.s.thin?'細金屬銷（大頭針／昆蟲針）':'金屬釘'}，剪到總長 ${fx(d.L+d.s.th)} mm（含頭），2 個列印零件${d.s.thin?'，孔印好後用手鑽通':''}。`:`中軸：Ø${fx(d.s.d)} × ${fx(d.L)} mm ${snap?'卡扣':''}軸銷（頭 Ø${fx(d.s.dh)} × ${fx(d.s.th)}${snap&&d.sn.ok?`，倒鉤高 ${fx(d.sn.hb,2)}`:''}），3 個列印零件。`;
+  $('#gsum').textContent=scr?(d.L?`中軸：${d.s.name} × ${d.L} 螺絲，2 個列印零件。`:'中軸：中球太小，放不下螺絲。'):intg?`中軸：Ø${fx(d.s.d)} 一體卡扣軸，跟${Xn}印成一體（從切面伸出 ${fx(d.L)} mm${d.sn.ok?`，倒鉤高 ${fx(d.sn.hb,2)}`:''}），2 個列印零件，不用另外裝軸。`:nail?`中軸：Ø${fx(d.s.d)} ${d.s.thin?'細金屬銷（大頭針／昆蟲針）':'金屬釘'}，剪到總長 ${fx(d.L+d.s.th)} mm（含頭），2 個列印零件${d.s.thin?'，孔印好後用手鑽通':''}。`:`中軸：Ø${fx(d.s.d)} × ${fx(d.L)} mm ${snap?'卡扣':''}軸銷（頭 Ø${fx(d.s.dh)} × ${fx(d.s.th)}${snap&&d.sn.ok?`，倒鉤高 ${fx(d.sn.hb,2)}`:''}），3 個列印零件。`;
   drawSection(p,d);
   const ln=lens3(p);
   $('#glen').innerHTML=lensHtml([[ln.L,'總長（伸直，上球頂到下球底）'],[ln.C,'上下端球球心距（伸直）'],[ln.Cb,`彎到最大 ${fx(ln.bend,0)}° 時的球心距`]]);
@@ -1328,7 +1479,7 @@ function regen(){
     const reds=c.filter(x=>x[0]==='bad').map(x=>x[1]),list=`<ul>${reds.map(t=>`<li>${t}</li>`).join('')}</ul>`,tr=v=>String(+(+v).toFixed(2));
     /* tell apart: hand-set fields at fault (the full recommendation passes) / middle ball too small / anything else */
     /* a hand-picked metal pin stays a metal pin; otherwise the comparison is the automatic printed/screw choice */
-    const MT={nail:'金屬釘',tpin:'細金屬銷'},mt=MT[p.type]&&!auto.type?p.type:'',AU=mt?Object.assign({},ALL,{type:false}):ALL;
+    const MT={nail:'金屬釘',tpin:'細金屬銷',intT:'一體卡扣軸',intB:'一體卡扣軸'},mt=MT[p.type]&&!auto.type?p.type:'',AU=mt?Object.assign({},ALL,{type:false}):ALL;
     const q0=recommend(p,AU),fit=checks(q0,dims(q0)).some(x=>x[0]==='bad')?ballFit(p,mt):null;
     if(!fit){blk.innerHTML=`<b>這組尺寸還不能產生模型</b>${list}<p>球的尺寸沒問題，是手動改過的欄位造成的。</p><div class="gbtns"><button type="button" class="btn-main" data-reset="${mt?'keep':''}">其他欄位全部改回建議值${mt?`（保留${MT[mt]}）`:''}</button></div>`;blk.hidden=false;}
     else if(fit.min&&p.Dm<fit.min){
@@ -1432,9 +1583,9 @@ BJ.pages['3']={
   bad(){flush();const p=curP||read();return checks(p,dims(p)).filter(x=>x[0]==='bad').length;},
   row(){
     flush();const p=curP||read(),d=dims(p),c=checks(p,d),nb=c.filter(x=>x[0]==='bad').length,nw=c.filter(x=>x[0]==='warn').length;
-    const scr=d.s.kind==='screw',snap=d.s.kind==='snap',man=AK.filter(k=>!auto[k]&&!(scr&&(k==='dp'||k==='cr'||k==='cf'))).map(k=>LBL[k]),ln=lens3(p);
+    const scr=d.s.kind==='screw',intg=d.s.kind==='int',snap=d.s.kind==='snap'||intg,man=AK.filter(k=>!auto[k]&&!(scr&&(k==='dp'||k==='cr'||k==='cf'))&&!(intg&&k==='cf')).map(k=>LBL[k]),ln=lens3(p);
     return {'上端球Ø':p.Dt,'中球Ø':p.Dm,'下端球Ø':p.Db,'噴嘴':p.nz,'總長':+fx(ln.L),'球心距':+fx(ln.C),'最大彎曲時球心距':+fx(ln.Cb),
-      '切角α':p.al,'最大彎曲°':180-2*p.al,'中軸':TN[p.type],'軸Ø':scr?d.s.name:p.dp,'轉動端間隙':scr?'':p.cr,'固定端間隙':scr?'':p.cf,
+      '切角α':p.al,'最大彎曲°':180-2*p.al,'中軸':TN[p.type],'軸Ø':scr?d.s.name:p.dp,'轉動端間隙':scr?'':p.cr,'固定端間隙':scr||intg?'':p.cf,
       '卡扣鬆緊':snap?(p.sadj>0?'緊一級':p.sadj<0?'鬆一級':'標準'):'','上頸Ø':p.dnT,'上頸長':p.LnT,'下頸Ø':p.dnB,'下頸長':p.LnB,
       '中軸尺寸':$('#gsum').textContent.replace(/^中軸：/,''),'檢查':nb?`${nb} 個紅色、${nw} 個黃色（不能產生模型）`:nw?`可產生（${nw} 個黃色）`:'全部通過',
       '手動欄位':man.join('、')||'—'};},
