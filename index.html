@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>球關節規格</title>
-<script>/* pick the view before first paint: index.html = 所有尺寸, #2 = 雙球頭, #3 = 轉軸球頭 */document.documentElement.dataset.v=location.hash==='#2'?'2':location.hash==='#3'?'3':'1';</script>
+<script>/* pick the view before first paint: index.html = 所有尺寸, #2 = 雙球頭, #3 = 轉軸球頭, #4 = U 夾關節 */document.documentElement.dataset.v=/^#[234]$/.test(location.hash)?location.hash.slice(1):'1';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -113,7 +113,20 @@ legend{font-weight:700;font-size:15px;padding:0 6px}
 .stat.ok{color:var(--ok)}.stat.bad{color:var(--bad)}.stat.warn{color:var(--warn)}
 /* app shell: three views on one page */
 .view{display:none}
-[data-v="1"] #v1,[data-v="2"] #v2,[data-v="3"] #v3{display:block}
+[data-v="1"] #v1,[data-v="2"] #v2,[data-v="3"] #v3,[data-v="4"] #v4{display:block}
+/* shaft evaluation on 轉軸球頭 */
+.sev{border:1px solid var(--line);border-radius:6px;padding:10px 14px 14px;display:grid;gap:8px}
+.sev h3{font-size:15px;margin:0}
+.sev .checks li{grid-template-columns:20px minmax(0,1fr) auto;padding:6px 0;border-top:1px solid var(--line)}
+.sev .checks li:first-child{border-top:0}
+.sev .checks li.cur b{color:var(--top)}
+.sev small{display:block;font-size:12.5px;line-height:1.45;color:var(--mute)}
+.sev small.bad{color:var(--bad)}.sev small.warn{color:var(--warn)}.sev small.ok{color:var(--ok)}
+.sev em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--ok);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:1px}
+.sev li button{min-height:34px;font-size:13px;padding:0 10px;align-self:center}
+.sev li button.dim{color:var(--mute)}
+.sev .evc{font-size:12.5px;color:var(--mute);align-self:center;white-space:nowrap}
+.ic.uc{background:var(--bot)}
 .appbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:8px max(5vw,16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bg)}
 .appbar .brand{font-weight:900;font-size:16px;margin-right:auto}
 .appbar nav{display:flex;gap:4px;flex-wrap:wrap}
@@ -245,7 +258,7 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
 
 <header class="appbar">
   <span class="brand">球關節規格</span>
-  <nav aria-label="頁面"><a href="./" data-v="1">所有尺寸</a><a href="#2" data-v="2">雙球頭</a><a href="#3" data-v="3">轉軸球頭</a></nav>
+  <nav aria-label="頁面"><a href="./" data-v="1">所有尺寸</a><a href="#2" data-v="2">雙球頭</a><a href="#3" data-v="3">轉軸球頭</a><a href="#4" data-v="4">U 夾關節</a></nav>
 </header>
 
 <!-- 所有尺寸 (index.html) -->
@@ -256,12 +269,12 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
     <p class="sub">存過的規格都在這裡：存在你的 Google 試算表，這個瀏覽器也留一份。點一筆會打開對應的頁面，帶入所有數字。</p>
     <div class="ltools">
       <input id="lq" type="search" placeholder="搜尋名稱或球頭版本" aria-label="搜尋規格" autocomplete="off">
-      <select id="lk" aria-label="類型"><option value="">全部類型</option><option value="2">雙球頭</option><option value="3">轉軸球頭</option></select>
+      <select id="lk" aria-label="類型"><option value="">全部類型</option><option value="2">雙球頭</option><option value="3">轉軸球頭</option><option value="4">U 夾關節</option></select>
       <button type="button" id="lsync">從試算表更新</button>
     </div>
     <p class="stat" id="lstat" role="status"></p>
     <div class="scroll"><table class="stack slist"><thead><tr><th>名稱</th><th>類型</th><th>上球頭</th><th>下球頭</th><th>尺寸</th><th>總長</th><th>建立時間</th><th aria-label="刪除"></th></tr></thead><tbody id="lbody"></tbody></table></div>
-    <p class="empty" id="lempty" hidden>還沒有規格。到<a href="#2">雙球頭</a>或<a href="#3">轉軸球頭</a>調好尺寸，按「儲存規格」就會出現在這裡。</p>
+    <p class="empty" id="lempty" hidden>還沒有規格。到<a href="#2">雙球頭</a>、<a href="#3">轉軸球頭</a>或<a href="#4">U 夾關節</a>調好尺寸，按「儲存規格」就會出現在這裡。</p>
     <div class="spec sheetcfg">
       <details id="gsheet"><summary>試算表設定（第一次用時做一次）</summary>
         <ol>
@@ -330,6 +343,78 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
           <div class="specrow"><button type="button" class="btn-save" data-kind="2">儲存規格</button></div>
           <p class="stat saveinfo" role="status" hidden></p>
           <p class="stat" id="ddraft">修改會自動暫存在這個瀏覽器，重新整理也不會不見。<button type="button" class="autob man" id="dclear">清空，回到預設</button></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- U 夾關節 (#4) -->
+<main id="v4" class="view">
+<header class="band head">
+  <div class="wrap">
+    <h1>U 夾關節：中球 Ø4 也做得出來</h1>
+    <p class="lede">把中間的球切成三片：上半帶兩片外片（U 夾），下半帶夾在中間的中片，一根金屬銷穿過三片。不用斜切、也沒有沉頭孔，中球可以比轉軸球頭小很多。關節只在一個平面裡彎，前後兩個方向都能彎；扭轉交給兩端的球頭。</p>
+  </div>
+</header>
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="gen">
+      <div class="gview">
+        <div class="gfig" id="cfig"><p class="nogl" id="cnogl" hidden>這個瀏覽器無法顯示 3D 預覽，仍然可以下載 3MF。</p><div class="gblock" id="cblock" role="status" hidden></div></div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--top)"></i>上半（U 夾）</span>
+          <span><i class="sw" style="background:var(--bot)"></i>下半（中片）</span>
+          <span><i class="sw" style="background:var(--mute)"></i>金屬銷</span>
+          <div class="gmodes" role="group" aria-label="預覽方式"><button data-g="asm" class="on">組裝</button><button data-g="bend">彎到最大</button><button data-g="print">列印擺放</button></div>
+        </div>
+      </div>
+      <div class="gside">
+        <form id="cform" autocomplete="off" onsubmit="return false">
+          <div style="display:grid;gap:14px">
+            <p class="stat" id="cfrom" hidden></p>
+            <fieldset class="pick" data-kind="4"><legend>從已存規格帶入</legend><div class="fgrid">
+              <div class="f wide"><label for="c_ps">整組規格</label><select id="c_ps" class="ps"></select></div>
+              <div class="f"><label for="c_pt">上球頭版本</label><select id="c_pt" class="pT"></select></div>
+              <div class="f"><label for="c_pb">下球頭版本</label><select id="c_pb" class="pB"></select></div>
+            </div><p class="hintline pinfo"></p></fieldset>
+            <fieldset><legend>三顆球</legend><div class="fgrid">
+              <div class="f"><label for="cDk">中球直徑</label><div class="u" data-u="mm"><input id="cDk" type="number" step="0.5" min="2.5" max="40" value="4" inputmode="decimal"></div></div>
+              <div class="f"><div class="lab"><label for="cW">關節寬度（沿銷）</label><button type="button" class="autob" data-k="W" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="cW" type="number" step="0.5" min="2" max="40" value="4" inputmode="decimal"></div></div>
+              <div class="f"><label for="cDt">上端球直徑</label><div class="u" data-u="mm"><input id="cDt" type="number" step="0.5" min="2" max="60" value="5" inputmode="decimal"></div></div>
+              <div class="f"><label for="cDb">下端球直徑</label><div class="u" data-u="mm"><input id="cDb" type="number" step="0.5" min="2" max="60" value="5" inputmode="decimal"></div></div>
+              <div class="f wide"><label for="cnz">印表機噴嘴</label><select id="cnz"><option value="0.4" selected>0.4 mm（一般）</option><option value="0.2">0.2 mm（細節，夾片可以更薄）</option></select></div>
+            </div></fieldset>
+            <fieldset><legend>夾片與銷</legend><div class="fgrid">
+              <div class="f"><div class="lab"><label for="cti">中片厚度</label><button type="button" class="autob" data-k="ti" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="cti" type="number" step="0.1" min="0.4" max="20" value="1.4" inputmode="decimal"></div></div>
+              <div class="f"><div class="lab"><label for="cgz">片間隙（每邊）</label><button type="button" class="autob" data-k="gz" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="cgz" type="number" step="0.05" min="0" max="0.5" value="0.1" inputmode="decimal"></div></div>
+              <div class="f wide"><div class="lab"><label for="cdp">金屬銷直徑</label><button type="button" class="autob" data-k="dp" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="cdp" type="number" step="0.1" min="0.4" max="2.5" value="0.8" inputmode="decimal"></div></div>
+            </div><p class="hintline" id="chint"></p></fieldset>
+            <fieldset><legend>連接頸</legend><div class="fgrid">
+              <div class="f"><div class="lab"><label for="cdnT">上頸直徑</label><button type="button" class="autob" data-k="dnT" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="cdnT" type="number" step="0.1" min="1" max="40" value="3.2" inputmode="decimal"></div></div>
+              <div class="f"><div class="lab"><label for="cLnT">上頸長</label><button type="button" class="autob" data-k="LnT" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="cLnT" type="number" step="0.5" min="0" max="40" value="1.5" inputmode="decimal"></div></div>
+              <div class="f"><div class="lab"><label for="cdnB">下頸直徑</label><button type="button" class="autob" data-k="dnB" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="cdnB" type="number" step="0.1" min="1" max="40" value="3.2" inputmode="decimal"></div></div>
+              <div class="f"><div class="lab"><label for="cLnB">下頸長</label><button type="button" class="autob" data-k="LnB" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="cLnB" type="number" step="0.5" min="0" max="40" value="1.5" inputmode="decimal"></div></div>
+            </div><p class="hintline">上頸從 U 夾上方的收口量到上端球表面；下頸從中片下方的扁平段收口量到下端球表面。頸和球的接縫有小圓角。</p></fieldset>
+            <fieldset><legend>頸內金屬芯</legend><div class="fgrid">
+              <div class="f"><div class="lab"><label for="cco">加芯的頸</label><button type="button" class="autob" data-k="co" disabled>自動建議</button></div><select id="cco"><option value="0" selected>不加</option><option value="T">只加上頸</option><option value="B">只加下頸</option><option value="TB">上下都加</option></select></div>
+              <div class="f"><div class="lab"><label for="cdc">芯直徑</label><button type="button" class="autob" data-k="dc" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="cdc" type="number" step="0.1" min="0.3" max="2" value="0.8" inputmode="decimal"></div></div>
+            </div><p class="hintline" id="ccore"></p></fieldset>
+            <div class="row2"><button type="button" id="crec">其他欄位全部改回建議值</button><label class="mm">解析度 <select id="cN"><option value="96">標準</option><option value="160">細緻</option></select></label></div>
+          </div>
+        </form>
+        <dl class="out lens" id="clen" aria-label="長度"></dl>
+        <p class="summary" id="csum"></p>
+        <ul class="checks" id="cchk"></ul>
+        <div class="dlrow"><button type="button" class="btn-main" id="cdl">下載 3MF</button><span class="hintline" id="cinfo" style="margin:0"></span></div>
+        <p class="hintline" style="margin:0">列印建議：PETG 最適合，夾片和頸比較不會斷。<span id="cprint">0.4 噴嘴用 0.2 mm 層高。</span>兩個零件都直立、端球削平的那面貼床（檔案已擺好），只有端球下方要開樹狀支撐；U 夾的兩片外片和中片朝上長，不用支撐。夾片和頸用 100% 填充。</p>
+        <p class="hintline" id="cpin" style="margin:0"></p>
+        <div class="spec">
+          <h3>規格</h3>
+          <div class="specrow"><button type="button" class="btn-save" data-kind="4">儲存規格</button></div>
+          <p class="stat saveinfo" role="status" hidden></p>
+          <p class="stat" id="cdraft">修改會自動暫存在這個瀏覽器，重新整理也不會不見。<button type="button" class="autob man" id="cclear">清空，回到預設</button></p>
         </div>
       </div>
     </div>
@@ -429,6 +514,7 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
               <div class="f"><div class="lab"><label for="gcf">固定端孔間隙</label><button type="button" class="autob" data-k="cf" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="gcf" type="number" step="0.05" min="-0.2" max="1" value="0.1" inputmode="decimal"></div></div>
               <div class="f wide" id="gsadjBox"><div class="lab"><label for="gsadj">卡扣鬆緊（只改卡住倒鉤的斜面位置）</label><button type="button" class="autob" data-k="sadj" disabled>自動建議</button></div><select id="gsadj"><option value="-0.1">鬆一級（−0.1 mm）</option><option value="0" selected>標準</option><option value="0.1">緊一級（+0.1 mm）</option></select></div>
             </div><p class="hintline" id="ghint">間隙加在孔的直徑上。FDM 的孔通常會印小 0.1–0.2 mm，建議先印一組試配再微調。</p></fieldset>
+            <section class="sev" aria-labelledby="gevt"><h3 id="gevt">中軸評估</h3><p class="stat" id="gevh">計算中…</p><ul class="checks" id="gevl"></ul></section>
             <div class="row2"><button type="button" id="grec">其他欄位全部改回建議值</button><label class="mm">解析度 <select id="gN"><option value="96">標準</option><option value="160">細緻</option></select></label></div>
           </div>
         </form>
@@ -843,33 +929,39 @@ function alRec(p){
   return 45;
 }
 /* fill the fields still on 自動 (auto[k] true) around the ones the user set: cut angle from alRec, standard
-   clearances, then try shafts by tier — printed pins first (snap, glued), then M2/M3 screws — size the necks
-   for each, and stop at the first tier that has a candidate with no red check, keeping the one with the
-   fewest yellow. The metal pins and the integrated axle are never picked automatically: they are the user's
-   choice (the too-small message offers the metal pins). A hand-picked shaft type only varies its own sizes. */
-function recommend(p,auto){
+   clearances, then try every shaft, sizing the necks for each. The shaft follows the middle ball: the
+   integrated axle (two parts, no wobble) while it fits, then the separate snap pin, the glued pin, M2/M3
+   screws, the metal nail and last the thin metal pin. It takes the first of those whose checks all pass
+   (yellow checks set by the end balls alone don't count, no shaft can fix them); when none passes, the one
+   with the fewest red, then fewest yellow checks. A hand-picked shaft type only varies its own sizes.
+   classic = the old choice among printed pins and screws only (the reference table keeps it). */
+const PICK=['int','snap','pin','scr','nail','tpin'];
+function recommend(p,auto,classic){
   const Dm=p.Dm,dp0=Math.min(8,Math.max(3,r05(.25*Dm))),al=auto.al?alRec(p):p.al;
   const snap=dp=>({type:'snap',dp}),pin=dp=>({type:'pin',dp}),scr=type=>({type,dp:dp0}),nail=dp=>({type:'nail',dp}),tpin=dp=>({type:'tpin',dp});
   const ints=type=>[...new Set([Math.min(6,Math.max(4,dp0)),4,3.5])].map(dp=>({type,dp}));
   const C={snap:Dm<14?[snap(4)]:[snap(Math.max(4,dp0)),snap(4)],pin:[pin(dp0),pin(3.5),pin(3),pin(2.5)],m2:[scr('m2')],m3:[scr('m3')],nail:[nail(1.2),nail(1)],tpin:[tpin(.7),tpin(.6),tpin(.5)],intT:ints('intT'),intB:ints('intB')};
-  const tiers=!auto.type?[C[p.type]||C.pin]:[Dm<14?[...C.pin,...C.snap]:[...C.snap,...C.pin],[...C.m2,...C.m3]];
+  C.int=[...C.intT,...C.intB];C.scr=[...C.m2,...C.m3];
+  const free=auto.type&&!classic,tiers=!auto.type?[C[p.type]||C.pin]:classic?[Dm<14?[...C.pin,...C.snap]:[...C.snap,...C.pin],C.scr]:PICK.map(k=>C[k]);
+  const less=(a,b)=>{for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]<b[i];return false;};
   let best=null;
-  for(const tier of tiers){
-    for(const o of tier){
+  for(let ti=0;ti<tiers.length;ti++){
+    for(const o of tiers[ti]){
       const q=Object.assign({},p),set=(k,v)=>{if(auto[k])q[k]=v;};
       /* the integrated axle's barb rides in the turning hole, so that hole gets the tighter 0.2 mm */
       set('al',al);set('type',o.type);set('dp',o.dp);set('cr',/^int/.test(q.type)?.2:.25);set('sadj',0);set('cf',q.type==='snap'?.1:0);
       const nr=neckRec(q);NK.forEach(k=>set(k,nr[k]));
-      const c=checks(q,dims(q)),nb=c.filter(x=>x[0]==='bad').length,nw=c.filter(x=>x[0]==='warn').length;
-      if(!best||nb<best.nb||(nb===best.nb&&nw<best.nw))best={q,nb,nw};
+      const c=checks(q,dims(q)),nb=c.filter(x=>x[0]==='bad').length,nw=c.filter(x=>x[0]==='warn').length,nx=c.filter(x=>x[0]==='warn'&&x[2]!=='end').length;
+      const key=free?[nb,nx,ti,nw]:[nb,nw];
+      if(!best||less(key,best.key))best={q,key,nb};
     }
-    if(best.nb===0)break;
+    if(classic&&best.nb===0)break;
   }
   return best.q;
 }
 const ALL={};AK.forEach(k=>{ALL[k]=true;});
 /* reference set for a middle ball alone (end balls 0.55 × middle), used by the table */
-function rec(Dm){const Dt=r05(.55*Dm);return recommend({Dm,Dt,Db:Dt,N:96},ALL);}
+function rec(Dm){const Dt=r05(.55*Dm);return recommend({Dm,Dt,Db:Dt,N:96},ALL,true);}
 /* when even the full recommendation fails, the middle ball itself is too small: find, for these end balls,
    the smallest middle ball with no red check (min) and the smallest whose remaining yellow checks all come
    from the end balls (good). 0 = not found up to Ø80. tp fixes the shaft type (e.g. 'nail'). */
@@ -1018,7 +1110,7 @@ function checks(p,d){
     if(sn.ok){const e=sn.strain*100;put(e<=2.5?'ok':e<=3.5?'warn':'bad',`卡扣臂插入時應變約 ${fx(e)}%`+(e>2.5?'，PETG 有斷裂風險：加大中球讓卡扣臂變長':'（PETG 可承受）'));}
   }
   /* below dmin no shaft fits, not even a metal pin with a steeper cut */
-  if(!(p.Dm>=z.dmin)||!(p.al>=10&&p.al<=50))put('bad',`${(p.nz||.4)} 噴嘴的中球至少要 Ø${z.dmin} mm（再小就放不下任何中軸），切角要在 10°–50° 之間`);
+  if(!(p.Dm>=z.dmin)||!(p.al>=10&&p.al<=50))put('bad',`${(p.nz||.4)} 噴嘴的中球至少要 Ø${z.dmin} mm（再小就放不下任何中軸，請改用「U 夾關節」頁），切角要在 10°–50° 之間`);
   return c;
 }
 
@@ -1444,6 +1536,7 @@ function regen(){
   raf=0;const p=read(),r=recommend(p,auto);
   AK.forEach(k=>{if(auto[k]){p[k]=r[k];F[k].value=r[k];}});
   saveDraft();
+  clearTimeout(evT);evT=setTimeout(()=>evalShafts(p),150);
   const d=dims(p),c=checks(p,d),bad=c.some(x=>x[0]==='bad');
   const scr=d.s.kind==='screw',snap=d.s.kind==='snap',nail=d.s.kind==='nail',intg=d.s.kind==='int',itop=intg&&d.s.side==='T';
   const Xn=itop?'上半':'下半',Yn=itop?'下半':'上半';
@@ -1489,11 +1582,14 @@ function regen(){
       const alts=(mt==='tpin'?[]:mt==='nail'?['tpin']:['nail','tpin']).map(t=>({t,f:ballFit(p,t)})).filter(o=>o.f.min&&o.f.min<fit.min);
       const alt=alts.find(o=>o.f.min<=p.Dm)||alts.sort((a,b)=>a.f.min-b.f.min)[0],aDm=alt?Math.max(p.Dm,alt.f.min):0;
       const AD={nail:'金屬釘（Ø1–1.2 小鐵釘，瞬間膠固定在上半）',tpin:'細金屬銷（Ø0.5–0.7 大頭針或昆蟲針；孔印好後用手鑽通，頸會比較細）'};
-      blk.innerHTML=`<b>中球 Ø${tr(p.Dm)} 太小，${mt?`連${MT[mt]}都裝不下`:'放不下列印軸銷或螺絲'}</b>`
+      /* nothing on this page keeps this ball size: the U-clevis page does (three plates on a metal pin, no oblique cut) */
+      const uc=!alt||alt.f.min>p.Dm;
+      blk.innerHTML=`<b>中球 Ø${tr(p.Dm)} 太小，${mt?`連${MT[mt]}都裝不下`:'這一頁的中軸都裝不下'}</b>`
         +`<p class="why">中球半徑只有 ${tr(p.Dm/2)} mm，中軸、沉頭孔和 ${p.nz||.4} 噴嘴需要的外殼（約 ${NZ(p).shell} mm）加起來放不進去。這不是其他欄位填錯，自動建議也補不回來。</p>`
         +`<p class="why">配你的端球（上 Ø${tr(p.Dt)}、下 Ø${tr(p.Db)}），用${ft}的中球最小要 Ø${tr(fit.min)}`+(two?`；Ø${tr(fit.good)} 以上，中軸的檢查才會全部通過。`:'，這個尺寸中軸的檢查都會通過。')+`</p>`
         +(alt?`<p class="why">不想放大中球，可以改用${AD[alt.t]}：${alt.f.min<=p.Dm?`Ø${tr(p.Dm)} 就裝得下。`:`中球最小可以到 Ø${tr(alt.f.min)}。`}</p>`:'')
-        +`<div class="gbtns"><button type="button" class="btn-main" data-dm="${fit.good}">中球改成 Ø${tr(fit.good)}${two?'（建議）':''}</button>${two?`<button type="button" data-dm="${fit.min}">改成 Ø${tr(fit.min)}（最小，中軸偏弱）</button>`:''}${alt?`<button type="button" data-alt="${alt.t}" data-adm="${aDm}">改用${MT[alt.t]}${aDm>p.Dm?`，中球 Ø${tr(aDm)}`:''}</button>`:''}</div>`
+        +(uc?`<p class="why">要保留中球 Ø${tr(p.Dm)}：改用「U 夾關節」。中間的球切成三片，上半是兩片外片、下半是夾在中間的中片，一根金屬銷穿過三片，前後都能彎；不用斜切和沉頭孔，所以中球可以做到 Ø4 左右。</p>`:'')
+        +`<div class="gbtns"><button type="button" class="btn-main" data-dm="${fit.good}">中球改成 Ø${tr(fit.good)}${two?'（建議）':''}</button>${two?`<button type="button" data-dm="${fit.min}">改成 Ø${tr(fit.min)}（最小，中軸偏弱）</button>`:''}${alt?`<button type="button" data-alt="${alt.t}" data-adm="${aDm}">改用${MT[alt.t]}${aDm>p.Dm?`，中球 Ø${tr(aDm)}`:''}</button>`:''}${uc?`<button type="button" data-clevis>改用 U 夾關節（中球 Ø${tr(p.Dm)}）</button>`:''}</div>`
         +`<details><summary>看全部紅色項目（${reds.length}）</summary>${list}</details>`;
       blk.hidden=false;
     }else stop('改好表單裡的數字，預覽會自動更新，不用按按鈕。',reds);
@@ -1513,7 +1609,45 @@ $('#grec').onclick=()=>{AK.forEach(k=>{auto[k]=true;});queue();};
 $('#gblock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.dm){F.Dm.value=b.dataset.dm;queue();}
   else if(b.dataset.alt){F.Dm.value=b.dataset.adm;F.type.value=b.dataset.alt;auto.type=false;queue();}
+  else if('clevis' in b.dataset)toClevis();
   else if('reset' in b.dataset){AK.forEach(k=>{if(!(k==='type'&&b.dataset.reset==='keep'))auto[k]=true;});queue();}});
+/* hand the three balls and the nozzle to the U-clevis page */
+function toClevis(){const p=curP||read(),pg=window.BJ.pages['4'];if(pg)pg.from({Dk:p.Dm,Dt:p.Dt,Db:p.Db,nz:p.nz});location.hash='#4';}
+
+/* ---- shaft evaluation: each shaft at the sizes on the form, and the smallest middle ball it takes with these
+   end balls. Runs a moment after the last edit (the smallest-ball search is the slow part) ---- */
+const EV=[['int','一體卡扣軸','2 個零件，軸跟一半印成一體，不會晃'],['snap','列印軸銷（卡扣）','3 個零件，不用膠'],['pin','列印軸銷（緊配＋瞬間膠）','3 個零件'],
+  ['m2','M2 內六角螺絲','鎖緊程度可以調'],['m3','M3 內六角螺絲','鎖緊程度可以調'],['nail','金屬釘 Ø1–1.2','瞬間膠固定在上半'],['tpin','細金屬銷 Ø0.5–0.7','大頭針／昆蟲針，孔要手鑽']];
+let evT=0;
+function evalShafts(p){
+  evT=0;
+  const au=Object.assign({},auto,{type:false,dp:true,cr:true,cf:true,sadj:true}),pick=recommend(p,Object.assign({},auto,{type:true})).type,tr=v=>String(+(+v).toFixed(2));
+  const cur=p.type,inf=Infinity;
+  const rows=EV.map(([k,nm,note])=>{
+    const types=k==='int'?['intT','intB']:[k];
+    let b=null;
+    for(const t of types){const q=recommend(Object.assign({},p,{type:t}),au),c=checks(q,dims(q)),nb=c.filter(x=>x[0]==='bad').length,nx=c.filter(x=>x[0]==='warn'&&x[2]!=='end').length;
+      if(!b||nb<b.nb||(nb===b.nb&&nx<b.nx))b={t,c,nb,nx};}
+    const fs=types.map(t=>ballFit(p,t)),fmin=Math.min(...fs.map(f=>f.min||inf)),fgood=Math.min(...fs.map(f=>f.good||inf));
+    const lv=b.nb?'bad':b.nx?'warn':'ok',first=b.c.find(x=>x[0]===(b.nb?'bad':'warn')&&(b.nb||x[2]!=='end'));
+    const st=b.nb?`不行：${first[1]}`:b.nx?`可以用，${b.nx} 個黃色：${first[1]}`:'這個尺寸全部通過';
+    const fit=fmin===inf?'這組端球用不了':`中球 Ø${tr(fmin)} 起可用`+(fgood>fmin&&fgood<inf?`，Ø${tr(fgood)} 起全部通過`:'');
+    const on=types.includes(cur),rec=types.includes(pick);
+    return `<li${on?' class="cur"':''}><span class="ic ${lv}">${lv==='ok'?'✓':lv==='warn'?'!':'✕'}</span><span><b>${nm}</b>${rec?'<em>建議</em>':''}<small>${note} · ${fit}</small><small class="${lv}">${st}</small></span>`
+      +(on?'<span class="evc">使用中</span>':`<button type="button" data-ev="${rec?pick:b.t}"${b.nb?' class="dim"':''}>改用</button>`)+`</li>`;
+  });
+  rows.push(`<li><span class="ic uc">U</span><span><b>U 夾關節</b><small>另一頁 · 中球切成三片夾一根金屬銷，Ø4 左右也做得出來，前後都能彎</small></span><button type="button" data-clevis>打開</button></li>`);
+  $('#gevh').textContent=`${p.nz||.4} 噴嘴、端球 Ø${tr(p.Dt)}／Ø${tr(p.Db)}、中球 Ø${tr(p.Dm)}：${auto.type?`中軸跟著中球自動選，目前是${TN[pick]}`:`自動建議是${TN[pick]}`}。改中球大小時這張表會跟著更新。`;
+  $('#gevl').innerHTML=rows.join('');
+}
+$('#gevl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if('clevis' in b.dataset){toClevis();return;}
+  const t=b.dataset.ev;if(!t)return;
+  /* the table rated each shaft with its own sizes and clearances: switch those back to 自動 too */
+  const p=curP||read(),pick=recommend(p,Object.assign({},auto,{type:true})).type;
+  ['dp','cr','cf','sadj'].forEach(k=>{auto[k]=true;});
+  if(t===pick)auto.type=true;else{auto.type=false;F.type.value=t;}
+  queue();});
 $$('#gen .gmodes button').forEach(b=>{b.onclick=()=>{$$('#gen .gmodes button').forEach(x=>x.classList.toggle('on',x===b));if(GV)GV.mode(b.dataset.g);};});
 $('#gdl').onclick=()=>{
   if(!cur)return;
@@ -1569,7 +1703,12 @@ const BJ=window.BJ=window.BJ||{pages:{}};
 const flush=()=>{if(raf){cancelAnimationFrame(raf);regen();}};
 BJ.pages['3']={
   get(){flush();const vals={};Object.keys(F).forEach(k=>{vals[k]=F[k].value;});return {vals,auto:Object.assign({},auto)};},
-  set(s){applyVals(s);queue();},
+  /* a saved spec keeps the shaft it was saved with: if 自動 would now pick another one, the saved one is kept
+     as a hand-picked shaft (the 改回建議 button offers the new pick) */
+  set(s){applyVals(s);
+    const t=s.vals&&s.vals.type;
+    if(auto.type&&TN[t]&&recommend(read(),auto).type!==t){auto.type=false;F.type.value=t;}
+    queue();},
   /* a ball head from any saved spec: its diameter, plus its neck when it came from a 轉軸球頭 spec */
   setBall(w,b){
     const kD=w==='T'?'Dt':'Db',kd=w==='T'?'dnT':'dnB',kL=w==='T'?'LnT':'LnB';
@@ -1767,22 +1906,429 @@ dRegen();
 </script>
 
 <script>
+/* ---------- U 夾關節 (#4): the middle ball cut into three plates on a metal pin ----------
+   Pin along z through the origin. The upper part (fork, 上半) runs along +y: an end ball, a neck, a loft out
+   to the yoke and two outer plates. The lower part (tongue, 下半) runs along −y: the middle plate, a flat stem,
+   a loft into a round neck and an end ball. It bends in the x–y plane, the same amount either way. */
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const {NZ,fx,r05,store}=window.BJX;
+/* ---- U clevis: geometry ---- */
+const D=Math.PI/180,r1=v=>Math.round(v*10)/10,fl1=v=>Math.floor(v*10+1e-6)/10;
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const UAK=['W','ti','gz','dp','dnT','LnT','dnB','LnB','co','dc'],UALL={};UAK.forEach(k=>{UALL[k]=true;});
+/* GR: gap between the middle plate's rim and the yoke above it; CT: the middle plate's hole is drilled this much over the pin */
+const GR=.3,CT=.15;
+/* metal core in a neck (co: '0' none, 'T' upper, 'B' lower, 'TB' both): a blind hole of the core's diameter up the
+   neck's axis from the end ball's flat. cwOf: the wall it needs round it, [fine, still printable], by nozzle */
+const CORES=[1.5,1.2,1,.8,.6,.5,.4],cwOf=nz=>nz===.2?[.3,.2]:[.5,.35],up05=v=>Math.ceil(v*20-1e-6)/20;
+/* every length along the limb. Fork: yoke under-side at ys = R + GR, as wide as half the ball (b0) so the
+   middle plate's stem clears it far round; the loft from the yoke to the neck stays within 45° because the
+   fork prints end ball down. Tongue: a flat stem as wide as its neck (at most half the ball), meeting the
+   round plate on 45° shoulders, then a loft into the round neck */
+function cGeo(p){
+  const z=NZ(p),R=p.Dk/2,w2=p.W/2,zs=p.ti/2+p.gz,tp=w2-zs,rnT=p.dnT/2,rnB=p.dnB/2,rbT=p.Dt/2,rbB=p.Db/2;
+  const ys=R+GR,b0=.5*R,hy=Math.max(.6,Math.min(1.2,.3*R)),hlT=Math.max(.4,Math.hypot(b0,w2)-rnT);
+  const yn0=ys+hy+hlT,yT=yn0+p.LnT+rbT;
+  const a=Math.min(rnB,.5*R),ty0=a<R/Math.SQRT2?Math.SQRT2*R-a:Math.sqrt(R*R-a*a),yt1=Math.max(R+Math.max(.5,.4*R),ty0+.2);
+  const hlB=Math.max(.4,rnB-p.ti/2,Math.hypot(a,p.ti/2)-rnB),yl1=yt1+hlB,yB=yl1+p.LnB+rbB;
+  const co=String(p.co||'0'),cT=co.includes('T'),cB=co.includes('B'),rc=p.dc/2,cw=cwOf(p.nz)[0],t2=p.ti/2,rhT=(p.dp+CT)/2;
+  /* a cored ball is cut flat a little wider (rim at least 0.6 mm round the hole) so it still sits firmly on the bed */
+  const flat=(De,on)=>{const rb=De/2,f=Math.max(.2,Math.min(.5,r1(.05*De)));return on?Math.min(up05(Math.max(f,rb-Math.sqrt(Math.max(0,rb*rb-(rc+.6)**2)))),.35*rb):f;};
+  const flT=flat(p.Dt,cT),flB=flat(p.Db,cB);
+  /* how far in the core can go: up the neck (radius rn, root at y1) and the loft to y0 while the part stays rc + cw
+     thick round it; past that, where the part is at least m0 thick, on to yStop */
+  const reach=(rn,y1,y0,m0,yStop)=>{const need=rc+cw;if(m0>=need-1e-9)return yStop;if(rn<=need)return y1;return y1-(rn-need)/(rn-m0)*(y1-y0);};
+  const y0F=yT+rbT-flT,y0B=yB+rbB-flB;
+  /* fork: through the yoke to 0.5 mm above the slot; tongue: through the stem into the round plate, a shell short of the pin hole */
+  const yEF=reach(rnT,yn0,ys+hy,Math.min(b0,w2),ys+.5),yEB=Math.min(yl1,reach(rnB,yl1,yt1,Math.min(a,t2),rhT+z.shell));
+  const rim=(De,fl)=>{const rb=De/2;return Math.sqrt(Math.max(0,rb*rb-(rb-fl)**2));};
+  return {z,R,w2,zs,tp,rnT,rnB,rbT,rbB,ys,b0,hy,hlT,yn0,yT,a,ty0,yt1,hlB,yl1,yB,rhF:p.dp/2,rhT,flT,flB,thin:p.dp<.75,
+    co,cT,cB,rc,y0F,y0B,yEF,yEB,LcT:y0F-yEF,LcB:y0B-yEB,inT:yn0-yEF,inB:yl1-yEB,rimT:rim(p.Dt,flT),rimB:rim(p.Db,flB),
+    L:y0F+y0B,C:yT+yB};
+}
+function cDims(p){const d=cGeo(p);d.bend=cBend(d);const g=(180-d.bend)*D;d.Cb=Math.sqrt(Math.max(0,d.yT**2+d.yB**2-2*d.yT*d.yB*Math.cos(g)));return d;}
+
+/* bend limit: both parts as convex pieces in the x–y plane. Inside the slot (|z| < zs) the middle plate, its
+   stem, loft, neck and ball meet only the yoke, loft, neck and ball of the fork; outside it, whatever of the
+   lower part is thicker than the slot meets the outer plates too. Turn the lower part 1° at a time */
+function hull(pts){
+  pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+  for(const q of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=pts.length-1;i>=0;i--){const q=pts[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  return lo.slice(0,-1).concat(up.slice(0,-1));
+}
+/* separating-axis test: true when two convex polygons don't overlap (touching counts as apart) */
+function apart(A,B){
+  for(const Q of [A,B])for(let i=0;i<Q.length;i++){
+    const p0=Q[i],p1=Q[(i+1)%Q.length],nx=p1[1]-p0[1],ny=p0[0]-p1[0];let a0=Infinity,a1=-Infinity,b0=Infinity,b1=-Infinity;
+    for(const q of A){const v=q[0]*nx+q[1]*ny;if(v<a0)a0=v;if(v>a1)a1=v;}
+    for(const q of B){const v=q[0]*nx+q[1]*ny;if(v<b0)b0=v;if(v>b1)b1=v;}
+    if(a1<=b0+1e-9||b1<=a0+1e-9)return true;
+  }
+  return false;
+}
+function cBend(d){
+  const {R,b0,ys,hy,yn0,yT,rnT,rbT,a,ty0,yt1,yl1,yB,rnB,rbB,zs}=d;
+  const circ=(cy,r,n)=>{const k=r/Math.cos(Math.PI/n);return Array.from({length:n},(_,i)=>{const t=2*Math.PI*i/n;return [k*Math.cos(t),cy+k*Math.sin(t)];});};
+  const rect=(x0,x1,y0,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+  const jT=yT-Math.sqrt(Math.max(0,rbT*rbT-rnT*rnT)),jB=yB-Math.sqrt(Math.max(0,rbB*rbB-rnB*rnB));
+  const F0=[rect(-b0,b0,ys,ys+hy),[[-b0,ys+hy],[b0,ys+hy],[rnT,yn0],[-rnT,yn0]],rect(-rnT,rnT,yn0,Math.max(yn0+.01,jT)),circ(yT,rbT,32)];
+  const F1=[hull(circ(0,R,40).concat([[-b0,ys],[b0,ys]])),...F0];
+  const Tl=[[-a,-yt1],[a,-yt1],[rnB,-yl1],[-rnB,-yl1]],Tn=rect(-rnB,rnB,-Math.max(yl1+.01,jB),-yl1),Tb=circ(-yB,rbB,32);
+  const T0=[hull(circ(0,R,40).concat([[-a,-ty0],[a,-ty0]])),rect(-a,a,-yt1,-ty0),Tl,Tn,Tb];
+  const T1=[...(rnB>zs?[Tl,Tn]:[]),...(rbB>zs?[Tb]:[])];
+  const pre=L=>L.map(P=>{let cx=0,cy=0;P.forEach(q=>{cx+=q[0];cy+=q[1];});cx/=P.length;cy/=P.length;return {P,cx,cy,r:Math.max(...P.map(q=>Math.hypot(q[0]-cx,q[1]-cy)))};});
+  const f0=pre(F0),f1=pre(F1),t0=pre(T0),t1=pre(T1);
+  const hit=(Ts,Fs,th)=>{const c=Math.cos(th),s=Math.sin(th);
+    return Ts.some(t=>{const cx=c*t.cx-s*t.cy,cy=s*t.cx+c*t.cy;let Q=null;
+      return Fs.some(f=>{if(Math.hypot(cx-f.cx,cy-f.cy)>=t.r+f.r)return false;Q=Q||t.P.map(([x,y])=>[c*x-s*y,s*x+c*y]);return !apart(Q,f.P);});});};
+  const bad=th=>hit(t0,f0,th*D)||hit(t1,f1,th*D);
+  if(bad(0))return 0;
+  let th=0;while(th<180&&!bad(th+1))th++;
+  return th;
+}
+
+/* fill the fields on 自動: knuckle as wide as the ball; the middle plate twice as thick as each outer plate
+   (it carries the load alone) unless that leaves the outer plates under the nozzle's minimum wall; the
+   thickest pin up to 0.22 × the ball that leaves a nozzle wall round the middle plate's hole; necks 65 % of
+   the end ball (no more than 0.8 × the middle ball) and 0.3 × the end ball long */
+const PINS=[2,1.5,1.2,1,.8,.7,.6,.5];
+function cRec(p,auto){
+  const z=NZ(p),q=Object.assign({},p),set=(k,v)=>{if(auto[k])q[k]=v;},cw=cwOf(q.nz)[0];
+  set('W',p.Dk);set('gz',.1);
+  const dn=De=>Math.max(1,fl1(Math.min(.65*De,.8*q.Dk))),ln=De=>Math.max(1,r05(.3*De));
+  set('dnT',dn(q.Dt));set('dnB',dn(q.Db));set('LnT',ln(q.Dt));set('LnB',ln(q.Db));
+  /* a core in every neck too thin to print safely; the thickest one up to half the neck that leaves the neck a wall */
+  set('co',(q.dnT<z.thin-1e-9?'T':'')+(q.dnB<z.thin-1e-9?'B':'')||'0');
+  const co=String(q.co),cT=co.includes('T'),cB=co.includes('B'),cn=[...(cT?[q.dnT]:[]),...(cB?[q.dnB]:[])],R=q.Dk/2;
+  const room=q.W-2*q.gz;let ti=room/2,tp=room/4;
+  if(tp<z.shell){tp=z.shell;ti=room-2*tp;}
+  if(ti<z.shell)ti=room/3;
+  ti=Math.max(.4,fl1(ti));
+  /* the core has to fit the neck and run on into the joint: the fork's yoke, the tongue's stem and middle plate.
+     Thicken the middle plate for it if that keeps the outer plates as they were; when that only allows a core under
+     Ø0.6, let the outer plates give up to 0.2 mm (never under the nozzle's warning wall) */
+  const tp0=(room-ti)/2,tiFor=c=>cB?Math.max(ti,Math.ceil((c+2*cw)*10-1e-6)/10):ti,floor=Math.min(tp0,Math.max(z.wWarn,z.shell-.2));
+  if(cn.length){
+    const fits=c=>cn.every(n=>c<=.5*n+1e-9&&(n-c)/2>=cw-1e-9)&&(!cT||Math.min(.5*R,q.W/2)-c/2>=cw-1e-9)&&(!cB||Math.min(q.dnB/2,.5*R)-c/2>=cw-1e-9);
+    const tpOk=(c,f)=>(room-tiFor(c))/2>=f-1e-9,c1=CORES.find(c=>fits(c)&&tpOk(c,Math.min(z.shell,tp0))),c2=CORES.find(c=>fits(c)&&tpOk(c,floor));
+    set('dc',c1>=.6?c1:c2||c1||CORES.find(fits)||.4);
+  }
+  if(cB&&(room-tiFor(q.dc))/2>=floor-1e-9)ti=tiFor(q.dc);
+  set('ti',ti);
+  set('dp',PINS.find(d=>d<=.22*q.Dk+1e-9&&R-(d+CT)/2>=z.shell-1e-9)||.5);
+  return q;
+}
+function cChecks(p,d){
+  const c=[],put=(l,t)=>c.push([l,t]),z=d.z,lv=v=>v>=z.shell-1e-9?'ok':v>=z.wWarn-1e-9?'warn':'bad',LV=['ok','warn','bad'];
+  if(!(p.Dk>=2.5&&p.Dk<=40))put('bad','中球直徑要在 Ø2.5–Ø40 mm 之間');
+  if(!(p.Dt>=2&&p.Db>=2&&p.Dt<=60&&p.Db<=60))put('bad','端球直徑要在 Ø2–Ø60 mm 之間');
+  if(!(p.gz>=0&&p.gz<=.4))put('bad','片間隙要在 0–0.4 mm 之間');
+  else put(p.gz>=.05&&p.gz<=.2?'ok':'warn',`片間隙每邊 ${fx(p.gz,2)} mm`+(p.gz<.05?'，很緊：印好多半要用砂紙磨中片兩面才轉得動':p.gz<=.08?'，偏緊，轉起來有阻力，比較停得住姿勢'
+    :p.gz<=.15?'，一般印出來剛好能轉':p.gz<=.2?'，轉起來順，比較鬆':'，關節會左右晃'));
+  if(!(d.tp>0&&p.ti>0))put('bad',`關節寬度 ${fx(p.W)} mm 放不下中片 ${fx(p.ti)} mm 和兩邊的間隙：加大關節寬度或減薄中片`);
+  else{
+    const lt=lv(d.tp),li=lv(p.ti),n2=p.nz===.4?'，或改用 0.2 噴嘴':'';
+    put(lt,`外片每片 ${fx(d.tp,2)} mm 厚`+(lt==='ok'?'':`，${p.nz} 噴嘴${lt==='warn'?'印得出來但偏薄，容易從銷孔裂開':'印不牢'}：加大關節寬度，或減薄中片${lt==='bad'?n2:''}`
+      +(d.cB&&p.ti>=p.dc+2*cwOf(p.nz)[0]-1e-9?'（中片加厚是為了讓下頸的金屬芯穿進去，換細一點的芯就能減薄）':'')));
+    put(li,`中片 ${fx(p.ti,2)} mm 厚`+(li==='ok'?'':`，${p.nz} 噴嘴${li==='warn'?'印得出來但偏薄':'印不牢'}：加大關節寬度，或加厚中片（外片會跟著變薄）${li==='bad'?n2:''}`));
+  }
+  const hw=d.R-d.rhT,lh=lv(hw);
+  if(!(p.dp>=.4&&p.dp<=2.5))put('bad','金屬銷直徑要在 Ø0.4–Ø2.5 mm 之間（大頭針、昆蟲針、迴紋針、小鐵釘或黃銅棒）');
+  else put(lh,`${d.thin?'細金屬銷':'金屬銷'} Ø${fx(p.dp)}，中片的孔周圍還有 ${fx(hw,2)} mm`+(lh==='ok'?'':lh==='warn'?'，偏薄：換細一點的銷或加大中球':'，太薄會裂：換細一點的銷或加大中球'));
+  if(!(p.dnT>=1&&p.dnB>=1))put('bad','頸直徑至少要 Ø1 mm');
+  else{
+    const gq=(dn,De)=>dn<=.65*De+1e-9?0:dn<=De-1?1:2,g=Math.max(gq(p.dnT,p.Dt),gq(p.dnB,p.Db)),qT=Math.round(p.dnT/p.Dt*100),qB=Math.round(p.dnB/p.Db*100);
+    put(LV[g],(qT===qB?`頸直徑是端球的 ${qT}%`:`上頸是上端球的 ${qT}%，下頸是下端球的 ${qB}%`)+(g>1?'，頸太粗：至少要比端球細 1 mm':g?'，端球在球窩裡的擺動角會變小':''));
+    const tn=[['上頸',p.dnT,d.cT],['下頸',p.dnB,d.cB]].filter(x=>x[1]<z.thin&&!x[2]);
+    if(tn.length){const th=Math.min(...tn.map(x=>x[1])),tw=tn.length<2?tn[0][0]:p.dnT<p.dnB?'上頸':p.dnB<p.dnT?'下頸':'頸';
+      put('warn',`${tw}只有 Ø${fx(th)}，FDM 印出來容易斷：加金屬芯、用 PETG、100% 填充，或加大端球`);}
+  }
+  if(d.cT||d.cB){
+    if(!(p.dc>=.3&&p.dc<=2))put('bad','金屬芯直徑要在 Ø0.3–Ø2 mm 之間');
+    else{
+      const [cw,cww]=cwOf(p.nz);
+      for(const [w,dn,rim,Lc,inn] of [...(d.cT?[['上',p.dnT,d.rimT,d.LcT,d.inT]]:[]),...(d.cB?[['下',p.dnB,d.rimB,d.LcB,d.inB]]:[])]){
+        const wall=Math.min(dn/2,rim)-d.rc,lw=wall>=cw-1e-9?0:wall>=cww-1e-9?1:2,li=inn>=Math.max(.8,p.dc)-1e-9?0:1,g=Math.max(lw,li);
+        const fix=lw===2?'，太薄會鑽破：換細一點的芯，或加粗頸、加大端球':lw?'，頸壁偏薄，鑽孔時慢慢來':li?(w==='下'&&p.ti<p.dc+2*cw-1e-9
+          ?`；芯穿不進中片，頸根還是弱點：中片加厚到 ${fx(Math.ceil((p.dc+2*cw)*10-1e-6)/10)} mm，或換細一點的芯`:'；芯沒伸進關節多少，頸根還是弱點：換細一點的芯或加大中球'):'';
+        put(LV[g],`${w}頸 Ø${fx(dn)} 加 Ø${fx(p.dc)} 金屬芯：芯長 ${fx(Lc)} mm，伸進關節 ${fx(Math.max(0,inn))} mm，頸壁 ${fx(Math.max(0,wall),2)} mm${fix}`);
+      }
+    }
+  }
+  const lm=Math.min(p.LnT,p.LnB);
+  put(lm>=1?'ok':lm>=0?'warn':'bad',lm>=1?`頸長：上 ${fx(p.LnT)} mm、下 ${fx(p.LnB)} mm`:lm>=0?'頸太短，端球的球窩口可能會頂到關節':'頸長不能是負的');
+  put(d.bend>=120?'ok':d.bend>=60?'warn':'bad',d.bend>0?`前後各可彎 ${d.bend}°`+(d.bend<120?`，${d.bend<60?'幾乎彎不動':'偏少'}：把下頸改細，或加長上下頸`:''):'上下兩半直的時候就互相卡到：把頸改細或加長');
+  return c;
+}
+
+/* ---- U clevis: mesh ---- */
+/* rectangle |x| ≤ hx, |z| ≤ hz as a ring, counter-clockwise in atan2(z, x) from (hx, 0): about M points spread by
+   angle (so the round rings lofted from it look even), plus the corners and the extra z values zb on both x edges.
+   Built from one quarter, so it is exactly mirror-symmetric */
+function rectRing(hx,hz,M,zb){
+  const sp=[Math.atan2(hz,hx),...zb.map(v=>Math.atan2(v,hx))],st=2*Math.PI/M;
+  let A=[0,Math.PI/2,...sp];
+  for(let j=1;j<M/4;j++){const t=j*st;if(sp.every(s=>Math.abs(s-t)>st*.35))A.push(t);}
+  A=A.sort((u,v)=>u-v).filter((t,i,s)=>!i||t-s[i-1]>1e-9);
+  const q=A.map(t=>{const c=Math.cos(t),s=Math.sin(t);if(c<1e-12)return [0,hz];if(s<1e-12)return [hx,0];
+    const k=Math.min(hx/c,hz/s);let x=k*c,zz=k*s;if(Math.abs(x-hx)<1e-9)x=hx;if(Math.abs(zz-hz)<1e-9)zz=hz;
+    const zb0=zb.find(v=>Math.abs(v-zz)<1e-9);if(zb0!==undefined)zz=zb0;return [x,zz];});
+  const n=q.length-1,out=[];
+  for(let k=0;k<=n;k++)out.push(q[k]);
+  for(let k=n-1;k>=0;k--)out.push([-q[k][0],q[k][1]]);
+  for(let k=1;k<=n;k++)out.push([-q[k][0],-q[k][1]]);
+  for(let k=n-1;k>=1;k--)out.push([q[k][0],-q[k][1]]);
+  return out;
+}
+/* neck of radius rn leaving the joint at s = 0, a small fillet into a ball of radius rb centred at s = sc, cut flat
+   fl short of the far pole. Profile (r, s) from the neck start to the flat's rim */
+function neckBall(rn,sc,rb,fl,N){
+  const out=[[rn,0]],seg=a=>Math.max(4,Math.ceil(a/Math.PI*N/2)),fs=f=>sc-Math.sqrt((rb+f)**2-(rn+f)**2);
+  let rf=Math.min(.8,.3*rn),th0;
+  while(rf>.05&&fs(rf)<.05)rf/=2;
+  if(rf<=.05)rf=0;
+  if(rf){
+    const sf=fs(rf),cx=rn+rf,a1=Math.atan2((sc-sf)/(rb+rf),-cx/(rb+rf)),NF=6;
+    out.push([rn,sf]);
+    for(let i=1;i<=NF;i++){const a=Math.PI+(a1-Math.PI)*i/NF;out.push([cx+rf*Math.cos(a),sf+rf*Math.sin(a)]);}
+    const e=out[out.length-1];th0=Math.atan2(e[0],sc-e[1]);
+  }else{th0=Math.asin(Math.min(1,rn/rb));const s0=sc-Math.sqrt(Math.max(0,rb*rb-rn*rn));if(s0>1e-6)out.push([rn,s0]);}
+  const thf=Math.PI-Math.acos((rb-fl)/rb),n=seg(thf-th0);
+  for(let i=1;i<=n;i++){const t=th0+(thf-th0)*i/n;out.push([rb*Math.sin(t),sc-rb*Math.cos(t)]);}
+  return out;
+}
+/* rings listed bottom to top, each counter-clockwise in atan2(z, x): quads face outward */
+function strip(T,Rs){for(let k=0;k<Rs.length-1;k++){const A=Rs[k],B=Rs[k+1],m=A.length;for(let j=0;j<m;j++){const j1=(j+1)%m;T.push([A[j],B[j],A[j1]],[A[j1],B[j],B[j1]]);}}}
+function cap(P,T,L,n){const c=P.push([0,P[L[0]][1],0])-1;for(let j=0;j<L.length;j++)T.push(orient(P,[c,L[j],L[(j+1)%L.length]],n));}
+/* flat face at z = zc bounded by `loop`, with a round hole of radius rh on the pin axis; returns the hole's ring */
+function holedFace(P,T,loop,zc,w,rh,KH){
+  const ang=angF(P,[0,0,zc],[1,0,0],[0,1,0]),H=[];
+  for(let j=0;j<KH;j++){const t=(j+.5)/KH*2*Math.PI;H.push(P.push([rh*Math.cos(t),rh*Math.sin(t),zc])-1);}
+  zipper(P,T,ccw(loop,ang),ccw(H,ang),ang,w);
+  return H;
+}
+/* the end ball's flat with the core hole: the face from the rim ring Lr to a round hole of radius rc, the hole's wall
+   in to y = yE and its flat bottom. sg = +1 when the flat faces +y (fork), −1 (tongue) */
+function coreEnd(P,T,Lr,yE,rc,K,sg){
+  const y0=P[Lr[0]][1],ang=angF(P,[0,y0,0],[1,0,0],[0,0,1]),H0=[],H1=[];
+  for(let j=0;j<K;j++){const t=(j+.5)/K*2*Math.PI,x=rc*Math.cos(t),zz=rc*Math.sin(t);H0.push(P.push([x,y0,zz])-1);H1.push(P.push([x,yE,zz])-1);}
+  zipper(P,T,ccw(Lr,ang),ccw(H0,ang),ang,[0,sg,0]);
+  for(let j=0;j<K;j++){const j1=(j+1)%K;for(const t of [[H0[j],H1[j],H1[j1]],[H0[j],H1[j1],H0[j1]]]){const c=P[t[0]];T.push(orient(P,t,[-c[0],0,-c[2]]));}}
+  cap(P,T,H1,[0,sg,0]);
+}
+function holeWall(P,T,A,B){const k=A.length;for(let j=0;j<k;j++){const j1=(j+1)%k;for(const t of [[A[j],B[j],B[j1]],[A[j],B[j1],A[j1]]]){const c=P[t[0]];T.push(orient(P,t,[-c[0],-c[1],0]));}}}
+/* a plate of outline Q (open between its first and last point, where the ring stack joins) swept over the z
+   levels Z; end columns come from the ring (col0, colN). Side walls face away from the pin axis */
+function plateWall(P,T,Q,Z,col0,colN){
+  const G=Q.map((q,i)=>Z.map((z,l)=>i===0?col0[l]:i===Q.length-1?colN[l]:P.push([q[0],q[1],z])-1));
+  for(let i=0;i<Q.length-1;i++){
+    let w=[Q[i][1]-Q[i+1][1],Q[i+1][0]-Q[i][0],0];if(w[0]*(Q[i][0]+Q[i+1][0])+w[1]*(Q[i][1]+Q[i+1][1])<0)w=mul(w,-1);
+    for(let l=0;l<Z.length-1;l++){T.push(orient(P,[G[i][l],G[i+1][l],G[i+1][l+1]],w),orient(P,[G[i][l],G[i+1][l+1],G[i][l+1]],w));}
+  }
+  return G;
+}
+/* outer plate outline: the round plate and its tangents up to the yoke corners (b0, ys), clockwise round the bottom */
+function forkOutline(R,b0,ys,M){
+  const ps=Math.atan2(ys,b0)-Math.acos(R/Math.hypot(b0,ys)),span=2*ps+Math.PI,n=Math.max(8,Math.round(span/(2*Math.PI)*M)),out=[[b0,ys]];
+  for(let i=0;i<=n;i++){const t=ps-span*i/n;out.push([R*Math.cos(t),R*Math.sin(t)]);}
+  out.push([-b0,ys]);return out;
+}
+/* middle plate outline: up the stem, 45° shoulder onto the round plate, over the top and back down */
+function tongueOutline(R,a,ty0,yt1,M){
+  const sh=a<R/Math.SQRT2,p0=sh?-Math.PI/4:Math.atan2(-ty0,a),span=Math.PI-2*p0,n=Math.max(8,Math.round(span/(2*Math.PI)*M)),out=[[a,-yt1]];
+  if(sh)out.push([a,-ty0]);
+  for(let i=0;i<=n;i++){const t=p0+span*i/n;out.push([R*Math.cos(t),R*Math.sin(t)]);}
+  if(sh)out.push([-a,-ty0]);
+  out.push([-a,-yt1]);return out;
+}
+const sizes=N=>({M:4*Math.round(N/6),KH:4*Math.round(N/16)});
+const kx=(x,z)=>x.toFixed(9)+','+z.toFixed(9);
+function cFork(p,d){
+  const {M,KH}=sizes(p.N),P=[],T=[],{R,w2,zs,b0,ys,hy,yn0,rnT,rbT,flT,rhF}=d;
+  const rg=rectRing(b0,w2,M,[zs]),ang=rg.map(([x,z])=>Math.atan2(z,x)),at=new Map();
+  const r0=rg.map(([x,z])=>{const i=P.push([x,ys,z])-1;at.set(kx(x,z),i);return i;}),V=(x,z)=>at.get(kx(x,z));
+  const ring=(y,pts)=>pts.map(q=>P.push([q[0],y,q[1]])-1),round=r=>ang.map(t=>[r*Math.cos(t),r*Math.sin(t)]);
+  const Rs=[r0,ring(ys+hy,rg),...neckBall(rnT,p.LnT+rbT,rbT,flT,p.N).map(([r,s])=>ring(yn0+s,round(r)))];
+  strip(T,Rs);if(d.cT)coreEnd(P,T,Rs[Rs.length-1],d.yEF,d.rc,KH,1);else cap(P,T,Rs[Rs.length-1],[0,1,0]);
+  const Zs=rg.filter(([x,z])=>x===b0&&z>=zs).map(q=>q[1]).sort((u,v)=>u-v),Xt=rg.filter(([x,z])=>z===w2&&Math.abs(x)<b0).map(q=>q[0]).sort((u,v)=>u-v);
+  const Q=forkOutline(R,b0,ys,M),inner={};
+  for(const sg of [1,-1]){
+    const Z=Zs.map(v=>sg*v),G=plateWall(P,T,Q,Z,Z.map(v=>V(b0,v)),Z.map(v=>V(-b0,v))),L=Z.length-1;
+    inner[sg]=Xt.map(x=>P.push([x,ys,sg*zs])-1);
+    const Ho=holedFace(P,T,[...G.map(c=>c[L]),...Xt.map(x=>V(x,sg*w2))],sg*w2,[0,0,sg],rhF,KH);
+    const Hi=holedFace(P,T,[...G.map(c=>c[0]),...inner[sg]],sg*zs,[0,0,-sg],rhF,KH);
+    holeWall(P,T,Ho,Hi);
+  }
+  /* the slot roof between the plates, under the yoke */
+  const side=sx=>rg.filter(([x,z])=>x===sx&&Math.abs(z)<zs).map(q=>q[1]).sort((u,v)=>u-v);
+  const loop=[V(b0,zs),...inner[1].slice().reverse(),V(-b0,zs),...side(-b0).reverse().map(z=>V(-b0,z)),V(-b0,-zs),...inner[-1],V(b0,-zs),...side(b0).map(z=>V(b0,z))];
+  const c=P.push([0,ys,0])-1;for(let j=0;j<loop.length;j++)T.push(orient(P,[c,loop[j],loop[(j+1)%loop.length]],[0,-1,0]));
+  return {P,T};
+}
+function cTongue(p,d){
+  const {M,KH}=sizes(p.N),P=[],T=[],{R,a,ty0,yt1,yl1,rnB,rbB,flB,rhT}=d,t2=p.ti/2;
+  const rg=rectRing(a,t2,M,[]),ang=rg.map(([x,z])=>Math.atan2(z,x)),at=new Map();
+  const r0=rg.map(([x,z])=>{const i=P.push([x,-yt1,z])-1;at.set(kx(x,z),i);return i;}),V=(x,z)=>at.get(kx(x,z));
+  const ring=(y,pts)=>pts.map(q=>P.push([q[0],y,q[1]])-1),round=r=>ang.map(t=>[r*Math.cos(t),r*Math.sin(t)]);
+  const Rs=[r0,...neckBall(rnB,p.LnB+rbB,rbB,flB,p.N).map(([r,s])=>ring(-yl1-s,round(r)))].reverse();
+  strip(T,Rs);if(d.cB)coreEnd(P,T,Rs[0],-d.yEB,d.rc,KH,-1);else cap(P,T,Rs[0],[0,-1,0]);
+  const Z=rg.filter(([x])=>x===a).map(q=>q[1]).sort((u,v)=>u-v),Xb=rg.filter(([x,z])=>z===t2&&Math.abs(x)<a).map(q=>q[0]).sort((u,v)=>u-v);
+  const G=plateWall(P,T,tongueOutline(R,a,ty0,yt1,M),Z,Z.map(v=>V(a,v)),Z.map(v=>V(-a,v))),L=Z.length-1;
+  const Hf=holedFace(P,T,[...G.map(c=>c[L]),...Xb.map(x=>V(x,t2))],t2,[0,0,1],rhT,KH);
+  const Hb=holedFace(P,T,[...G.map(c=>c[0]),...Xb.map(x=>V(x,-t2))],-t2,[0,0,-1],rhT,KH);
+  holeWall(P,T,Hf,Hb);
+  return {P,T};
+}
+/* assembled (straight and bent as far as it goes) and the print layout: both parts upright, end ball flat on the bed */
+function cBuild(p,d){
+  const A=cFork(p,d),B=cTongue(p,d),I3=[[1,0,0],[0,1,0],[0,0,1]],h=d.w2+.15;
+  const pin=fin(revolve([{r:0,y:-h},{r:p.dp/2,y:-h},{r:p.dp/2,y:h},{r:0,y:h}].map(q=>({r:q.r,y:q.y,tag:'P'})),24),[[1,0,0],[0,0,-1],[0,1,0]],[0,0,0]);
+  const th=Math.max(0,d.bend-1)*D,c=Math.cos(th),s=Math.sin(th),RB=[[c,-s,0],[s,c,0],[0,0,1]];
+  /* the metal cores, shown in the assembled views only */
+  const rod=(y0,y1,rows)=>({k:'P',m:fin(revolve([{r:0,y:y0},{r:.97*d.rc,y:y0},{r:.97*d.rc,y:y1},{r:0,y:y1}].map(q=>({r:q.r,y:q.y,tag:'P'})),16),rows,[0,0,0])});
+  const cores=rows=>[...(d.cT?[rod(d.yEF,d.y0F-.02,I3)]:[]),...(d.cB?[rod(-d.y0B+.02,-d.yEB,rows)]:[])];
+  const out={asm:[{k:'A',m:fin(A,I3,[0,0,0])},{k:'B',m:fin(B,I3,[0,0,0])},{k:'P',m:pin},...cores(I3)],
+    bend:[{k:'A',m:fin(A,I3,[0,0,0])},{k:'B',m:fin(B,RB,[0,0,0])},{k:'P',m:pin},...cores(RB)],
+    print:[{k:'A',name:'clevis_upper_fork',m:fin(A,[[-1,0,0],[0,0,-1],[0,-1,0]],[0,0,0])},{k:'B',name:'clevis_lower_tongue',m:fin(B,[[1,0,0],[0,0,-1],[0,1,0]],[0,0,0])}]};
+  let x=0;const gap=5;
+  out.print.forEach(o=>{o.b=bbox(o.m.P);o.x0=x;x+=o.b[1][0]-o.b[0][0]+gap;});
+  const tw=x-gap;
+  out.print.forEach(o=>{const b=o.b,off=[o.x0-b[0][0]-tw/2+90,90-(b[0][1]+b[1][1])/2,-b[0][2]];o.m.P=o.m.P.map(q=>[q[0]+off[0],q[1]+off[1],q[2]+off[2]]);});
+  out.check=out.print.map(o=>meshCheck(o.m));
+  return out;
+}
+/* ---- U clevis: page ---- */
+const F={Dk:$('#cDk'),Dt:$('#cDt'),Db:$('#cDb'),nz:$('#cnz'),W:$('#cW'),ti:$('#cti'),gz:$('#cgz'),dp:$('#cdp'),dnT:$('#cdnT'),LnT:$('#cLnT'),dnB:$('#cdnB'),LnB:$('#cLnB'),co:$('#cco'),dc:$('#cdc'),N:$('#cN')};
+const num=(v,def)=>{const n=parseFloat(v);return isFinite(n)?n:def;};
+const CON={'0':'不加','T':'只加上頸','B':'只加下頸','TB':'上下都加'};
+const fromVals=v=>({Dk:num(v.Dk,4),Dt:num(v.Dt,5),Db:num(v.Db,5),nz:+v.nz===.2?.2:.4,W:num(v.W,4),ti:num(v.ti,1.4),gz:num(v.gz,.1),dp:num(v.dp,.8),dnT:num(v.dnT,3.2),LnT:num(v.LnT,1.5),dnB:num(v.dnB,3.2),LnB:num(v.LnB,1.5),
+  co:CON[v.co]?String(v.co):'0',dc:num(v.dc,.8),N:+v.N||96});
+const vals=()=>{const v={};Object.keys(F).forEach(k=>{v[k]=F[k].value;});return v;};
+const cRead=()=>fromVals(vals());
+let GV=null;try{GV=initGV($('#cfig'));}catch(e){GV=null;}
+if(!GV)$('#cnogl').hidden=false;
+else{const rp=()=>GV.paint();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',rp);
+  new MutationObserver(rp).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}
+try{const v=store.get('oblique-ball-nozzle');if(v==='0.2'||v==='0.4')F.nz.value=v;}catch(e){}
+F.nz.addEventListener('change',()=>store.set('oblique-ball-nozzle',F.nz.value));
+const auto=Object.assign({},UALL);
+let cur=null,curP=null,raf=0;
+const recTxt=(k,v)=>k==='co'?CON[v]:k==='dp'||k==='dnT'||k==='dnB'||k==='dc'?`Ø${fx(v)}`:fx(v,k==='gz'?2:1);
+const pinName=dp=>dp<.75?'大頭針或昆蟲針':'迴紋針、黃銅棒或小鐵釘';
+const coreName=dc=>dc<.75?'鋼琴線（彈簧鋼線），或剪掉頭的昆蟲針':dc<=1.25?'黃銅棒或鋼琴線':'黃銅棒';
+function cRegen(){
+  raf=0;const p=cRead(),r=cRec(p,auto);
+  UAK.forEach(k=>{if(auto[k]){p[k]=r[k];F[k].value=r[k];}});
+  cSaveDraft();
+  const d=cDims(p),c=cChecks(p,d),bad=c.some(x=>x[0]==='bad');curP=p;cur=null;
+  $$('#cform .autob[data-k]').forEach(b=>{const k=b.dataset.k,man=!auto[k];b.disabled=!man;b.classList.toggle('man',man);
+    b.textContent=man?`改回建議 ${recTxt(k,cRec(p,Object.assign({},auto,{[k]:true}))[k])}`:'自動建議';});
+  const noCore=p.co==='0';F.dc.disabled=noCore;if(noCore)$('#cform .autob[data-k="dc"]').disabled=true;
+  const cl=[...(d.cT?[`上半 ${fx(d.LcT)} mm`]:[]),...(d.cB?[`下半 ${fx(d.LcB)} mm`]:[])].join('、');
+  $('#ccore').textContent=noCore?`頸比 Ø${+d.z.thin} 細時，自動建議會在頸裡加金屬芯：端球削平的那面開一個沿頸中心的導孔，印好後鑽到底、插一段金屬棒，頸就不會從層線斷開。`
+    :`端球削平的那面有 Ø${fx(p.dc)} 的芯孔，深度：${cl}。印好後用 Ø${fx(p.dc)} 鑽頭（手鑽）沿孔鑽到底，把孔裡的殘料清乾淨；剪同樣長的 Ø${fx(p.dc)} ${coreName(p.dc)}，沾瞬間膠推到底，和削平面齊平。`;
+  const dr=fx(p.dp+.1),dr2=fx(p.dp+.2);
+  $('#chint').textContent=`銷用 Ø${fx(p.dp)} 的${pinName(p.dp)}。Ø1.5 以下的孔 FDM 印不準，檔案裡的孔只用來定位：先把中片插進 U 夾，三片的孔對齊，用 Ø${fx(p.dp)} 鑽頭（手鑽）一起鑽穿；再拿出中片，用 Ø${dr}–${dr2} 的鑽頭把中片的孔擴大，讓它轉得動。片間隙越小越緊、越停得住姿勢；印出來太緊就用砂紙磨中片兩面。`;
+  $('#cpin').textContent=`組裝：${noCore?'':'先把金屬芯黏好、等膠乾，再組裝。'}中片插進 U 夾，銷從一邊穿過三片，兩端剪到和外片齊平（約 ${fx(p.W)} mm 長），外片兩邊的孔口各點一小滴瞬間膠；用果凍膠比較不會流進中片，點完先來回彎幾下。`;
+  $('#cprint').textContent=(p.nz===.2?'0.2 噴嘴用 0.08–0.1 mm 層高、外牆 4 圈，速度放慢。':'0.4 噴嘴用 0.2 mm 層高（中球 Ø6 以下用 0.12），外牆 3 圈以上。')
+    +(Math.min(p.Dt,p.Db)<=6||!noCore?'端球小，貼床面只有一小圈，記得開 brim（邊緣）。':'');
+  $('#cchk').innerHTML=c.map(x=>`<li><span class="ic ${x[0]}">${x[0]==='ok'?'✓':x[0]==='warn'?'!':'✕'}</span><span>${x[1]}</span></li>`).join('');
+  $('#clen').innerHTML=[[d.L,'總長（伸直，上球頂到下球底，已扣兩端削平）'],[d.C,'上下端球球心距（伸直）'],[d.Cb,`彎到最大 ${d.bend}° 時的球心距`]].map(([v,t])=>`<div><dd>${fx(v)} mm</dd><dt>${t}</dt></div>`).join('');
+  $('#csum').textContent=`U 夾關節：中球 Ø${fx(p.Dk)}、寬 ${fx(p.W)} mm，中片 ${fx(p.ti)} mm、外片各 ${fx(Math.max(0,d.tp),2)} mm，Ø${fx(p.dp)} ${d.thin?'細金屬銷':'金屬銷'}${noCore?'':`，${{T:'上頸',B:'下頸',TB:'上下頸'}[p.co]}內有 Ø${fx(p.dc)} 金屬芯`}；前後各可彎 ${d.bend}°，2 個列印零件。`;
+  const btn=$('#cdl'),info=$('#cinfo'),blk=$('#cblock');blk.hidden=true;
+  if(bad){
+    btn.disabled=true;info.textContent='有紅色項目，先修正才能下載。';if(GV)GV.set(null);
+    const reds=c.filter(x=>x[0]==='bad').map(x=>x[1]),man=UAK.some(k=>!auto[k]);
+    blk.innerHTML=`<b>這組尺寸還不能產生模型</b><ul>${reds.map(t=>`<li>${t}</li>`).join('')}</ul><p>改好表單裡的數字，預覽會自動更新，不用按按鈕。</p>`
+      +(man?'<div class="gbtns"><button type="button" class="btn-main" data-reset>其他欄位改回建議值</button></div>':'');
+    blk.hidden=false;return;
+  }
+  try{cur=cBuild(p,d);}catch(e){btn.disabled=true;info.textContent='產生模型失敗：'+e.message;if(GV)GV.set(null);return;}
+  const ok=cur.check.every(x=>x.ok),vol=cur.check.reduce((s,x)=>s+x.vol,0)/1000,tri=cur.print.reduce((s,o)=>s+o.m.T.length,0);
+  btn.disabled=!ok;
+  info.textContent=ok?`網格水密 ✓ · ${tri.toLocaleString()} 個三角形 · 約 ${fx(vol,3)} cm³`:`網格檢查沒過（${cur.check.map(x=>x.bad).join('/')} 條邊），換個解析度或微調尺寸再試。`;
+  if(GV)GV.set(cur);
+}
+const queue=()=>{if(!raf)raf=requestAnimationFrame(cRegen);};
+Object.values(F).forEach(el=>{el.addEventListener('input',queue);el.addEventListener('change',queue);});
+UAK.forEach(k=>{const man=()=>{auto[k]=false;};F[k].addEventListener('input',man);F[k].addEventListener('change',man);});
+[F.Dk,F.Dt,F.Db].forEach(el=>el.addEventListener('input',()=>{$('#cfrom').hidden=true;}));
+$$('#cform .autob[data-k]').forEach(b=>{b.onclick=()=>{auto[b.dataset.k]=true;queue();};});
+$('#crec').onclick=()=>{UAK.forEach(k=>{auto[k]=true;});queue();};
+$('#cblock').addEventListener('click',e=>{if(e.target.closest('[data-reset]')){UAK.forEach(k=>{auto[k]=true;});queue();}});
+$$('#v4 .gmodes button').forEach(b=>{b.onclick=()=>{$$('#v4 .gmodes button').forEach(x=>x.classList.toggle('on',x===b));if(GV)GV.mode(b.dataset.g);};});
+$('#cdl').onclick=()=>{
+  if(!cur)return;
+  const p=curP,name=`u-clevis_K${p.Dk}_T${p.Dt}_B${p.Db}_pin${p.dp}.3mf`,blob=make3mf(cur.print,`U clevis joint K${p.Dk} T${p.Dt} B${p.Db}`);
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+  $('#cinfo').textContent=`已產生 ${name}（${fx(blob.size/1048576,1)} MB）。`;
+};
+
+/* draft + page API, same shape as the other design pages */
+const DK='oblique-ball-draft-4',DEF={},NOLOAD={name:'',verT:'',verB:''};Object.keys(F).forEach(k=>{DEF[k]=F[k].value;});
+let draftOn=false,loaded=Object.assign({},NOLOAD);
+function cSaveDraft(){
+  if(!draftOn)return;
+  if(!store.set(DK,JSON.stringify({v:1,vals:vals(),auto:Object.assign({},auto),loaded,t:Date.now()})))
+    $('#cdraft').firstChild.textContent='這個瀏覽器不允許暫存（例如無痕模式），重新整理會回到預設值。';
+}
+function applyVals(s){
+  Object.keys(F).forEach(k=>{const v=s.vals&&s.vals[k];if(typeof v!=='string'||v==='')return;
+    if(F[k].tagName==='SELECT'&&![...F[k].options].some(o=>o.value===v))return;F[k].value=v;});
+  UAK.forEach(k=>{if(s.auto&&typeof s.auto[k]==='boolean')auto[k]=s.auto[k];});
+}
+try{const s=JSON.parse(store.get(DK)||'null');if(s&&s.v===1&&s.vals){applyVals(s);if(s.loaded)loaded=Object.assign({},NOLOAD,s.loaded);}}catch(e){}
+draftOn=true;
+$('#cclear').onclick=()=>{
+  if(!confirm('清空目前的規格，回到預設值？（噴嘴設定會保留）'))return;
+  Object.keys(F).forEach(k=>{if(k!=='nz')F[k].value=DEF[k];});UAK.forEach(k=>{auto[k]=true;});loaded=Object.assign({},NOLOAD);$('#cfrom').hidden=true;
+  if(window.BJ.refresh)window.BJ.refresh();queue();};
+const LBL={W:'關節寬度',ti:'中片厚',gz:'片間隙',dp:'銷Ø',dnT:'上頸Ø',LnT:'上頸長',dnB:'下頸Ø',LnB:'下頸長',co:'加芯的頸',dc:'芯Ø'};
+const flush=()=>{if(raf){cancelAnimationFrame(raf);cRegen();}};
+window.BJ.pages['4']={
+  get(){flush();return {vals:vals(),auto:Object.assign({},auto)};},
+  set(s){applyVals(s);$('#cfrom').hidden=true;queue();},
+  setBall(w,b){F[w==='T'?'Dt':'Db'].value=b.D;queue();},
+  /* from 轉軸球頭: the three balls and the nozzle; everything else back to 自動, a new unsaved spec */
+  from(v){F.Dk.value=v.Dk;F.Dt.value=v.Dt;F.Db.value=v.Db;if(v.nz)F.nz.value=String(v.nz);UAK.forEach(k=>{auto[k]=true;});loaded=Object.assign({},NOLOAD);
+    const el=$('#cfrom');el.textContent=`已從轉軸球頭帶入：中球 Ø${v.Dk}、上端球 Ø${v.Dt}、下端球 Ø${v.Db}、${v.nz||.4} 噴嘴，其他欄位用自動建議。`;el.hidden=false;
+    if(window.BJ.refresh)window.BJ.refresh();queue();},
+  lenOf(v){return cGeo(fromVals(v)).L;},
+  sum(){flush();const p=curP||cRead(),L=r1(cGeo(p).L);return {Dt:p.Dt,Dm:p.Dk,Db:p.Db,L,text:`上 Ø${p.Dt}／中 Ø${p.Dk}（U 夾）／下 Ø${p.Db}，總長 ${L} mm`};},
+  bad(){flush();const p=curP||cRead();return cChecks(p,cDims(p)).filter(x=>x[0]==='bad').length;},
+  row(){
+    flush();const p=curP||cRead(),d=cDims(p),c=cChecks(p,d),nb=c.filter(x=>x[0]==='bad').length,nw=c.filter(x=>x[0]==='warn').length;
+    return {'上端球Ø':p.Dt,'中球Ø':p.Dk,'下端球Ø':p.Db,'噴嘴':p.nz,'總長':r1(d.L),'球心距':r1(d.C),'最大彎曲時球心距':r1(d.Cb),'最大彎曲°':d.bend,
+      '中軸':'U 夾＋金屬銷','軸Ø':p.dp,'關節寬度':p.W,'中片厚':p.ti,'片間隙':p.gz,'上頸Ø':p.dnT,'上頸長':p.LnT,'下頸Ø':p.dnB,'下頸長':p.LnB,'頸內金屬芯':p.co==='0'?'—':`${CON[p.co]} Ø${p.dc}`,
+      '中軸尺寸':$('#csum').textContent.replace(/^U 夾關節：/,''),'檢查':nb?`${nb} 個紅色、${nw} 個黃色（不能產生模型）`:nw?`可產生（${nw} 個黃色）`:'全部通過',
+      '手動欄位':UAK.filter(k=>!auto[k]).map(k=>LBL[k]).join('、')||'—'};},
+  loaded:()=>Object.assign({},loaded),
+  setLoaded(m){loaded=Object.assign({},NOLOAD,m);cSaveDraft();}
+};
+cRegen();
+}
+</script>
+
+<script>
 /* ---------- app shell: views, saved specs (browser + Google Sheet), save dialog, pickers, 所有尺寸 ---------- */
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const BJ=window.BJ,P=BJ.pages,{store}=window.BJX;
-const KN={'2':'雙球頭','3':'轉軸球頭'},TITLE={'1':'所有尺寸 · 球關節規格','2':'雙球頭 · 球關節規格','3':'轉軸球頭 · 球關節規格'};
+const KN={'2':'雙球頭','3':'轉軸球頭','4':'U 夾關節'},TITLE={'1':'所有尺寸 · 球關節規格','2':'雙球頭 · 球關節規格','3':'轉軸球頭 · 球關節規格','4':'U 夾關節 · 球關節規格'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 const pad=n=>String(n).padStart(2,'0');
 const ds=t=>{if(!t)return '—';const d=new Date(t);return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;};
 const nf=v=>{const n=parseFloat(v);return isFinite(n)?String(+n.toFixed(2)):'—';};
 /* total length from the saved numbers (specs saved before the readout existed have no 總長 stored) */
-const lenOf=s=>{const v=k=>parseFloat(s.vals[k]),L=s.kind==='3'?v('Dt')+v('LnT')+v('Dm')+v('LnB')+v('Db'):v('Dt')+v('L')+v('Db')-(v('flat')||0);return isFinite(L)?`${(+L.toFixed(1)).toFixed(1)} mm`:'—';};
+const lenOf=s=>{const v=k=>parseFloat(s.vals[k]),L=s.kind==='4'?P['4'].lenOf(s.vals):s.kind==='3'?v('Dt')+v('LnT')+v('Dm')+v('LnB')+v('Db'):v('Dt')+v('L')+v('Db')-(v('flat')||0);return isFinite(L)?`${(+L.toFixed(1)).toFixed(1)} mm`:'—';};
 
-/* ---- views: index.html = 所有尺寸, #2 = 雙球頭, #3 = 轉軸球頭 ---- */
+/* ---- views: index.html = 所有尺寸, #2 = 雙球頭, #3 = 轉軸球頭, #4 = U 夾關節 ---- */
 let view='1';
 function bjRoute(){
-  const h=location.hash;view=h==='#2'?'2':h==='#3'?'3':'1';
+  const h=location.hash;view=/^#[234]$/.test(h)?h.slice(1):'1';
   document.documentElement.dataset.v=view;document.title=TITLE[view];
   $$('.appbar a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   if(view==='1')autoSync();
@@ -1885,7 +2431,7 @@ function renderList(){
   $('#lbody').innerHTML=rows.map(s=>{const v=s.vals;return `<tr data-id="${esc(s.ID)}">`
     +`<td data-l="名稱"><button type="button" class="lrow">${esc(s.name||'（未命名）')}</button>${s.synced||!on?'':'<span class="badge">未同步</span>'}</td>`
     +`<td data-l="類型">${KN[s.kind]}</td><td data-l="上球頭">${esc(s.verT||'—')} · Ø${nf(v.Dt)}</td><td data-l="下球頭">${esc(s.verB||'—')} · Ø${nf(v.Db)}</td>`
-    +`<td data-l="尺寸">${s.kind==='3'?`中球 Ø${nf(v.Dm)}`:`頸 Ø${nf(v.dn)} × ${nf(v.L)}`}</td><td data-l="總長">${lenOf(s)}</td><td data-l="建立時間">${ds(s.t)}</td>`
+    +`<td data-l="尺寸">${s.kind==='3'?`中球 Ø${nf(v.Dm)}`:s.kind==='4'?`U 夾 Ø${nf(v.Dk)}`:`頸 Ø${nf(v.dn)} × ${nf(v.L)}`}</td><td data-l="總長">${lenOf(s)}</td><td data-l="建立時間">${ds(s.t)}</td>`
     +`<td class="lact"><button type="button" class="ldel" aria-label="刪除「${esc(s.name||'（未命名）')}」">刪除</button></td></tr>`;}).join('')
     ||(specs.length?'<tr><td colspan="8" class="stat">沒有符合的規格。</td></tr>':'');
   $('#lempty').hidden=specs.length>0;
