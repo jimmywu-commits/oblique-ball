@@ -311,6 +311,7 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
           <span><i class="sw" style="background:var(--top)"></i>雙球連桿（1 個零件）</span>
           <div class="gmodes" role="group" aria-label="預覽方式"><button data-g="asm" class="on">模型</button><button data-g="print">列印擺放</button></div>
         </div>
+        <dl class="out lens" id="dlen" aria-label="長度"></dl>
       </div>
       <div class="gside">
         <form id="dform" autocomplete="off" onsubmit="return false">
@@ -333,7 +334,6 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
             <div class="row2"><button type="button" id="drec">其他欄位全部改回建議值</button><label class="mm">解析度 <select id="dN"><option value="96">標準</option><option value="160">細緻</option></select></label></div>
           </div>
         </form>
-        <dl class="out lens" id="dlen" aria-label="長度"></dl>
         <p class="summary" id="dsum"></p>
         <ul class="checks" id="dchk"></ul>
         <div class="dlrow"><button type="button" class="btn-main" id="ddl">下載 3MF</button><span class="hintline" id="dinfo" style="margin:0"></span></div>
@@ -366,9 +366,10 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
         <div class="legend">
           <span><i class="sw" style="background:var(--top)"></i>上半（U 夾）</span>
           <span><i class="sw" style="background:var(--bot)"></i>下半（中片）</span>
-          <span><i class="sw" style="background:var(--mute)"></i>金屬銷</span>
+          <span><i class="sw" style="background:var(--mute)"></i><span id="clgP">金屬銷</span></span>
           <div class="gmodes" role="group" aria-label="預覽方式"><button data-g="asm" class="on">組裝</button><button data-g="bend">彎到最大</button><button data-g="print">列印擺放</button></div>
         </div>
+        <dl class="out lens" id="clen" aria-label="長度"></dl>
       </div>
       <div class="gside">
         <form id="cform" autocomplete="off" onsubmit="return false">
@@ -387,10 +388,13 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
               <div class="f wide"><label for="cnz">印表機噴嘴</label><select id="cnz"><option value="0.4" selected>0.4 mm（一般）</option><option value="0.2">0.2 mm（細節，夾片可以更薄）</option></select></div>
             </div></fieldset>
             <fieldset><legend>夾片與銷</legend><div class="fgrid">
+              <div class="f wide"><div class="lab"><label for="cpt">銷的形式</label><button type="button" class="autob" data-k="pt" disabled>自動建議</button></div><select id="cpt"><option value="metal" selected>金屬銷（大頭針、迴紋針、黃銅棒）</option><option value="screw">微型螺絲（眼鏡螺絲、M2–M3）</option><option value="snap">列印卡扣銷（不用膠）</option><option value="ppin">列印直銷（燙平或點膠）</option></select></div>
               <div class="f"><div class="lab"><label for="cti">中片厚度</label><button type="button" class="autob" data-k="ti" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="cti" type="number" step="0.1" min="0.4" max="20" value="1.4" inputmode="decimal"></div></div>
               <div class="f"><div class="lab"><label for="cgz">片間隙（每邊）</label><button type="button" class="autob" data-k="gz" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="cgz" type="number" step="0.05" min="0" max="0.5" value="0.1" inputmode="decimal"></div></div>
-              <div class="f wide"><div class="lab"><label for="cdp">金屬銷直徑</label><button type="button" class="autob" data-k="dp" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="cdp" type="number" step="0.1" min="0.4" max="2.5" value="0.8" inputmode="decimal"></div></div>
+              <div class="f wide" id="cdpBox"><div class="lab"><label for="cdp" id="cdpL">金屬銷直徑</label><button type="button" class="autob" data-k="dp" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="cdp" type="number" step="0.1" min="0.4" max="6" value="0.8" inputmode="decimal"></div></div>
+              <div class="f wide" id="cszBox" hidden><div class="lab"><label for="csz">螺絲</label><button type="button" class="autob" data-k="sz" disabled>自動建議</button></div><select id="csz"><option value="1.2">M1.2（眼鏡螺絲）</option><option value="1.4" selected>M1.4（眼鏡螺絲）</option><option value="1.6">M1.6（眼鏡螺絲）</option><option value="2">M2</option><option value="2.5">M2.5</option><option value="3">M3</option></select></div>
             </div><p class="hintline" id="chint"></p></fieldset>
+            <section class="sev" aria-labelledby="cevt"><h3 id="cevt">銷的形式評估</h3><p class="stat" id="cevh">計算中…</p><ul class="checks" id="cevl"></ul></section>
             <fieldset><legend>連接頸</legend><div class="fgrid">
               <div class="f"><div class="lab"><label for="cdnT">上頸直徑</label><button type="button" class="autob" data-k="dnT" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="cdnT" type="number" step="0.1" min="1" max="40" value="3.2" inputmode="decimal"></div></div>
               <div class="f"><div class="lab"><label for="cLnT">上頸長</label><button type="button" class="autob" data-k="LnT" disabled>自動建議</button></div><div class="u" data-u="mm"><input id="cLnT" type="number" step="0.5" min="0" max="40" value="1.5" inputmode="decimal"></div></div>
@@ -404,7 +408,6 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
             <div class="row2"><button type="button" id="crec">其他欄位全部改回建議值</button><label class="mm">解析度 <select id="cN"><option value="96">標準</option><option value="160">細緻</option></select></label></div>
           </div>
         </form>
-        <dl class="out lens" id="clen" aria-label="長度"></dl>
         <p class="summary" id="csum"></p>
         <ul class="checks" id="cchk"></ul>
         <div class="dlrow"><button type="button" class="btn-main" id="cdl">下載 3MF</button><span class="hintline" id="cinfo" style="margin:0"></span></div>
@@ -484,6 +487,7 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
           <span id="glgP"><i class="sw" style="background:var(--mute)"></i>軸銷</span>
           <div class="gmodes" role="group" aria-label="預覽方式"><button data-g="asm" class="on">組裝分解</button><button data-g="print">列印擺放</button></div>
         </div>
+        <dl class="out lens" id="glen" aria-label="長度"></dl>
       </div>
       <div class="gside">
         <form id="gform" autocomplete="off" onsubmit="return false">
@@ -518,7 +522,6 @@ tr.hi td{background:color-mix(in srgb,var(--top) 11%,transparent)}
             <div class="row2"><button type="button" id="grec">其他欄位全部改回建議值</button><label class="mm">解析度 <select id="gN"><option value="96">標準</option><option value="160">細緻</option></select></label></div>
           </div>
         </form>
-        <dl class="out lens" id="glen" aria-label="長度"></dl>
         <p class="summary" id="gsum"></p>
         <ul class="checks" id="gchk"></ul>
         <div class="dlrow"><button type="button" class="btn-main" id="gdl">下載 3MF</button><span class="hintline" id="ginfo" style="margin:0"></span></div>
@@ -1916,9 +1919,47 @@ const {NZ,fx,r05,store}=window.BJX;
 /* ---- U clevis: geometry ---- */
 const D=Math.PI/180,r1=v=>Math.round(v*10)/10,fl1=v=>Math.floor(v*10+1e-6)/10;
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
-const UAK=['W','ti','gz','dp','dnT','LnT','dnB','LnB','co','dc'],UALL={};UAK.forEach(k=>{UALL[k]=true;});
+const UAK=['pt','W','ti','gz','dp','sz','dnT','LnT','dnB','LnB','co','dc'],UALL={};UAK.forEach(k=>{UALL[k]=true;});
 /* GR: gap between the middle plate's rim and the yoke above it; CT: the middle plate's hole is drilled this much over the pin */
 const GR=.3,CT=.15;
+/* what goes through the three plates (pt): a metal pin, a small screw, a printed snap pin or a printed straight pin.
+   SCR: pan/flat-head screws, eyeglass screws up to M1.6 (head Ø hd × hh; tap = the hole it cuts its own thread in,
+   clr = clearance), SLEN: lengths sold. PPD / SND: printed straight pin and snap pin diameters tried, thickest first */
+const PT=['metal','screw','snap','ppin'],PTN={metal:'金屬銷',screw:'微型螺絲',snap:'列印卡扣銷',ppin:'列印直銷'};
+const SCR={'1.2':{d:1.2,hd:2,hh:.6,tap:.95,clr:1.35,lmax:5},'1.4':{d:1.4,hd:2.3,hh:.7,tap:1.1,clr:1.55,lmax:6},'1.6':{d:1.6,hd:2.6,hh:.8,tap:1.25,clr:1.75,lmax:8},
+  '2':{d:2,hd:3.5,hh:1.2,tap:1.6,clr:2.2,lmax:20},'2.5':{d:2.5,hd:4.5,hh:1.5,tap:2.05,clr:2.7,lmax:25},'3':{d:3,hd:5.5,hh:1.8,tap:2.5,clr:3.3,lmax:30}};
+const SZS=['3','2.5','2','1.6','1.4','1.2'],SLEN=[2,2.5,3,3.5,4,4.5,5,6,8,10,12,14,16,18,20,25,30,35,40],PPD=[3,2.5,2,1.8,1.6,1.5,1.2],SND=[5,4,3.5,3];
+/* the pin's holes. Each outer plate gets a profile from its outer face inward: [radius, depth] points (counterbores,
+   45° seats); the middle plate a plain hole of radius rT it turns on */
+function pinGeo(p,R,w2,tp){
+  const pt=PTN[p.pt]?p.pt:'metal',st=r=>[[r,0],[r,tp]];
+  if(pt==='screw'){
+    /* head on the −z plate, sunk in a counterbore when the plate is thick enough (at least 0.6 mm left under the
+       head); the counterbore is as deep as it takes for a stock length to end just inside the +z plate's outer face.
+       The thread is cut into the +z plate */
+    const S=SCR[p.sz]||SCR['1.4'],rc=S.clr/2,rcb=(S.hd+.3)/2,c0=S.hh+.1,c1=tp-.6,canCb=c1>=c0-1e-9&&R-rcb>=.6-1e-9;
+    const fit=sunk=>{let best=null;for(const l of SLEN.filter(l=>l<=S.lmax)){const hcb=sunk?Math.max(c0,Math.min(c1,p.W-l)):0;if(hcb+l>p.W+1e-9)continue;
+      const eng=hcb+l-(p.W-tp);if(!best||eng>best.eng+1e-9)best={l,hcb,eng,cb:sunk};}return best||{l:0,hcb:0,eng:-1,cb:sunk};};
+    /* sink the head unless that costs thread the screw needs: a thin plate grips more with the head standing proud */
+    const fs=canCb?fit(true):null,fp=fit(false),{l:Ls,hcb,eng,cb}=fs&&fs.eng>=Math.min(1.5*S.d,fp.eng)-1e-9?fs:fp;
+    return {pt,S,rT:rc+.05,cb,hcb,Ls,eng,zHead:-w2+(cb?hcb-S.hh:-S.hh),profM:cb?[[rcb,0],[rcb,hcb],[rc,hcb],[rc,tp]]:st(rc),profP:st(S.tap/2)};
+  }
+  if(pt==='snap'){
+    /* head sunk flush in the −z plate; the prongs pass all three plates squeezed and the barb opens on a 45° seat
+       at the bottom of a counterbore in the +z plate, placed so the prongs stay squeezed by del (as the 轉軸球頭
+       snap pin): the spring pulls the head onto its seat and takes up the play. x runs from the head's top face */
+    const d=p.dp,rp=d/2,rA=(d+.1)/2,rT=(d+.25)/2,hb=Math.min(.6,Math.max(.3,.09*d)),play=rA-rp,dc=hb-play;
+    const sn={rp,hb,play,dc,tc:Math.min(.25,.05*d),flat:Math.max(.3,.1*d),land:.4,w:Math.max(.8,2*dc+.3)};
+    sn.d0=rp-sn.flat;sn.lead=(hb+sn.tc)/Math.tan(30*D);
+    const dh=d+2,th=Math.max(1,r1(.3*d)),rcbh=(dh+.4)/2,xt=p.W-.2,xb0=xt-sn.lead-sn.land-hb,del=dc/2,us0=xb0+play+del,rcb=rA+hb+.25,us1=us0+rcb-rA;
+    const Ls=Math.min(1.5*d,xt-th-.5);Object.assign(sn,{xt,xb0,xs:xt-Ls,Ls,del,strain:Ls>0?1.5*dc*(rp-sn.w/2)/(Ls*Ls):1});
+    const dP=p.W-us1,profP=dP>=0?[[rcb,0],[rcb,dP],[rA,p.W-us0],[rA,tp]]:[[rA+p.W-us0,0],[rA,p.W-us0],[rA,tp]];
+    return {pt,sn,d,dh,th,rcbh,rA,rT,rcb,headIn:tp-th,seatIn:us0-(p.W-tp),profM:[[rcbh,0],[rcbh,th],[rA,th],[rA,tp]],profP};
+  }
+  /* printed straight pin: a snug hole in the outer plates (glued or its ends melted over), the middle plate turns on it */
+  if(pt==='ppin')return {pt,d:p.dp,rT:(p.dp+.25)/2,len:p.W+1,profM:st(p.dp/2),profP:st(p.dp/2)};
+  return {pt,rT:(p.dp+CT)/2,profM:st(p.dp/2),profP:st(p.dp/2)};
+}
 /* metal core in a neck (co: '0' none, 'T' upper, 'B' lower, 'TB' both): a blind hole of the core's diameter up the
    neck's axis from the end ball's flat. cwOf: the wall it needs round it, [fine, still printable], by nozzle */
 const CORES=[1.5,1.2,1,.8,.6,.5,.4],cwOf=nz=>nz===.2?[.3,.2]:[.5,.35],up05=v=>Math.ceil(v*20-1e-6)/20;
@@ -1932,7 +1973,8 @@ function cGeo(p){
   const yn0=ys+hy+hlT,yT=yn0+p.LnT+rbT;
   const a=Math.min(rnB,.5*R),ty0=a<R/Math.SQRT2?Math.SQRT2*R-a:Math.sqrt(R*R-a*a),yt1=Math.max(R+Math.max(.5,.4*R),ty0+.2);
   const hlB=Math.max(.4,rnB-p.ti/2,Math.hypot(a,p.ti/2)-rnB),yl1=yt1+hlB,yB=yl1+p.LnB+rbB;
-  const co=String(p.co||'0'),cT=co.includes('T'),cB=co.includes('B'),rc=p.dc/2,cw=cwOf(p.nz)[0],t2=p.ti/2,rhT=(p.dp+CT)/2;
+  const pin=pinGeo(p,R,w2,tp),rhT=pin.rT;
+  const co=String(p.co||'0'),cT=co.includes('T'),cB=co.includes('B'),rc=p.dc/2,cw=cwOf(p.nz)[0],t2=p.ti/2;
   /* a cored ball is cut flat a little wider (rim at least 0.6 mm round the hole) so it still sits firmly on the bed */
   const flat=(De,on)=>{const rb=De/2,f=Math.max(.2,Math.min(.5,r1(.05*De)));return on?Math.min(up05(Math.max(f,rb-Math.sqrt(Math.max(0,rb*rb-(rc+.6)**2)))),.35*rb):f;};
   const flT=flat(p.Dt,cT),flB=flat(p.Db,cB);
@@ -1943,7 +1985,7 @@ function cGeo(p){
   /* fork: through the yoke to 0.5 mm above the slot; tongue: through the stem into the round plate, a shell short of the pin hole */
   const yEF=reach(rnT,yn0,ys+hy,Math.min(b0,w2),ys+.5),yEB=Math.min(yl1,reach(rnB,yl1,yt1,Math.min(a,t2),rhT+z.shell));
   const rim=(De,fl)=>{const rb=De/2;return Math.sqrt(Math.max(0,rb*rb-(rb-fl)**2));};
-  return {z,R,w2,zs,tp,rnT,rnB,rbT,rbB,ys,b0,hy,hlT,yn0,yT,a,ty0,yt1,hlB,yl1,yB,rhF:p.dp/2,rhT,flT,flB,thin:p.dp<.75,
+  return {z,R,w2,zs,tp,rnT,rnB,rbT,rbB,ys,b0,hy,hlT,yn0,yT,a,ty0,yt1,hlB,yl1,yB,pin,rhT,flT,flB,thin:pin.pt==='metal'&&p.dp<.75,
     co,cT,cB,rc,y0F,y0B,yEF,yEB,LcT:y0F-yEF,LcB:y0B-yEB,inT:yn0-yEF,inB:yl1-yEB,rimT:rim(p.Dt,flT),rimB:rim(p.Db,flB),
     L:y0F+y0B,C:yT+yB};
 }
@@ -2006,6 +2048,9 @@ function cRec(p,auto){
   if(tp<z.shell){tp=z.shell;ti=room-2*tp;}
   if(ti<z.shell)ti=room/3;
   ti=Math.max(.4,fl1(ti));
+  /* a screw's thread and a snap pin's head and barb seat live in the outer plates: give them a third each */
+  const pt=PTN[q.pt]?q.pt:'metal';
+  if((pt==='screw'||pt==='snap')&&fl1(room/3)>=z.shell-1e-9&&fl1(room/3)<ti)ti=fl1(room/3);
   /* the core has to fit the neck and run on into the joint: the fork's yoke, the tongue's stem and middle plate.
      Thicken the middle plate for it if that keeps the outer plates as they were; when that only allows a core under
      Ø0.6, let the outer plates give up to 0.2 mm (never under the nozzle's warning wall) */
@@ -2017,8 +2062,28 @@ function cRec(p,auto){
   }
   if(cB&&(room-tiFor(q.dc))/2>=floor-1e-9)ti=tiFor(q.dc);
   set('ti',ti);
-  set('dp',PINS.find(d=>d<=.22*q.Dk+1e-9&&R-(d+CT)/2>=z.shell-1e-9)||.5);
+  /* the thickest pin of the type that leaves the middle plate a nozzle wall round its hole (and, for the snap pin and
+     the screw, fits its head and grip in the outer plates) */
+  const w2=q.W/2,tpq=w2-q.ti/2-q.gz,wallT=rT=>R-rT>=z.shell-1e-9;
+  if(pt==='metal')set('dp',PINS.find(d=>d<=.22*q.Dk+1e-9&&R-(d+CT)/2>=z.shell-1e-9)||.5);
+  else if(pt==='ppin'){const mn=q.nz===.2?1.2:1.5;set('dp',PPD.find(d=>d>=mn&&d<=.45*q.Dk+1e-9&&wallT((d+.25)/2))||mn);}
+  else if(pt==='snap'){
+    const ok=d=>{const g=pinGeo(Object.assign({},q,{dp:d}),R,w2,tpq);return R-g.rcbh>=.6-1e-9&&wallT(g.rT)&&g.headIn>=.6-1e-9&&g.seatIn>=.5-1e-9&&g.sn.xs>=g.th+.3&&g.sn.strain<=.035;};
+    set('dp',SND.find(d=>d<=.5*q.Dk+1e-9&&ok(d))||3);
+  }else{
+    const grip=(s,k)=>{const S=SCR[s],g=pinGeo(Object.assign({},q,{sz:s}),R,w2,tpq);return wallT(g.rT)&&R-S.tap/2>=z.shell-1e-9&&S.hd<=q.Dk+1e-9&&g.eng>=k*S.d-1e-9;};
+    set('sz',SZS.find(s=>grip(s,1.5))||SZS.find(s=>grip(s,1))||'1.2');
+  }
   return q;
+}
+/* the pin type too, when it is on 自動: every type on its own suggestion, the one with fewest red, then yellow
+   checks, in the order metal pin, screw, snap pin, printed pin */
+function cRecAll(p,auto){
+  if(!auto.pt)return cRec(p,auto);
+  let best=null;
+  PT.forEach((t,i)=>{const q=cRec(Object.assign({},p,{pt:t}),auto),c=cChecks(q,cDims(q)),k=[c.filter(x=>x[0]==='bad').length,c.filter(x=>x[0]==='warn').length,i];
+    if(!best||k[0]<best.k[0]||k[0]===best.k[0]&&(k[1]<best.k[1]||k[1]===best.k[1]&&k[2]<best.k[2]))best={k,q};});
+  return best.q;
 }
 function cChecks(p,d){
   const c=[],put=(l,t)=>c.push([l,t]),z=d.z,lv=v=>v>=z.shell-1e-9?'ok':v>=z.wWarn-1e-9?'warn':'bad',LV=['ok','warn','bad'];
@@ -2034,9 +2099,36 @@ function cChecks(p,d){
       +(d.cB&&p.ti>=p.dc+2*cwOf(p.nz)[0]-1e-9?'（中片加厚是為了讓下頸的金屬芯穿進去，換細一點的芯就能減薄）':'')));
     put(li,`中片 ${fx(p.ti,2)} mm 厚`+(li==='ok'?'':`，${p.nz} 噴嘴${li==='warn'?'印得出來但偏薄':'印不牢'}：加大關節寬度，或加厚中片（外片會跟著變薄）${li==='bad'?n2:''}`));
   }
-  const hw=d.R-d.rhT,lh=lv(hw);
-  if(!(p.dp>=.4&&p.dp<=2.5))put('bad','金屬銷直徑要在 Ø0.4–Ø2.5 mm 之間（大頭針、昆蟲針、迴紋針、小鐵釘或黃銅棒）');
-  else put(lh,`${d.thin?'細金屬銷':'金屬銷'} Ø${fx(p.dp)}，中片的孔周圍還有 ${fx(hw,2)} mm`+(lh==='ok'?'':lh==='warn'?'，偏薄：換細一點的銷或加大中球':'，太薄會裂：換細一點的銷或加大中球'));
+  const pn=d.pin,hw=d.R-d.rhT,lh=lv(hw),hwTxt=`中片的孔周圍還有 ${fx(hw,2)} mm`+(lh==='ok'?'':lh==='warn'?'，偏薄：換細一點的銷或加大中球':'，太薄會裂：換細一點的銷或加大中球');
+  const worst=(...l)=>LV[Math.max(...l.map(x=>typeof x==='string'?LV.indexOf(x):x))];
+  if(pn.pt==='metal'){
+    if(!(p.dp>=.4&&p.dp<=2.5))put('bad','金屬銷直徑要在 Ø0.4–Ø2.5 mm 之間（大頭針、昆蟲針、迴紋針、小鐵釘或黃銅棒）');
+    else put(lh,`${d.thin?'細金屬銷':'金屬銷'} Ø${fx(p.dp)}，${hwTxt}`);
+  }else if(pn.pt==='ppin'){
+    const mn=p.nz===.2?1.2:1.5,good=p.nz===.2?1.5:2;
+    if(!(p.dp>=mn&&p.dp<=4))put('bad',`列印直銷要在 Ø${mn}–Ø4 mm 之間，再細就印不出來：中球太小就改用金屬銷`);
+    else{const th=p.dp<good-1e-9;put(worst(lh,th?1:0),`列印直銷 Ø${fx(p.dp)}，${hwTxt}`+(lh==='ok'&&th?`；Ø${good} 以下的列印銷容易斷，裝的時候別硬敲，或改用金屬銷`:''));}
+  }else if(pn.pt==='snap'){
+    const sn=pn.sn,rim=d.R-pn.rcbh;
+    if(!(p.dp>=3&&p.dp<=6))put('bad','列印卡扣銷要在 Ø3–Ø6 mm 之間，再細卡扣臂會斷：中球太小就改用金屬銷或螺絲');
+    else if(rim<.6-1e-9)put('bad',`中球太小，外片放不下 Ø${fx(pn.dh)} 的銷頭：加大中球或改用細一點的銷`);
+    else if(pn.headIn<.4-1e-9)put('bad','外片太薄，放不下銷頭的沉頭孔：加大關節寬度或減薄中片');
+    else if(pn.seatIn<.3-1e-9)put('bad','外片太薄，放不下倒鉤的座：加大關節寬度或減薄中片');
+    else if(sn.xs<pn.th+.3)put('bad','關節太窄，放不下卡扣臂：加大關節寬度');
+    else{
+      const thin=pn.headIn<.6-1e-9||pn.seatIn<.5-1e-9,stiff=sn.strain>.035,small=p.dp<4-1e-9;
+      put(worst(lh,thin||stiff||small?1:0),`列印卡扣銷 Ø${fx(p.dp)}（頭 Ø${fx(pn.dh)}，倒鉤高 ${fx(sn.hb,2)} mm），${hwTxt}`+(lh!=='ok'?''
+        :thin?'；外片偏薄，銷頭或倒鉤的座只剩一點點：加大關節寬度或減薄中片':stiff?'；卡扣臂短，壓進去很緊、容易斷：加大關節寬度':small?'；Ø4 以下卡扣臂偏細，用 PETG、裝的時候慢慢壓':''));
+    }
+  }else{
+    const S=pn.S,e=pn.eng;
+    if(!pn.Ls||e<.5)put('bad',`關節寬度 ${fx(p.W)} mm 裝不下 M${p.sz} 螺絲（螺牙咬不到另一片外片）：換小一號的螺絲或加大關節寬度`);
+    else{
+      const le=e>=1.5*S.d-1e-9?0:e>=S.d-1e-9?1:2;
+      put(worst(lh,le),`M${p.sz} × ${fx(pn.Ls)} mm 螺絲，螺牙咬進外片 ${fx(e,2)} mm，${hwTxt}`+(lh!=='ok'?'':le===2?'：咬太少，一鎖就滑牙：換小一號的螺絲或加厚外片':le?'；咬得偏少，別鎖太緊，滑牙就換長一號或改用金屬銷':''));
+      put(S.hd>p.Dk+1e-9?'warn':'ok',pn.cb?`螺絲頭（Ø${fx(S.hd)}）沉在外片裡`:`螺絲頭 Ø${fx(S.hd)} 凸出外片 ${fx(S.hh)} mm`+(S.hd>p.Dk+1e-9?'，比中球還寬：換小一號的螺絲':''));
+    }
+  }
   if(!(p.dnT>=1&&p.dnB>=1))put('bad','頸直徑至少要 Ø1 mm');
   else{
     const gq=(dn,De)=>dn<=.65*De+1e-9?0:dn<=De-1?1:2,g=Math.max(gq(p.dnT,p.Dt),gq(p.dnB,p.Db)),qT=Math.round(p.dnT/p.Dt*100),qB=Math.round(p.dnB/p.Db*100);
@@ -2118,6 +2210,18 @@ function coreEnd(P,T,Lr,yE,rc,K,sg){
   for(let j=0;j<K;j++){const j1=(j+1)%K;for(const t of [[H0[j],H1[j],H1[j1]],[H0[j],H1[j1],H0[j1]]]){const c=P[t[0]];T.push(orient(P,t,[-c[0],0,-c[2]]));}}
   cap(P,T,H1,[0,sg,0]);
 }
+/* a round hole's surface between two rings about the z axis: (nr, nu) is its normal in the radius–depth plane, depth
+   running from the plate's outer face (z = zOut) inward, i.e. along −sg z */
+function revWall(P,T,A,B,nr,nu,sg){
+  const k=A.length;for(let j=0;j<k;j++){const j1=(j+1)%k;for(const t of [[A[j],B[j],B[j1]],[A[j],B[j1],A[j1]]]){const c=P[t[0]],h=Math.hypot(c[0],c[1])||1;T.push(orient(P,t,[nr*c[0]/h,nr*c[1]/h,-sg*nu]));}}
+}
+/* the hole through an outer plate along its profile: H0 / Hn are the rings on the outer and inner faces */
+function profHole(P,T,H0,Hn,prof,zOut,sg,KH){
+  const rings=[H0];
+  for(let i=1;i<prof.length-1;i++){const [r,u]=prof[i],z=zOut-sg*u,Rg=[];for(let j=0;j<KH;j++){const t=(j+.5)/KH*2*Math.PI;Rg.push(P.push([r*Math.cos(t),r*Math.sin(t),z])-1);}rings.push(Rg);}
+  rings.push(Hn);
+  for(let i=0;i<rings.length-1;i++)revWall(P,T,rings[i],rings[i+1],-(prof[i+1][1]-prof[i][1]),prof[i+1][0]-prof[i][0],sg);
+}
 function holeWall(P,T,A,B){const k=A.length;for(let j=0;j<k;j++){const j1=(j+1)%k;for(const t of [[A[j],B[j],B[j1]],[A[j],B[j1],A[j1]]]){const c=P[t[0]];T.push(orient(P,t,[-c[0],-c[1],0]));}}}
 /* a plate of outline Q (open between its first and last point, where the ring stack joins) swept over the z
    levels Z; end columns come from the ring (col0, colN). Side walls face away from the pin axis */
@@ -2146,7 +2250,7 @@ function tongueOutline(R,a,ty0,yt1,M){
 const sizes=N=>({M:4*Math.round(N/6),KH:4*Math.round(N/16)});
 const kx=(x,z)=>x.toFixed(9)+','+z.toFixed(9);
 function cFork(p,d){
-  const {M,KH}=sizes(p.N),P=[],T=[],{R,w2,zs,b0,ys,hy,yn0,rnT,rbT,flT,rhF}=d;
+  const {M,KH}=sizes(p.N),P=[],T=[],{R,w2,zs,b0,ys,hy,yn0,rnT,rbT,flT,pin}=d;
   const rg=rectRing(b0,w2,M,[zs]),ang=rg.map(([x,z])=>Math.atan2(z,x)),at=new Map();
   const r0=rg.map(([x,z])=>{const i=P.push([x,ys,z])-1;at.set(kx(x,z),i);return i;}),V=(x,z)=>at.get(kx(x,z));
   const ring=(y,pts)=>pts.map(q=>P.push([q[0],y,q[1]])-1),round=r=>ang.map(t=>[r*Math.cos(t),r*Math.sin(t)]);
@@ -2157,9 +2261,10 @@ function cFork(p,d){
   for(const sg of [1,-1]){
     const Z=Zs.map(v=>sg*v),G=plateWall(P,T,Q,Z,Z.map(v=>V(b0,v)),Z.map(v=>V(-b0,v))),L=Z.length-1;
     inner[sg]=Xt.map(x=>P.push([x,ys,sg*zs])-1);
-    const Ho=holedFace(P,T,[...G.map(c=>c[L]),...Xt.map(x=>V(x,sg*w2))],sg*w2,[0,0,sg],rhF,KH);
-    const Hi=holedFace(P,T,[...G.map(c=>c[0]),...inner[sg]],sg*zs,[0,0,-sg],rhF,KH);
-    holeWall(P,T,Ho,Hi);
+    const prof=sg>0?pin.profP:pin.profM;
+    const Ho=holedFace(P,T,[...G.map(c=>c[L]),...Xt.map(x=>V(x,sg*w2))],sg*w2,[0,0,sg],prof[0][0],KH);
+    const Hi=holedFace(P,T,[...G.map(c=>c[0]),...inner[sg]],sg*zs,[0,0,-sg],prof[prof.length-1][0],KH);
+    profHole(P,T,Ho,Hi,prof,sg*w2,sg,KH);
   }
   /* the slot roof between the plates, under the yoke */
   const side=sx=>rg.filter(([x,z])=>x===sx&&Math.abs(z)<zs).map(q=>q[1]).sort((u,v)=>u-v);
@@ -2175,23 +2280,52 @@ function cTongue(p,d){
   const Rs=[r0,...neckBall(rnB,p.LnB+rbB,rbB,flB,p.N).map(([r,s])=>ring(-yl1-s,round(r)))].reverse();
   strip(T,Rs);if(d.cB)coreEnd(P,T,Rs[0],-d.yEB,d.rc,KH,-1);else cap(P,T,Rs[0],[0,-1,0]);
   const Z=rg.filter(([x])=>x===a).map(q=>q[1]).sort((u,v)=>u-v),Xb=rg.filter(([x,z])=>z===t2&&Math.abs(x)<a).map(q=>q[0]).sort((u,v)=>u-v);
-  const G=plateWall(P,T,tongueOutline(R,a,ty0,yt1,M),Z,Z.map(v=>V(a,v)),Z.map(v=>V(-a,v))),L=Z.length-1;
-  const Hf=holedFace(P,T,[...G.map(c=>c[L]),...Xb.map(x=>V(x,t2))],t2,[0,0,1],rhT,KH);
-  const Hb=holedFace(P,T,[...G.map(c=>c[0]),...Xb.map(x=>V(x,-t2))],-t2,[0,0,-1],rhT,KH);
-  holeWall(P,T,Hf,Hb);
+  const G=plateWall(P,T,tongueOutline(R,a,ty0,yt1,M),Z,Z.map(v=>V(a,v)),Z.map(v=>V(-a,v))),L=Z.length-1,n=G.length;
+  /* each flat face in two: the round plate (convex, closed by the chord across the stem's top, G[1]–G[n−2]) carries
+     the hole; the stem below it is a rectangle filled on its own, so a hole wider than the stem can't cut across it */
+  const face=(l,zc,sg)=>{
+    const H=holedFace(P,T,G.slice(1,n-1).map(c=>c[l]),zc,[0,0,sg],rhT,KH);
+    const S=[G[0][l],G[1][l],G[n-2][l],G[n-1][l],...Xb.map(x=>V(x,zc))];let cx=0,cy=0;S.forEach(i=>{cx+=P[i][0];cy+=P[i][1];});
+    const ci=P.push([cx/S.length,cy/S.length,zc])-1;for(let j=0;j<S.length;j++)T.push(orient(P,[ci,S[j],S[(j+1)%S.length]],[0,0,sg]));
+    return H;
+  };
+  holeWall(P,T,face(L,t2,1),face(0,-t2,-1));
+  return {P,T};
+}
+/* a straight bar along x from x0 to x1 with the cross-section `out` ([y, z] round the origin, which it must enclose) */
+function prismX(out,x0,x1){
+  const P=[],T=[],n=out.length,A=out.map(([y,z])=>P.push([x0,y,z])-1),B=out.map(([y,z])=>P.push([x1,y,z])-1);
+  for(let j=0;j<n;j++){const j1=(j+1)%n,w=[0,out[j][0]+out[j1][0],out[j][1]+out[j1][1]];T.push(orient(P,[A[j],A[j1],B[j1]],w),orient(P,[A[j],B[j1],B[j]],w));}
+  const ca=P.push([x0,0,0])-1,cb=P.push([x1,0,0])-1;
+  for(let j=0;j<n;j++){const j1=(j+1)%n;T.push(orient(P,[ca,A[j],A[j1]],[-1,0,0]),orient(P,[cb,B[j],B[j1]],[1,0,0]));}
   return {P,T};
 }
 /* assembled (straight and bent as far as it goes) and the print layout: both parts upright, end ball flat on the bed */
 function cBuild(p,d){
-  const A=cFork(p,d),B=cTongue(p,d),I3=[[1,0,0],[0,1,0],[0,0,1]],h=d.w2+.15;
-  const pin=fin(revolve([{r:0,y:-h},{r:p.dp/2,y:-h},{r:p.dp/2,y:h},{r:0,y:h}].map(q=>({r:q.r,y:q.y,tag:'P'})),24),[[1,0,0],[0,0,-1],[0,1,0]],[0,0,0]);
+  const A=cFork(p,d),B=cTongue(p,d),I3=[[1,0,0],[0,1,0],[0,0,1]],pn=d.pin,w2=d.w2;
+  /* the pin along z: a revolved profile (r, z) from −z to +z, or the snap pin turned from its print frame */
+  const alongZ=pr=>fin(revolve(pr.map(q=>({r:q[0],y:q[1],tag:'P'})),32),[[1,0,0],[0,0,-1],[0,1,0]],[0,0,0]);
+  let pin,pinPrint=null;
+  if(pn.pt==='screw'){
+    const S=pn.S,z0=pn.zHead,z1=z0+S.hh,zt=z1+pn.Ls,ch=Math.min(.15,S.d*.1);
+    pin=alongZ([[0,z0],[S.hd/2,z0],[S.hd/2,z1],[S.d/2,z1],[S.d/2,zt-ch],[S.d/2-ch,zt],[0,zt]]);
+  }else if(pn.pt==='snap'){
+    const sn=pn.sn,rh=pn.dh/2,fc=Math.min(.3,pn.th*.25),M=snapBody(sn,[[0,rh-fc],[fc,rh],[pn.th,rh],[pn.th+.05,sn.rp],[sn.xs,sn.rp]],pn.rA,true);
+    pin=fin(M,[[0,1,0],[0,0,1],[1,0,0]],[0,0,-w2]);pinPrint={k:'P',name:'snap_pin',m:fin(M,I3,[0,0,0])};
+  }else if(pn.pt==='ppin'){
+    const r=p.dp/2,h=pn.len/2;pin=alongZ([[0,-h],[r,-h],[r,h],[0,h]]);
+    /* printed lying down on a flat (about an eighth of the diameter), so it bends along its layers, not across them */
+    const f=Math.max(.15,.12*p.dp),K=32,out=[];
+    for(let j=0;j<K;j++){const t=2*Math.PI*j/K;out.push([r*Math.cos(t),Math.max(r*Math.sin(t),-(r-f))]);}
+    pinPrint={k:'P',name:'print_pin',m:prismX(out,0,pn.len)};
+  }else{const h=w2+.15;pin=alongZ([[0,-h],[p.dp/2,-h],[p.dp/2,h],[0,h]]);}
   const th=Math.max(0,d.bend-1)*D,c=Math.cos(th),s=Math.sin(th),RB=[[c,-s,0],[s,c,0],[0,0,1]];
   /* the metal cores, shown in the assembled views only */
   const rod=(y0,y1,rows)=>({k:'P',m:fin(revolve([{r:0,y:y0},{r:.97*d.rc,y:y0},{r:.97*d.rc,y:y1},{r:0,y:y1}].map(q=>({r:q.r,y:q.y,tag:'P'})),16),rows,[0,0,0])});
   const cores=rows=>[...(d.cT?[rod(d.yEF,d.y0F-.02,I3)]:[]),...(d.cB?[rod(-d.y0B+.02,-d.yEB,rows)]:[])];
   const out={asm:[{k:'A',m:fin(A,I3,[0,0,0])},{k:'B',m:fin(B,I3,[0,0,0])},{k:'P',m:pin},...cores(I3)],
     bend:[{k:'A',m:fin(A,I3,[0,0,0])},{k:'B',m:fin(B,RB,[0,0,0])},{k:'P',m:pin},...cores(RB)],
-    print:[{k:'A',name:'clevis_upper_fork',m:fin(A,[[-1,0,0],[0,0,-1],[0,-1,0]],[0,0,0])},{k:'B',name:'clevis_lower_tongue',m:fin(B,[[1,0,0],[0,0,-1],[0,1,0]],[0,0,0])}]};
+    print:[{k:'A',name:'clevis_upper_fork',m:fin(A,[[-1,0,0],[0,0,-1],[0,-1,0]],[0,0,0])},{k:'B',name:'clevis_lower_tongue',m:fin(B,[[1,0,0],[0,0,-1],[0,1,0]],[0,0,0])},...(pinPrint?[pinPrint]:[])]};
   let x=0;const gap=5;
   out.print.forEach(o=>{o.b=bbox(o.m.P);o.x0=x;x+=o.b[1][0]-o.b[0][0]+gap;});
   const tw=x-gap;
@@ -2200,11 +2334,11 @@ function cBuild(p,d){
   return out;
 }
 /* ---- U clevis: page ---- */
-const F={Dk:$('#cDk'),Dt:$('#cDt'),Db:$('#cDb'),nz:$('#cnz'),W:$('#cW'),ti:$('#cti'),gz:$('#cgz'),dp:$('#cdp'),dnT:$('#cdnT'),LnT:$('#cLnT'),dnB:$('#cdnB'),LnB:$('#cLnB'),co:$('#cco'),dc:$('#cdc'),N:$('#cN')};
+const F={Dk:$('#cDk'),Dt:$('#cDt'),Db:$('#cDb'),nz:$('#cnz'),pt:$('#cpt'),W:$('#cW'),ti:$('#cti'),gz:$('#cgz'),dp:$('#cdp'),sz:$('#csz'),dnT:$('#cdnT'),LnT:$('#cLnT'),dnB:$('#cdnB'),LnB:$('#cLnB'),co:$('#cco'),dc:$('#cdc'),N:$('#cN')};
 const num=(v,def)=>{const n=parseFloat(v);return isFinite(n)?n:def;};
 const CON={'0':'不加','T':'只加上頸','B':'只加下頸','TB':'上下都加'};
-const fromVals=v=>({Dk:num(v.Dk,4),Dt:num(v.Dt,5),Db:num(v.Db,5),nz:+v.nz===.2?.2:.4,W:num(v.W,4),ti:num(v.ti,1.4),gz:num(v.gz,.1),dp:num(v.dp,.8),dnT:num(v.dnT,3.2),LnT:num(v.LnT,1.5),dnB:num(v.dnB,3.2),LnB:num(v.LnB,1.5),
-  co:CON[v.co]?String(v.co):'0',dc:num(v.dc,.8),N:+v.N||96});
+const fromVals=v=>({Dk:num(v.Dk,4),Dt:num(v.Dt,5),Db:num(v.Db,5),nz:+v.nz===.2?.2:.4,pt:PTN[v.pt]?String(v.pt):'metal',W:num(v.W,4),ti:num(v.ti,1.4),gz:num(v.gz,.1),dp:num(v.dp,.8),sz:SCR[v.sz]?String(v.sz):'1.4',
+  dnT:num(v.dnT,3.2),LnT:num(v.LnT,1.5),dnB:num(v.dnB,3.2),LnB:num(v.LnB,1.5),co:CON[v.co]?String(v.co):'0',dc:num(v.dc,.8),N:+v.N||96});
 const vals=()=>{const v={};Object.keys(F).forEach(k=>{v[k]=F[k].value;});return v;};
 const cRead=()=>fromVals(vals());
 let GV=null;try{GV=initGV($('#cfig'));}catch(e){GV=null;}
@@ -2215,28 +2349,49 @@ try{const v=store.get('oblique-ball-nozzle');if(v==='0.2'||v==='0.4')F.nz.value=
 F.nz.addEventListener('change',()=>store.set('oblique-ball-nozzle',F.nz.value));
 const auto=Object.assign({},UALL);
 let cur=null,curP=null,raf=0;
-const recTxt=(k,v)=>k==='co'?CON[v]:k==='dp'||k==='dnT'||k==='dnB'||k==='dc'?`Ø${fx(v)}`:fx(v,k==='gz'?2:1);
+const recTxt=(k,v)=>k==='co'?CON[v]:k==='pt'?PTN[v]:k==='sz'?`M${v}`:k==='dp'||k==='dnT'||k==='dnB'||k==='dc'?`Ø${fx(v)}`:fx(v,k==='gz'?2:1);
+const pinPart=(p,d)=>{const pn=d.pin;return pn.pt==='screw'?`M${p.sz} × ${fx(pn.Ls)} mm 螺絲`:pn.pt==='snap'?`Ø${fx(p.dp)} 列印卡扣銷`:pn.pt==='ppin'?`Ø${fx(p.dp)} 列印直銷`:`Ø${fx(p.dp)} ${d.thin?'細金屬銷':'金屬銷'}`;};
 const pinName=dp=>dp<.75?'大頭針或昆蟲針':'迴紋針、黃銅棒或小鐵釘';
 const coreName=dc=>dc<.75?'鋼琴線（彈簧鋼線），或剪掉頭的昆蟲針':dc<=1.25?'黃銅棒或鋼琴線':'黃銅棒';
 function cRegen(){
-  raf=0;const p=cRead(),r=cRec(p,auto);
+  raf=0;const p=cRead(),r=cRecAll(p,auto);
   UAK.forEach(k=>{if(auto[k]){p[k]=r[k];F[k].value=r[k];}});
   cSaveDraft();
   const d=cDims(p),c=cChecks(p,d),bad=c.some(x=>x[0]==='bad');curP=p;cur=null;
   $$('#cform .autob[data-k]').forEach(b=>{const k=b.dataset.k,man=!auto[k];b.disabled=!man;b.classList.toggle('man',man);
-    b.textContent=man?`改回建議 ${recTxt(k,cRec(p,Object.assign({},auto,{[k]:true}))[k])}`:'自動建議';});
+    b.textContent=man?`改回建議 ${recTxt(k,(k==='pt'?cRecAll:cRec)(p,Object.assign({},auto,{[k]:true}))[k])}`:'自動建議';});
+  clearTimeout(evT);evT=setTimeout(()=>evalPins(p),150);
+  const pn=d.pin,pt=pn.pt,printed=pt==='snap'||pt==='ppin';
+  $('#cdpBox').hidden=pt==='screw';$('#cszBox').hidden=pt!=='screw';
+  $('#cdpL').textContent={metal:'金屬銷直徑',snap:'卡扣銷直徑',ppin:'列印直銷直徑',screw:'銷直徑'}[pt];
+  $('#clgP').textContent={metal:'金屬銷',screw:'螺絲',snap:'卡扣銷（列印）',ppin:'列印直銷'}[pt];
   const noCore=p.co==='0';F.dc.disabled=noCore;if(noCore)$('#cform .autob[data-k="dc"]').disabled=true;
   const cl=[...(d.cT?[`上半 ${fx(d.LcT)} mm`]:[]),...(d.cB?[`下半 ${fx(d.LcB)} mm`]:[])].join('、');
   $('#ccore').textContent=noCore?`頸比 Ø${+d.z.thin} 細時，自動建議會在頸裡加金屬芯：端球削平的那面開一個沿頸中心的導孔，印好後鑽到底、插一段金屬棒，頸就不會從層線斷開。`
     :`端球削平的那面有 Ø${fx(p.dc)} 的芯孔，深度：${cl}。印好後用 Ø${fx(p.dc)} 鑽頭（手鑽）沿孔鑽到底，把孔裡的殘料清乾淨；剪同樣長的 Ø${fx(p.dc)} ${coreName(p.dc)}，沾瞬間膠推到底，和削平面齊平。`;
-  const dr=fx(p.dp+.1),dr2=fx(p.dp+.2);
-  $('#chint').textContent=`銷用 Ø${fx(p.dp)} 的${pinName(p.dp)}。Ø1.5 以下的孔 FDM 印不準，檔案裡的孔只用來定位：先把中片插進 U 夾，三片的孔對齊，用 Ø${fx(p.dp)} 鑽頭（手鑽）一起鑽穿；再拿出中片，用 Ø${dr}–${dr2} 的鑽頭把中片的孔擴大，讓它轉得動。片間隙越小越緊、越停得住姿勢；印出來太緊就用砂紙磨中片兩面。`;
-  $('#cpin').textContent=`組裝：${noCore?'':'先把金屬芯黏好、等膠乾，再組裝。'}中片插進 U 夾，銷從一邊穿過三片，兩端剪到和外片齊平（約 ${fx(p.W)} mm 長），外片兩邊的孔口各點一小滴瞬間膠；用果凍膠比較不會流進中片，點完先來回彎幾下。`;
+  const dr=fx(p.dp+.1),dr2=fx(p.dp+.2),pre=noCore?'':'先把金屬芯黏好、等膠乾，再組裝。',gapT='片間隙越小越緊、越停得住姿勢；印出來太緊就用砂紙磨中片兩面。';
+  if(pt==='screw'){
+    const S=pn.S,small=S.d<2;
+    $('#chint').textContent=`用 M${p.sz} × ${fx(pn.Ls)} mm 的${small?'眼鏡螺絲或模型用自攻螺絲':'小螺絲（盤頭或平頭，自攻牙最好）'}。螺絲頭${pn.cb?`沉在一邊外片的沉頭孔裡（Ø${fx(S.hd+.3)}、深 ${fx(pn.hcb,2)} mm）`:`凸出外片 ${fx(S.hh)} mm（外片太薄，沉下去螺牙會咬不夠）`}；這片外片和中片的孔比螺絲大，讓它空轉，另一片外片的孔 Ø${fx(S.tap,2)} 比螺絲細，鎖進去時自己攻出螺牙，螺絲尾端停在外片裡不會凸出來。`
+      +(small?`Ø2 以下的孔印不準：先把中片插進 U 夾，用 Ø${fx(S.tap,2)} 鑽頭三片一起鑽穿，再拿出中片，把頭那邊的外片和中片的孔用 Ø${fx(S.clr,2)} 鑽頭擴大。`:'')+gapT;
+    $('#cpin').textContent=`組裝：${pre}中片插進 U 夾，螺絲從${pn.cb?'沉頭孔':'頭那邊的外片'}穿過去，鎖進另一片外片；鎖到關節轉起來有點阻力、停得住姿勢就好，再鎖會滑牙。螺絲鬆緊可以隨時調，怕它自己鬆掉就在螺牙上點一點螺絲膠或指甲油。`;
+  }else if(pt==='snap'){
+    const sn=pn.sn;
+    $('#chint').textContent=`卡扣銷和兩個零件一起印（第 3 個零件）。銷頭 Ø${fx(pn.dh)} 沉在一邊外片裡和外片齊平，尾端開槽分成兩支卡扣臂，穿過三片，倒鉤卡在另一邊外片孔裡的 45° 斜面上；裝好後卡扣臂仍壓縮 ${fx(sn.del,2)} mm，一直把兩片外片往中片拉緊，關節不會晃，也不用膠。中片的孔大 0.25 mm 讓它轉。`+gapT;
+    $('#cpin').textContent=`組裝：${pre}中片插進 U 夾，卡扣銷從沉頭孔那邊插進去，推到「喀」一聲、頭和外片齊平。用力往外拔還拆得下來；印出來太緊就把卡扣臂的倒鉤用砂紙磨一點。`;
+  }else if(pt==='ppin'){
+    $('#chint').textContent=`列印直銷 Ø${fx(p.dp)}、長 ${fx(pn.len)} mm（比關節寬 1 mm），和兩個零件一起印（第 3 個零件）。外片的孔和銷一樣大（緊配，固定不轉），中片的孔大 0.25 mm 讓它轉；印好後用 Ø${fx(p.dp)} 鑽頭把外片的孔清一下，銷有點緊才固定得住。`+gapT;
+    $('#cpin').textContent=`組裝：${pre}中片插進 U 夾，把銷壓進三片，兩端各凸出 0.5 mm；用烙鐵（隔一張烘焙紙）把凸出的兩端燙平成小鉚釘頭，或在外片孔口各點一小滴瞬間膠，別流進中片，點完先來回彎幾下。`;
+  }else{
+    $('#chint').textContent=`銷用 Ø${fx(p.dp)} 的${pinName(p.dp)}。Ø1.5 以下的孔 FDM 印不準，檔案裡的孔只用來定位：先把中片插進 U 夾，三片的孔對齊，用 Ø${fx(p.dp)} 鑽頭（手鑽）一起鑽穿；再拿出中片，用 Ø${dr}–${dr2} 的鑽頭把中片的孔擴大，讓它轉得動。`+gapT;
+    $('#cpin').textContent=`組裝：${pre}中片插進 U 夾，銷從一邊穿過三片，兩端剪到和外片齊平（約 ${fx(p.W)} mm 長），外片兩邊的孔口各點一小滴瞬間膠；用果凍膠比較不會流進中片，點完先來回彎幾下。`;
+  }
   $('#cprint').textContent=(p.nz===.2?'0.2 噴嘴用 0.08–0.1 mm 層高、外牆 4 圈，速度放慢。':'0.4 噴嘴用 0.2 mm 層高（中球 Ø6 以下用 0.12），外牆 3 圈以上。')
-    +(Math.min(p.Dt,p.Db)<=6||!noCore?'端球小，貼床面只有一小圈，記得開 brim（邊緣）。':'');
+    +(Math.min(p.Dt,p.Db)<=6||!noCore?'端球小，貼床面只有一小圈，記得開 brim（邊緣）。':'')
+    +(pt==='snap'?'卡扣銷平躺、削平的那面貼底（檔案已擺好），卡扣臂在水平面彎曲，不會沿層線斷，100% 填充，最好用 PETG。':pt==='ppin'?'列印直銷平躺、削平的那面貼底（檔案已擺好），受力時沿層線方向彎，比直立印牢得多，100% 填充。':'');
   $('#cchk').innerHTML=c.map(x=>`<li><span class="ic ${x[0]}">${x[0]==='ok'?'✓':x[0]==='warn'?'!':'✕'}</span><span>${x[1]}</span></li>`).join('');
   $('#clen').innerHTML=[[d.L,'總長（伸直，上球頂到下球底，已扣兩端削平）'],[d.C,'上下端球球心距（伸直）'],[d.Cb,`彎到最大 ${d.bend}° 時的球心距`]].map(([v,t])=>`<div><dd>${fx(v)} mm</dd><dt>${t}</dt></div>`).join('');
-  $('#csum').textContent=`U 夾關節：中球 Ø${fx(p.Dk)}、寬 ${fx(p.W)} mm，中片 ${fx(p.ti)} mm、外片各 ${fx(Math.max(0,d.tp),2)} mm，Ø${fx(p.dp)} ${d.thin?'細金屬銷':'金屬銷'}${noCore?'':`，${{T:'上頸',B:'下頸',TB:'上下頸'}[p.co]}內有 Ø${fx(p.dc)} 金屬芯`}；前後各可彎 ${d.bend}°，2 個列印零件。`;
+  $('#csum').textContent=`U 夾關節：中球 Ø${fx(p.Dk)}、寬 ${fx(p.W)} mm，中片 ${fx(p.ti)} mm、外片各 ${fx(Math.max(0,d.tp),2)} mm，${pinPart(p,d)}${noCore?'':`，${{T:'上頸',B:'下頸',TB:'上下頸'}[p.co]}內有 Ø${fx(p.dc)} 金屬芯`}；前後各可彎 ${d.bend}°，${printed?3:2} 個列印零件。`;
   const btn=$('#cdl'),info=$('#cinfo'),blk=$('#cblock');blk.hidden=true;
   if(bad){
     btn.disabled=true;info.textContent='有紅色項目，先修正才能下載。';if(GV)GV.set(null);
@@ -2259,9 +2414,48 @@ $$('#cform .autob[data-k]').forEach(b=>{b.onclick=()=>{auto[b.dataset.k]=true;qu
 $('#crec').onclick=()=>{UAK.forEach(k=>{auto[k]=true;});queue();};
 $('#cblock').addEventListener('click',e=>{if(e.target.closest('[data-reset]')){UAK.forEach(k=>{auto[k]=true;});queue();}});
 $$('#v4 .gmodes button').forEach(b=>{b.onclick=()=>{$$('#v4 .gmodes button').forEach(x=>x.classList.toggle('on',x===b));if(GV)GV.mode(b.dataset.g);};});
+
+/* ---- pin evaluation: each pin type at the sizes on the form, with its own pin size and middle plate, and the
+   smallest middle ball it takes with these end balls (everything on 自動; the bend limit left out, it doesn't
+   depend on the pin). Runs a moment after the last edit ---- */
+const EV4=[['metal','大頭針、迴紋針、黃銅棒；最細，最小的中球也做得到，孔要手鑽、兩端點膠'],['screw','眼鏡螺絲、M2–M3；鬆緊可以調、拆得下來，中球 Ø5 以上比較好用'],
+  ['snap','第 3 個列印零件，壓進去就卡住，不用膠、拆得下來，自己拉緊不會晃；中球要比較大'],['ppin','第 3 個列印零件，兩端燙平或點膠，不用找金屬零件']];
+const fitMemo=new Map();
+function pinFit(p,t){
+  const key=[t,p.Dt,p.Db,p.nz].join('|');if(fitMemo.has(key))return fitMemo.get(key);
+  const au=Object.assign({},UALL,{pt:false});let min=0,good=0;
+  for(let Dk=2.5;Dk<=40+1e-9&&!good;Dk+=.5){
+    const q=cRec({Dk,Dt:p.Dt,Db:p.Db,nz:p.nz,pt:t,N:96,W:Dk,ti:1,gz:.1,dp:1,sz:'1.4',dnT:1,LnT:1,dnB:1,LnB:1,co:'0',dc:.8},au),d=cGeo(q);d.bend=180;d.Cb=0;
+    const c=cChecks(q,d);if(c.some(x=>x[0]==='bad'))continue;if(!min)min=Dk;if(!c.some(x=>x[0]==='warn'))good=Dk;}
+  const r={min,good};fitMemo.set(key,r);return r;
+}
+let evT=0;
+function evalPins(p){
+  evT=0;
+  const au=Object.assign({},auto,{pt:false,dp:true,sz:true,ti:true}),pick=cRecAll(p,Object.assign({},auto,{pt:true,dp:true,sz:true,ti:true})).pt,tr=v=>String(+(+v).toFixed(2));
+  const rows=EV4.map(([t,note])=>{
+    const q=cRec(Object.assign({},p,{pt:t}),au),c=cChecks(q,cDims(q)),nb=c.filter(x=>x[0]==='bad').length,nw=c.filter(x=>x[0]==='warn').length;
+    const lv=nb?'bad':nw?'warn':'ok',first=c.find(x=>x[0]===lv),f=pinFit(p,t);
+    const size=t==='screw'?`M${q.sz}`:`Ø${fx(q.dp)}`;
+    const st=nb?`不行：${first[1]}`:nw?`可以用（${size}），${nw} 個黃色：${first[1]}`:`這個尺寸全部通過（${size}）`;
+    const fit=!f.min?'這組端球用不了':`中球 Ø${tr(f.min)} 起可用`+(f.good>f.min?`，Ø${tr(f.good)} 起全部通過`:'');
+    const on=p.pt===t,rec=t===pick;
+    return `<li${on?' class="cur"':''}><span class="ic ${lv}">${lv==='ok'?'✓':lv==='warn'?'!':'✕'}</span><span><b>${PTN[t]}</b>${rec?'<em>建議</em>':''}<small>${note} · ${fit}</small><small class="${lv}">${st}</small></span>`
+      +(on?'<span class="evc">使用中</span>':`<button type="button" data-ev="${t}"${nb?' class="dim"':''}>改用</button>`)+`</li>`;
+  });
+  rows.push(`<li><span class="ic bad">✕</span><span><b>沒有列出的做法</b><small>一體成型（印好就能轉）：零件之間至少要留 0.3 mm 的縫才不會黏死，中球這麼小會晃得很明顯。外片上做凸點卡進中片：外片太短太硬，只撐得開 0.1–0.3 mm，卡不住。</small></span></li>`);
+  $('#cevh').textContent=`${p.nz} 噴嘴、端球 Ø${tr(p.Dt)}／Ø${tr(p.Db)}、中球 Ø${tr(p.Dk)}：${auto.pt?`銷的形式跟著尺寸自動選，目前是${PTN[pick]}`:`自動建議是${PTN[pick]}`}。每一種都用它自己建議的粗細和中片厚來評，改中球大小時這張表會跟著更新。`;
+  $('#cevl').innerHTML=rows.join('');
+}
+$('#cevl').addEventListener('click',e=>{const b=e.target.closest('button[data-ev]');if(!b)return;
+  /* the table rated each type with its own pin size and middle plate: switch those back to 自動 too */
+  const t=b.dataset.ev,p=curP||cRead(),pick=cRecAll(p,Object.assign({},auto,{pt:true,dp:true,sz:true,ti:true})).pt;
+  ['dp','sz','ti'].forEach(k=>{auto[k]=true;});
+  if(t===pick)auto.pt=true;else{auto.pt=false;F.pt.value=t;}
+  queue();});
 $('#cdl').onclick=()=>{
   if(!cur)return;
-  const p=curP,name=`u-clevis_K${p.Dk}_T${p.Dt}_B${p.Db}_pin${p.dp}.3mf`,blob=make3mf(cur.print,`U clevis joint K${p.Dk} T${p.Dt} B${p.Db}`);
+  const p=curP,name=`u-clevis_K${p.Dk}_T${p.Dt}_B${p.Db}_${{metal:'pin'+p.dp,screw:'M'+p.sz,snap:'snap'+p.dp,ppin:'ppin'+p.dp}[p.pt]||'pin'+p.dp}.3mf`,blob=make3mf(cur.print,`U clevis joint K${p.Dk} T${p.Dt} B${p.Db}`);
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),5000);
   $('#cinfo').textContent=`已產生 ${name}（${fx(blob.size/1048576,1)} MB）。`;
@@ -2286,7 +2480,7 @@ $('#cclear').onclick=()=>{
   if(!confirm('清空目前的規格，回到預設值？（噴嘴設定會保留）'))return;
   Object.keys(F).forEach(k=>{if(k!=='nz')F[k].value=DEF[k];});UAK.forEach(k=>{auto[k]=true;});loaded=Object.assign({},NOLOAD);$('#cfrom').hidden=true;
   if(window.BJ.refresh)window.BJ.refresh();queue();};
-const LBL={W:'關節寬度',ti:'中片厚',gz:'片間隙',dp:'銷Ø',dnT:'上頸Ø',LnT:'上頸長',dnB:'下頸Ø',LnB:'下頸長',co:'加芯的頸',dc:'芯Ø'};
+const LBL={pt:'銷的形式',sz:'螺絲',W:'關節寬度',ti:'中片厚',gz:'片間隙',dp:'銷Ø',dnT:'上頸Ø',LnT:'上頸長',dnB:'下頸Ø',LnB:'下頸長',co:'加芯的頸',dc:'芯Ø'};
 const flush=()=>{if(raf){cancelAnimationFrame(raf);cRegen();}};
 window.BJ.pages['4']={
   get(){flush();return {vals:vals(),auto:Object.assign({},auto)};},
@@ -2302,7 +2496,7 @@ window.BJ.pages['4']={
   row(){
     flush();const p=curP||cRead(),d=cDims(p),c=cChecks(p,d),nb=c.filter(x=>x[0]==='bad').length,nw=c.filter(x=>x[0]==='warn').length;
     return {'上端球Ø':p.Dt,'中球Ø':p.Dk,'下端球Ø':p.Db,'噴嘴':p.nz,'總長':r1(d.L),'球心距':r1(d.C),'最大彎曲時球心距':r1(d.Cb),'最大彎曲°':d.bend,
-      '中軸':'U 夾＋金屬銷','軸Ø':p.dp,'關節寬度':p.W,'中片厚':p.ti,'片間隙':p.gz,'上頸Ø':p.dnT,'上頸長':p.LnT,'下頸Ø':p.dnB,'下頸長':p.LnB,'頸內金屬芯':p.co==='0'?'—':`${CON[p.co]} Ø${p.dc}`,
+      '中軸':`U 夾＋${PTN[p.pt]||'金屬銷'}`,'軸Ø':p.pt==='screw'?`M${p.sz}`:p.dp,'關節寬度':p.W,'中片厚':p.ti,'片間隙':p.gz,'上頸Ø':p.dnT,'上頸長':p.LnT,'下頸Ø':p.dnB,'下頸長':p.LnB,'頸內金屬芯':p.co==='0'?'—':`${CON[p.co]} Ø${p.dc}`,
       '中軸尺寸':$('#csum').textContent.replace(/^U 夾關節：/,''),'檢查':nb?`${nb} 個紅色、${nw} 個黃色（不能產生模型）`:nw?`可產生（${nw} 個黃色）`:'全部通過',
       '手動欄位':UAK.filter(k=>!auto[k]).map(k=>LBL[k]).join('、')||'—'};},
   loaded:()=>Object.assign({},loaded),
